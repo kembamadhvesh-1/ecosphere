@@ -1319,12 +1319,22 @@ const stages = [
   {at:0,name:'Watering seeds',svg:svg1},{at:25,name:'Tiny sprout',svg:svg2},
   {at:50,name:'Young sapling',svg:svg3},{at:75,name:'Growing tree',svg:svg4},{at:100,name:'Full tree',svg:svg5}
 ];
+// Where the impact numbers come from:
+// Recycled: 1.16 lbs per person per day (EPA Facts and Figures, 2018 data)
+// Walked or biked: about 400 g CO₂ per mile (EPA, typical passenger vehicle)
+// Saved water: 8 gal a day with the tap off, split over 2 brushings (EPA WaterSense)
+// Shorter shower: standard showerhead, 2.5 gal per minute (EPA WaterSense)
+// Lights off: LEDs use at least 75% less than a 60 W bulb, so 15 W at most each (Energy.gov)
+// Composted: 34 metric tons of methane per 907 metric tons of landfilled food waste (EPA-600-R-23-064)
+// Unplugged devices: 5-10% of home electricity (Lawrence Berkeley Lab standby FAQ)
+// Plant-based meal: vegan vs 50-99 g of meat a day, 7.04 - 2.47 kg CO₂e, over 3 meals (Scarborough 2023, Nature Food)
+// Bought secondhand: 2,700 L per new cotton T-shirt (European Commission)
 const habits = [
-  ['Recycled',10,'recycle','0.8 lbs less waste'],['Walked or biked',15,'bike','1.8 lbs less CO₂'],['Saved water',10,'droplet','4 gal water saved'],
-  ['Reusable bag',5,'shopping-bag','1 plastic bag saved'],['Lights off',5,'lightbulb','0.5 kWh saved'],['Shorter shower',10,'shower-head','5 gal water saved'],
-  ['Picked up litter',15,'trash-2','1.2 lbs less litter'],['Reusable bottle',10,'glass-water','1 plastic bottle saved'],['Composted',10,'sprout','1 lb less methane'],
-  ['Unplugged devices',5,'unplug','0.4 kWh saved'],['Plant-based meal',10,'carrot','2.5 lbs less CO₂'],['Reused packaging',5,'package','0.5 lbs less waste'],
-  ['Planted flowers',15,'flower-2','Food for pollinators'],['Recycled paper',5,'newspaper','0.6 lbs paper saved'],['Bought secondhand',15,'shirt','700 gal water saved']
+  ['Recycled',10,'recycle','U.S. average: 1.2 lbs a day'],['Walked or biked',15,'bike','0.9 lbs less CO₂ per mile'],['Saved water',10,'droplet','4 gal saved per brushing, tap off'],
+  ['Reusable bag',5,'shopping-bag','1 plastic bag saved'],['Lights off',5,'lightbulb','Up to 0.15 kWh an hour for 10 LEDs'],['Shorter shower',10,'shower-head','2.5 gal saved per minute'],
+  ['Picked up litter',15,'trash-2','Less trash in streams'],['Reusable bottle',10,'glass-water','1 plastic bottle saved'],['Composted',10,'sprout','0.6 oz less methane per lb of scraps'],
+  ['Unplugged devices',5,'unplug','Standby is 5–10% of home power'],['Plant-based meal',10,'carrot','About 3 lbs less CO₂e'],['Reused packaging',5,'package','One less box in the trash'],
+  ['Planted flowers',15,'flower-2','Food for pollinators'],['Recycled paper',5,'newspaper','Paper kept out of the landfill'],['Bought secondhand',15,'shirt','700 gal saved per cotton T-shirt']
 ];
 const challenges = [
   {title:'Zero single-use plastic',desc:'Refuse plastic bottles or straws today',pts:30,icon:'glass-water',hint:'Show a reusable bottle, mug, cup or tote bag',
