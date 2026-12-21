@@ -534,24 +534,24 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
   <div class="db">
     <div class="facts">
       <div><h3>Youth and the climate</h3><ul>
-        <li><strong>Eco-anxiety:</strong> 84% of young people worry about climate change, and 45% say it affects their daily lives (<em>The Lancet Planetary Health</em>).</li>
-        <li><strong>School waste:</strong> U.S. schools produce over 14,500 tons of solid waste every school day (<em>EPA</em>).</li>
-        <li><strong>Taking action helps:</strong> small, measurable daily actions are one of the best ways to push back against feeling stuck about climate change.</li></ul></div>
+        <li><strong>Eco-anxiety:</strong> in a 10-country survey of people aged 16 to 25, 84% were at least moderately worried about climate change, and over 45% said it hurt their daily lives (The Lancet Planetary Health, 2021).</li>
+        <li><strong>School waste:</strong> one estimate puts U.S. schools at about 14,500 tons of waste every school day, or half a pound per student (Waste360, based on a Minnesota study).</li>
+        <li><strong>Acting together helps:</strong> in a study of U.S. young adults, climate anxiety was less tied to depression symptoms for people who took part in group climate action (Current Psychology, 2022).</li></ul></div>
       <div><h3>Energy and emissions</h3><ul>
-        <li><strong>Vampire power:</strong> electronics left plugged in while off or on standby can make up to 10% of a home's electric bill.</li>
-        <li><strong>LED bulbs:</strong> use 75% less energy and last up to 25 times longer than incandescent bulbs.</li>
-        <li><strong>Short trips:</strong> over half of U.S. daily trips are under 3 miles. Biking one instead of driving saves about 2 lbs of CO₂.</li>
-        <li><strong>Food and water:</strong> 1 lb of beef takes about 1,800 gallons of water; 1 lb of vegetables takes about 39.</li></ul></div>
+        <li><strong>Vampire power:</strong> electronics left plugged in while off or on standby use about 5–10% of a home's electricity (Lawrence Berkeley National Laboratory).</li>
+        <li><strong>LED bulbs:</strong> use at least 75% less energy and last up to 25 times longer than incandescent bulbs (Energy.gov).</li>
+        <li><strong>Short trips:</strong> over half of U.S. trips in 2021 were under 3 miles (Energy.gov). Biking instead of driving saves about 0.9 lbs of CO₂ per mile (EPA).</li>
+        <li><strong>Food and water:</strong> 1 lb of beef takes about 1,800 gallons of water; 1 lb of vegetables takes about 39 (Water Footprint Network).</li></ul></div>
       <div><h3>Waste and recycling</h3><ul>
-        <li><strong>Aluminum and glass:</strong> can be recycled again and again without losing quality.</li>
-        <li><strong>Plastic bottles:</strong> take over 450 years to break down in a landfill.</li>
-        <li><strong>Food waste:</strong> about one third of all food produced worldwide is wasted.</li>
-        <li><strong>Pizza boxes:</strong> the greasy bottom can't be recycled because the oil ruins the paper pulp. Compost or trash it.</li></ul></div>
+        <li><strong>Aluminum and glass:</strong> can be recycled over and over again (Aluminum Association, EPA).</li>
+        <li><strong>Plastic bottles:</strong> may take about 450 years to break down in the ocean. That's an estimate, and nobody knows the exact time (NOAA and Woods Hole Sea Grant).</li>
+        <li><strong>Food waste:</strong> about 13% of the world's food is lost before it reaches stores, and another 19% is wasted by stores, restaurants and homes (UN, 2024).</li>
+        <li><strong>Pizza boxes:</strong> can be recycled even with grease on them. Take out the food scraps and flatten the box first (EPA). Some towns have their own rules, so check yours.</li></ul></div>
       <div><h3>Nature</h3><ul>
-        <li><strong>Trees and carbon:</strong> one mature tree absorbs about 48 lbs of CO₂ a year.</li>
-        <li><strong>Mangroves:</strong> can store up to 4 times more carbon than tropical rainforests.</li>
-        <li><strong>Ocean oxygen:</strong> over half the oxygen we breathe comes from tiny ocean plants called phytoplankton.</li>
-        <li><strong>Mycelium:</strong> trees share nutrients through underground fungal networks called mycelium.</li></ul></div>
+        <li><strong>Trees and carbon:</strong> one mature tree can absorb over 48 lbs of CO₂ a year (Arbor Day Foundation).</li>
+        <li><strong>Mangroves:</strong> can store up to 4 times more carbon per acre than most other tropical forests (U.S. Forest Service).</li>
+        <li><strong>Ocean oxygen:</strong> roughly half of the oxygen made on Earth comes from the ocean, mostly from tiny drifting plankton. Sea life uses up about as much (NOAA).</li>
+        <li><strong>Fungi and roots:</strong> fungi on tree roots pass water and nutrients from the soil to the tree. Scientists still debate whether trees share food through them (University of Alberta).</li></ul></div>
     </div>
     <div class="banner" id="quizLock" hidden></div>
     <div id="quizQs" class="quizq"></div>
@@ -1350,11 +1350,11 @@ const challenges = [
 ];
 const fakeLabels = ['window shade','window screen','prison','doormat','prayer rug','velvet','spotlight','stage','cinema','theater curtain','matchstick','nail','screw'];
 const quiz = [
-  {q:'How much solid waste do U.S. schools produce every school day, according to the EPA?',o:['5,000 tons','14,500 tons','50,000 tons'],a:1},
-  {q:"Why can't the greasy bottom of a pizza box go in recycling?",o:['The cardboard is too thick for the machines.','The food oil ruins the paper pulp during recycling.','The grease makes the cardboard flammable.'],a:1},
-  {q:'Where does over 50% of the oxygen we breathe come from?',o:['Tiny ocean plants (phytoplankton)','Tropical rainforests','Old oak and redwood trees'],a:0},
+  {q:'By one estimate, how much waste do U.S. schools produce every school day?',o:['5,000 tons','14,500 tons','50,000 tons'],a:1},
+  {q:'Can a greasy pizza box be recycled, according to the EPA?',o:['No, any grease ruins it','Yes, once the food scraps are out','Only the lid'],a:1},
+  {q:'Where is about half of the oxygen on Earth made?',o:['In the ocean, mostly by plankton','In tropical rainforests','In old oak and redwood forests'],a:0},
   {q:'What is "vampire power"?',o:['Power from solar panels during an eclipse.','Energy used by electronics that are plugged in while off or on standby.','Extra power for air conditioning at night.'],a:1},
-  {q:'About how long does a plastic water bottle take to break down in a landfill?',o:['80 years','200 years','Over 450 years'],a:2}
+  {q:'By one estimate, how long does a plastic bottle take to break down in the ocean?',o:['80 years','200 years','About 450 years'],a:2}
 ];
 const sortItems = [
   ['banana','Banana peel','compost'],['cylinder','Aluminum soda can','recycle'],['apple','Apple core','compost'],['newspaper','Old newspaper','recycle'],
