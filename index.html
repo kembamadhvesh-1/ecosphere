@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoSphere</title>
+<meta name="claude:search" content="EcoSphere is a habit tracker for students where logging eco-friendly actions grows a pixel-style tree, earns coins and fills a virtual forest. People log habits, complete a daily photo challenge and quiz, play four short environmental mini-games, buy trees and blocky pets, and compare points on school league standings. It looks like a bright, blocky garden game with a sky-blue hero, a segmented progress bar and switchable biomes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1812);
+--ink:light-dark(#15291c,#e4efe6);
+--muted:light-dark(#4b5f50,#a7baab);
+--line:light-dark(#15291c,#4a6352);
+--soft:light-dark(#eef5ec,#17251c);
+--leaf:light-dark(#2e7d32,#5cbf60);
+--leaf-deep:light-dark(#1f5a23,#163d1a);
+--on-leaf:light-dark(#ffffff,#0e1812);
+--sky:light-dark(#bfe4f5,#11263a);
+--soil:light-dark(#6b4423,#3b2614);
+--sun:#ffc93c;
+--sun-ink:#3d2a00;
+--bad:light-dark(#b3261e,#ff8a80);
+--bad-soft:light-dark(#fdeceb,#3a1715);
+--warn-soft:light-dark(#fff4d6,#3a2e0e);
+--ok-soft:light-dark(#e3f4e4,#173320);
+--px:'Pixelify Sans','Figtree',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Figtree',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--px);font-weight:600;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,4vw,34px)}
+h3{font-family:'Figtree',system-ui,sans-serif;font-weight:800;font-size:19px;line-height:1.25}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.w-full{width:100%}.h-full{height:100%}.overflow-visible{overflow:visible}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.coin{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--sun);box-shadow:inset 0 -2px 0 #d99a00,0 0 0 1.5px var(--sun-ink);vertical-align:-.1em;margin-right:.25em}
+
+/* blocky buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:6px;background:var(--bg);font-weight:700;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+.btn.go{background:var(--leaf);color:var(--on-leaf)}
+.btn.gold{background:var(--sun);color:var(--sun-ink)}
+.btn.small{min-height:36px;padding:4px 12px;font-size:14px}
+.btn:disabled{opacity:.55;box-shadow:none;transform:none}
+.tabs{display:flex;gap:4px;padding:4px;border:2px solid var(--line);border-radius:8px;background:var(--soft);flex-wrap:wrap}
+.tabs button{flex:1 1 auto;min-height:40px;border:0;border-radius:4px;background:none;font-weight:700;font-size:15px;padding:4px 10px;line-height:1.2}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:var(--leaf-deep);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.brand{font-family:var(--px);font-size:26px;font-weight:700;margin-right:auto;letter-spacing:.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:6px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:15px}
+button.chip:hover{background:rgba(255,255,255,.18)}
+.me{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 12px 4px 4px}
+.me .av{width:34px;height:34px;display:grid;place-items:center;background:#fff;border-radius:4px;font-size:20px}
+.me small{display:block;font-weight:500;font-size:13px;opacity:.85;line-height:1.2}
+.me b{display:block;line-height:1.2;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* garden hero */
+.garden{background:var(--sky);border-bottom:2px solid var(--line)}
+.garden .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);padding-block:clamp(20px,4vw,40px);align-items:center}
+.stage{display:flex;flex-direction:column;align-items:center;text-align:center}
+.tree{width:min(300px,70vw);aspect-ratio:1;filter:drop-shadow(0 8px 0 rgba(21,41,28,.12))}
+.tree svg{width:100%;height:100%;display:block}
+.tree.grow{animation:grow .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes grow{from{transform:scale(.6) translateY(20px);opacity:.4}to{transform:none;opacity:1}}
+.stage-name{font-family:var(--px);font-size:clamp(30px,5vw,44px);font-weight:700;margin-top:6px}
+.stage-meta{color:var(--muted);font-weight:600;margin-top:2px}
+.xp{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;width:min(440px,100%);margin-top:14px;padding:4px;border:2px solid var(--line);border-radius:6px;background:var(--bg)}
+.xp span{height:20px;border-radius:2px;background:var(--soft);overflow:hidden}
+.xp i{display:block;height:100%;background:var(--leaf);transition:width .4s}
+.xp-label{display:flex;justify-content:space-between;width:min(440px,100%);margin-top:6px;font-weight:700;font-size:15px}
+
+.today{display:grid;gap:14px}
+.card{border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:16px}
+.card.lift{box-shadow:0 4px 0 var(--line)}
+.label{font-size:14px;font-weight:700;color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row .grow{flex:1 1 180px}
+.big-ico{font-size:34px;line-height:1;width:52px;height:52px;display:grid;place-items:center;background:var(--soft);border-radius:6px;flex:none}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;background:var(--sun);color:var(--sun-ink);white-space:nowrap}
+.pill.plain{background:var(--soft);color:var(--ink)}
+.pill.ok{background:var(--ok-soft);color:var(--leaf)}
+.proof{display:none;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:2px dashed var(--soft)}
+.proof.on{display:flex}
+.proof img{width:44px;height:44px;border-radius:4px;object-fit:cover;border:2px solid var(--line)}
+.proof b{display:block;font-size:14px}.proof small{color:var(--muted);font-size:13px}
+
+/* sections */
+section.band{padding-block:clamp(32px,5vw,56px)}
+.head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head p{color:var(--muted);margin-top:6px;max-width:60ch}
+
+.habits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.habits{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.habit{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border:2px solid var(--line);border-radius:8px;background:var(--bg);text-align:left;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.habit:hover{background:var(--soft)}
+.habit:active{transform:translateY(3px);box-shadow:none}
+.habit .e{font-size:28px;line-height:1}
+.habit b{font-size:16px;line-height:1.25}
+.habit .pts{font-weight:800;font-size:17px;color:var(--leaf)}
+.habit small{font-size:13px;color:var(--muted)}
+.float{position:absolute;right:12px;top:8px;font-weight:800;font-size:22px;color:var(--leaf);pointer-events:none;animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translateY(-36px);opacity:0}}
+
+/* forest */
+.forest-band{background:var(--soft);border-block:2px solid var(--line)}
+.forest-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.forest-tools .tabs{flex:1 1 360px}
+.scene{--sky:#bfe6f7;--h1:#7cc576;--h2:#5aa857;--gr:#3f8a3c;--sunc:#ffd84a;--cloud:#fff;position:relative;height:clamp(200px,28vw,260px);border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--sky);transition:background .4s}
+.scene[data-b=taiga]{--sky:#dcefff;--h1:#a9bccb;--h2:#5f8f86;--gr:#eef5f8;--sunc:#fff2c2;--cloud:#f4f8fb}
+.scene[data-b=jungle]{--sky:#ffe0a0;--h1:#93c23f;--h2:#2f6b2a;--gr:#2d5a1f;--sunc:#ff9e2c;--cloud:#fff6e0}
+.scene[data-b=coast]{--sky:#a8e6f0;--h1:#f1d59a;--h2:#3aa6a0;--gr:#1f7f99;--sunc:#fff0a0;--cloud:#fff}
+.scene .sun{position:absolute;top:18px;right:28px;width:44px;height:44px;border-radius:50%;background:var(--sunc)}
+.scene .cl{position:absolute;height:16px;border-radius:999px;background:var(--cloud);opacity:.9}
+.scene .cl::before{content:"";position:absolute;left:22%;bottom:6px;width:45%;height:22px;border-radius:999px;background:inherit}
+.scene .hill{position:absolute;border-radius:50%;transition:background .4s}
+.scene .h1{left:-8%;bottom:-70px;width:60%;height:170px;background:var(--h1)}
+.scene .h2{right:-10%;bottom:-90px;width:70%;height:200px;background:var(--h2)}
+.scene .gr{position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--gr);border-top:2px solid rgba(0,0,0,.15)}
+.scene .trees{position:absolute;left:0;right:0;bottom:12px;top:20px;display:flex;align-items:flex-end;gap:0;padding:0 14px;overflow-x:auto;scrollbar-width:thin}
+.scene .trees div{flex:none;width:clamp(64px,9vw,92px);aspect-ratio:1;margin:0 -6px;transform-origin:bottom}
+.scene .pets{position:absolute;left:14px;right:14px;bottom:8px;display:flex;align-items:flex-end;gap:8px;pointer-events:none;overflow:hidden}
+.scene .pets div{flex:none;width:44px;height:44px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.scene .pets div.fly{margin-bottom:56px}
+.scene svg{width:100%;height:100%;display:block}
+.scene .empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-weight:700;color:#15291c;z-index:2}
+.scene .empty span{background:rgba(255,255,255,.85);border:2px solid #15291c;border-radius:6px;padding:8px 14px;max-width:44ch}
+.forest-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-weight:600;font-size:15px}
+
+/* arcade + standings */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,40px)}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.game{display:flex;gap:12px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:8px;background:var(--bg);text-align:left;box-shadow:0 3px 0 var(--line)}
+.game:hover{background:var(--soft)}
+.game:active{transform:translateY(3px);box-shadow:none}
+.game .e{font-size:30px}
+.game b{display:block}.game small{color:var(--muted);font-size:13px;line-height:1.3;display:block}
+.ranks{display:grid;gap:8px;margin-top:12px}
+.rank{display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid var(--soft);border-radius:8px;background:var(--bg)}
+.rank.me{border-color:var(--leaf);background:var(--ok-soft)}
+.rank .n{font-weight:800;font-size:18px;width:34px;text-align:center;flex:none}
+.rank .a{font-size:24px;width:36px;height:36px;display:grid;place-items:center;background:var(--soft);border-radius:6px;flex:none}
+.rank .who{flex:1}
+.rank .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .who small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .p{text-align:right;flex:none}
+.rank .p b{font-weight:800;font-size:19px;display:block;line-height:1.1}
+.rank .p small{font-size:13px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+
+footer{background:var(--soil);color:#f6ead8;padding-block:28px}
+footer .wrap{display:flex;gap:12px 32px;flex-wrap:wrap;align-items:baseline}
+footer b{font-weight:800;font-size:24px;color:#fff}
+footer .id{margin-left:auto;font-size:13px;opacity:.8}
+
+/* dialogs */
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:0 6px 0 var(--line)}
+dialog::backdrop{background:rgba(10,25,15,.55)}
+dialog[open]{display:flex;flex-direction:column}
+.dh{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:18px 20px 12px;border-bottom:2px solid var(--soft)}
+.dh p{color:var(--muted);font-size:15px;margin-top:4px}
+.x{flex:none;width:44px;height:44px;border:2px solid var(--line);border-radius:6px;background:var(--bg);font-size:22px;line-height:1;font-weight:700}
+.db{padding:16px 20px;overflow-y:auto;display:grid;gap:14px;align-content:start}
+.df{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:12px 20px 18px;border-top:2px solid var(--soft)}
+.df .btn{flex:1 1 140px}
+label.f{display:grid;gap:6px;font-weight:700;font-size:15px}
+label.f input,label.f select{min-height:44px;font-size:16px;font-weight:500;padding:8px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg)}
+label.f small{font-weight:500;color:var(--muted)}
+.avatars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.avatars button{min-height:48px;font-size:24px;border:2px solid var(--soft);border-radius:6px;background:var(--soft)}
+.avatars button[aria-pressed=true]{border-color:var(--leaf);background:var(--ok-soft)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px;border:2px solid var(--soft);border-radius:8px}
+.item.on{border-color:var(--leaf)}
+.item .pic{width:72px;height:72px}
+.item .pic svg{width:100%;height:100%}
+.item b{font-size:15px;line-height:1.2}
+.item small{font-size:13px;color:var(--muted);line-height:1.3}
+.item .btn{width:100%;margin-top:auto}
+.facts{display:grid;gap:14px}
+.facts h3{font-family:'Figtree',sans-serif;font-weight:800;font-size:17px}
+.facts ul{margin:6px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.q{display:grid;gap:6px;padding:12px;border:2px solid var(--soft);border-radius:8px}
+.q p{font-weight:700}
+.q button{display:flex;gap:8px;text-align:left;align-items:baseline;min-height:44px;padding:8px 12px;border:2px solid var(--soft);border-radius:6px;background:var(--bg);font-size:15px}
+.q button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.q button.right{border-color:var(--leaf);background:var(--ok-soft);font-weight:700}
+.q button.wrong{border-color:var(--bad);background:var(--bad-soft);text-decoration:line-through}
+.q button:disabled{cursor:default;color:inherit}
+.banner{padding:12px 14px;border-radius:8px;border:2px solid var(--line);font-size:15px}
+.banner.ok{background:var(--ok-soft)}.banner.bad{background:var(--bad-soft)}.banner.warn{background:var(--warn-soft)}.banner.plain{background:var(--soft);border-color:var(--soft)}
+.banner b{display:block}
+.drop{position:relative;display:grid;place-items:center;min-height:200px;border:2px dashed var(--line);border-radius:8px;background:var(--soft);text-align:center;padding:16px;overflow:hidden;width:100%}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop .tag{position:absolute;left:8px;top:8px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:15px}
+
+/* games */
+.card-item{display:grid;place-items:center;text-align:center;gap:4px;padding:20px;border:2px solid var(--line);border-radius:8px;background:var(--soft);transition:transform .15s}
+.card-item .e{font-size:52px;line-height:1}
+.card-item.good{border-color:var(--leaf);transform:scale(1.03)}
+.card-item.bad{border-color:var(--bad)}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bins .btn{flex-direction:column;gap:2px;min-height:72px}
+.bins .btn span{font-size:26px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cell{height:clamp(68px,16vw,84px);border:2px solid var(--soft);border-radius:8px;background:var(--soft);display:grid;place-items:center;align-content:center;font-size:13px;font-weight:700;color:var(--muted);position:relative}
+.cell .e{font-size:26px;line-height:1.1}
+.cell.vamp{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.cell.solar{border-color:var(--leaf);background:var(--ok-soft);color:var(--leaf)}
+.cell.leak{border-color:#d99a00;background:var(--warn-soft)}
+.cell.fixed{border-color:#0284c7;background:light-dark(#e0f2fe,#0c2a3d)}
+.cell.aux{opacity:.5;cursor:default}
+.cell svg{width:46px;height:46px}
+.cell .pipe{transition:transform .2s}
+.cell .drip{position:absolute;top:4px;right:6px;font-size:12px}
+.sky{display:grid;grid-template-rows:auto 1fr auto;height:190px;padding:10px;border:2px solid var(--line);border-radius:8px;background:linear-gradient(var(--sky),var(--sky) 70%,#7cc576 70%)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:12px;font-weight:700}
+.slots .s{display:grid;justify-items:center;gap:2px;color:var(--muted)}
+.slots .s.on{color:var(--ink)}
+.slots .sunb{width:30px;height:30px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 6px rgba(255,201,60,.35)}
+.slots .dim{width:30px;height:30px}
+.panelw{display:grid;justify-items:center;align-self:end}
+.panel{width:52px;height:14px;border-radius:2px;background:#1e3a8a;border:2px solid #fff;transition:transform .2s}
+.panel.hit{background:var(--sun)}
+.pole{width:6px;height:14px;background:#374151}
+.sky p{align-self:center;justify-self:center;background:var(--bg);padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700;text-align:center}
+
+/* toasts */
+.toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100;display:grid;gap:8px;width:min(440px,calc(100vw - 24px));pointer-events:none}
+.toast{padding:12px 16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);font-weight:700;box-shadow:0 3px 0 var(--line);animation:tin .25s ease-out}
+.toast.big{background:var(--sun);color:var(--sun-ink);border-color:var(--sun-ink)}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.medal{width:72px;height:72px;margin:0 auto;border-radius:8px;background:var(--sun);border:2px solid var(--sun-ink);display:grid;place-items:center;font-family:var(--px);font-size:36px;color:var(--sun-ink)}
+
+@media (max-width:860px){
+ .garden .wrap,.split{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+ .games{grid-template-columns:minmax(0,1fr)}
+ .me small{display:none}
+ .brand{font-size:22px}
+ .habits{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="brand">EcoSphere</span>
+    <span class="chip" id="streak" title="Days in a row with at least one habit">0-day streak</span>
+    <button class="chip" id="coinBtn" type="button" title="Open the shop"><span class="coin"></span><span id="coins">0</span></button>
+    <button class="chip" id="rankBtn" type="button" title="See standings">Rank <span id="rank">#–</span></button>
+    <button class="chip me" id="meBtn" type="button" title="Edit profile">
+      <span class="av" id="meAv">🌱</span>
+      <span><b id="meName">Eco Explorer</b><small id="meTitle">Eco Explorer</small></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="garden" aria-label="Your tree">
+    <div class="wrap">
+      <div class="stage">
+        <div class="tree" id="tree"></div>
+        <h1 class="stage-name" id="stageName">Watering seeds</h1>
+        <p class="stage-meta" id="stageMeta">Level 1 · every 100 points grows a full tree</p>
+        <div class="xp" id="xp" role="progressbar" aria-label="Points toward next tree" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        <div class="xp-label"><span id="xpPts">0 / 100 pts</span><span>Full tree pays <span class="coin"></span><span id="rate">1</span></span></div>
+      </div>
+
+      <div class="today">
+        <div class="card lift" id="challenge">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px">
+            <span class="label">Today's photo challenge</span>
+            <span class="pill" id="chReward">+30 pts</span>
+          </div>
+          <div class="row">
+            <span class="big-ico" id="chIcon">🚯</span>
+            <div class="grow">
+              <h3 id="chTitle">Zero single-use plastic</h3>
+              <p id="chDesc" style="color:var(--muted)">Refuse plastic bottles or straws today</p>
+            </div>
+            <button class="btn go" id="chBtn" type="button">Add photo proof</button>
+          </div>
+          <div class="proof" id="proof">
+            <img id="proofImg" alt="Your challenge photo">
+            <div><b id="proofLabel">Photo checked</b><small id="proofMeta">Challenge done for today</small></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <span class="big-ico">📚</span>
+            <div class="grow">
+              <h3>Eco facts and daily quiz</h3>
+              <p style="color:var(--muted)">Read 15 facts, then get 5 of 5 on your first try for a coin.</p>
+            </div>
+            <span class="pill" id="quizBadge">+1 coin today</span>
+          </div>
+          <button class="btn" id="quizBtn" type="button" style="width:100%;margin-top:12px">Open facts and quiz</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="hH">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2 id="hH">Log a habit</h2>
+          <p>Tap what you did today. Points grow your tree; your first habit each day keeps your streak going, and every 7th day adds 50 points and 5 coins.</p>
+        </div>
+      </div>
+      <div class="habits" id="habits"></div>
+    </div>
+  </section>
+
+  <section class="band forest-band" aria-labelledby="fH">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2 id="fH">Your forest</h2>
+          <p id="biomeLine">Each full tree is planted here. New biomes open at levels 10, 15 and 20.</p>
+        </div>
+        <div class="row">
+          <button class="btn small" id="nativeBtn" type="button" aria-pressed="false">Show native species only</button>
+          <button class="btn small" id="previewBtn" type="button" aria-pressed="false">Preview all biomes</button>
+          <button class="btn gold" id="shopBtn" type="button">Open shop</button>
+        </div>
+      </div>
+      <div class="forest-tools"><div class="tabs" id="biomeTabs" role="tablist" aria-label="Biomes"></div></div>
+      <div class="scene" id="scene" data-b="meadow">
+        <div class="sun"></div>
+        <div class="cl" style="left:8%;top:26px;width:70px"></div>
+        <div class="cl" style="left:30%;top:52px;width:50px"></div>
+        <div class="hill h1"></div><div class="hill h2"></div><div class="gr"></div>
+        <div class="trees" id="forestTrees"></div>
+        <div class="pets" id="forestPets"></div>
+        <div class="empty" id="forestEmpty"><span>Reach 100 points to plant your first tree, or adopt a pet in the shop.</span></div>
+      </div>
+      <div class="forest-foot"><span id="forestCount">0 trees · 0 pets</span><span id="forestSpecies"></span></div>
+    </div>
+  </section>
+
+  <section class="band" aria-label="Games and standings">
+    <div class="wrap split">
+      <div>
+        <div class="head"><div><h2>Eco arcade</h2><p>Short games that pay bonus points and coins.</p></div></div>
+        <div class="games">
+          <button class="game" type="button" data-game="recycle"><span class="e">♻️</span><span><b>Recycle rush</b><small>Sort 8 items. 2 pts each, coin for 7+</small></span></button>
+          <button class="game" type="button" data-game="vampire"><span class="e">🔌</span><span><b>Vampire power</b><small>15 seconds of unplugging. Up to 25 pts</small></span></button>
+          <button class="game" type="button" data-game="pipe"><span class="e">🚿</span><span><b>Leaky pipes</b><small>Fix the 3×3 pipe. 15 pts, coin in 12 moves</small></span></button>
+          <button class="game" type="button" data-game="solar"><span class="e">☀️</span><span><b>Solar align</b><small>Catch 5 sun rays. 15 pts and a coin</small></span></button>
+        </div>
+      </div>
+      <div>
+        <div class="head">
+          <div><h2>Standings</h2><p>You and your school league.</p></div>
+          <button class="btn small" id="allRanksBtn" type="button">See all</button>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Standings view">
+          <button type="button" role="tab" data-lb="people" aria-selected="true">Students</button>
+          <button type="button" role="tab" data-lb="leagues" aria-selected="false">School leagues</button>
+        </div>
+        <div class="ranks" id="ranksTop"></div>
+        <p class="note">Other players here are sample players. Your progress is saved in this browser only.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Lifetime <b id="life">0</b> pts</span>
+    <span>Saved <b id="coins2">0</b> coins</span>
+    <span>Trees planted <b id="treesN">0</b></span>
+    <span class="id" id="pid">Profile ID</span>
+  </div>
+</footer>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- Profile -->
+<dialog id="dProfile" aria-labelledby="pT">
+  <div class="dh"><div><h3 id="pT">Edit profile</h3><p>Shown on the standings.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <div><span class="label">Avatar</span><div class="avatars" id="avatars" style="margin-top:6px"></div></div>
+    <label class="f">Display name<input id="pName" maxlength="24" autocomplete="nickname"></label>
+    <label class="f">Eco title <small id="pHint">A new title opens every 5 levels</small><select id="pTitle"></select></label>
+    <label class="f">Personal eco pledge<input id="pBio" maxlength="50" placeholder="Plant 10 trees this month"></label>
+    <label class="f">School or class league<select id="pLeague"></select></label>
+    <label class="f" id="pCustomWrap" hidden>League name<input id="pCustom" maxlength="32" placeholder="Your school or class"></label>
+  </div>
+  <div class="df"><button class="btn" type="button" data-close>Cancel</button><button class="btn go" type="button" id="pSave">Save profile</button></div>
+</dialog>
+
+<!-- Shop -->
+<dialog id="dShop" aria-labelledby="sT">
+  <div class="dh"><div><h3 id="sT">Shop</h3><p>Buying a tree plants it now and makes it the tree you grow next. Pricier trees and pets raise the coins each full tree pays.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <div class="row" style="justify-content:space-between">
+      <div class="tabs" style="flex:1 1 240px" role="tablist" aria-label="Shop sections">
+        <button type="button" role="tab" data-shop="trees" aria-selected="true">Trees (12)</button>
+        <button type="button" role="tab" data-shop="pets" aria-selected="false">Pets (8)</button>
+      </div>
+      <span class="pill"><span class="coin"></span><span id="shopCoins">0</span></span>
+    </div>
+    <div class="shop" id="shopGrid"></div>
+  </div>
+</dialog>
+
+<!-- Standings -->
+<dialog id="dRanks" aria-labelledby="rT">
+  <div class="dh"><div><h3 id="rT">Standings</h3><p>Ranked by lifetime points, then trees.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <div class="tabs" role="tablist" aria-label="Standings view">
+      <button type="button" role="tab" data-lb="people" aria-selected="true">Students</button>
+      <button type="button" role="tab" data-lb="leagues" aria-selected="false">School leagues</button>
+    </div>
+    <div class="banner ok" id="myRank"></div>
+    <div class="ranks" id="ranksAll" style="margin-top:0"></div>
+    <p class="note" style="margin-top:0">Other players are sample players. <button type="button" class="btn small" id="leagueEdit" style="margin-left:6px">Change league</button></p>
+  </div>
+</dialog>
+
+<!-- Quiz -->
+<dialog id="dQuiz" aria-labelledby="qT">
+  <div class="dh"><div><h3 id="qT">Eco facts and daily quiz</h3><p>Read the facts, then answer all 5. One try a day; 5 of 5 earns a coin.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <div class="facts card" style="background:var(--soft);border-color:var(--soft)">
+      <div><h3>Youth and the climate</h3><ul>
+        <li><strong>Eco-anxiety:</strong> 84% of young people worry about climate change, and 45% say it affects their daily lives (<em>The Lancet Planetary Health</em>).</li>
+        <li><strong>School waste:</strong> U.S. schools produce over 14,500 tons of solid waste every school day (<em>EPA</em>).</li>
+        <li><strong>Taking action helps:</strong> small, measurable daily actions are one of the best ways to push back against feeling stuck about climate change.</li></ul></div>
+      <div><h3>Energy and emissions</h3><ul>
+        <li><strong>Vampire power:</strong> electronics left plugged in while off or on standby can make up to 10% of a home's electric bill.</li>
+        <li><strong>LED bulbs:</strong> use 75% less energy and last up to 25 times longer than incandescent bulbs.</li>
+        <li><strong>Short trips:</strong> over half of U.S. daily trips are under 3 miles. Biking one instead of driving saves about 2 lbs of CO₂.</li>
+        <li><strong>Food and water:</strong> 1 lb of beef takes about 1,800 gallons of water; 1 lb of vegetables takes about 39.</li></ul></div>
+      <div><h3>Waste and recycling</h3><ul>
+        <li><strong>Aluminum and glass:</strong> can be recycled again and again without losing quality.</li>
+        <li><strong>Plastic bottles:</strong> take over 450 years to break down in a landfill.</li>
+        <li><strong>Food waste:</strong> about one third of all food produced worldwide is wasted.</li>
+        <li><strong>Pizza boxes:</strong> the greasy bottom can't be recycled because the oil ruins the paper pulp. Compost or trash it.</li></ul></div>
+      <div><h3>Nature</h3><ul>
+        <li><strong>Trees and carbon:</strong> one mature tree absorbs about 48 lbs of CO₂ a year.</li>
+        <li><strong>Mangroves:</strong> can store up to 4 times more carbon than tropical rainforests.</li>
+        <li><strong>Ocean oxygen:</strong> over half the oxygen we breathe comes from tiny ocean plants called phytoplankton.</li>
+        <li><strong>Mycelium:</strong> trees share nutrients through underground fungal networks called mycelium.</li></ul></div>
+    </div>
+    <div class="banner" id="quizLock" hidden></div>
+    <div id="quizQs" style="display:grid;gap:10px"></div>
+  </div>
+  <div class="df"><button class="btn go" type="button" id="quizDone">Submit answers</button></div>
+</dialog>
+
+<!-- Photo proof -->
+<dialog id="dProof" aria-labelledby="prT">
+  <div class="dh"><div><h3 id="prT">Photo proof</h3><p id="prDesc">Take or choose a photo that shows the challenge.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <input id="prFile" type="file" accept="image/*" capture="environment" hidden>
+    <canvas id="prCanvas" width="224" height="224" hidden></canvas>
+    <button type="button" class="drop" id="prDrop">
+      <span id="prEmpty"><b style="display:block;font-size:18px">Take or choose a photo</b><span id="prHint" style="color:var(--muted)">Show a reusable bottle, mug, cup or tote bag</span></span>
+      <img id="prImg" alt="" hidden>
+      <span class="tag" id="prTag" hidden>Checking…</span>
+    </button>
+    <div class="banner plain" id="prResult"><b>Waiting for a photo</b>Dark, blank or unrelated photos are turned down.</div>
+    <p class="note" style="margin-top:0" id="prEngine">The photo is checked on this device and never uploaded.</p>
+  </div>
+  <div class="df"><button class="btn" type="button" data-close>Cancel</button><button class="btn go" type="button" id="prClaim" disabled>Add a photo first</button></div>
+</dialog>
+
+<!-- Milestone -->
+<dialog id="dMile" aria-labelledby="mT" style="text-align:center">
+  <div class="db" style="padding-top:24px">
+    <div class="medal">★</div>
+    <h3 id="mT" style="font-size:28px">New title: Solar Champion</h3>
+    <p id="mSub" style="color:var(--muted)">It's now on your profile.</p>
+  </div>
+  <div class="df"><button class="btn go" type="button" data-close>Keep going</button></div>
+</dialog>
+
+<!-- Arcade -->
+<dialog id="dGames" aria-labelledby="gT">
+  <div class="dh"><div><h3 id="gT">Eco arcade</h3><p>Rewards go straight to your tree and coins.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="db">
+    <div class="tabs" role="tablist" aria-label="Games">
+      <button type="button" role="tab" data-tab="recycle">Recycle</button>
+      <button type="button" role="tab" data-tab="vampire">Vampire</button>
+      <button type="button" role="tab" data-tab="pipe">Pipes</button>
+      <button type="button" role="tab" data-tab="solar">Solar</button>
+    </div>
+
+    <div data-panel="recycle" style="display:grid;gap:12px">
+      <div class="meta"><span id="rrNum">Item 1 of 8</span><span id="rrScore">Score 0</span></div>
+      <div class="card-item" id="rrCard"><span class="e" id="rrE">🍌</span><b id="rrName" style="font-size:18px">Banana peel</b><span id="rrFb" style="color:var(--muted);font-size:15px">Which bin does this go in?</span></div>
+      <div class="bins" id="rrBins">
+        <button class="btn" type="button" data-bin="recycle"><span>♻️</span>Recycle</button>
+        <button class="btn" type="button" data-bin="compost"><span>🌱</span>Compost</button>
+        <button class="btn" type="button" data-bin="trash"><span>🗑️</span>Trash</button>
+      </div>
+      <div class="banner ok" id="rrEnd" hidden><b id="rrEndT">Round done</b><span id="rrEndD"></span><div style="margin-top:10px"><button class="btn go small" type="button" id="rrAgain">Play again</button></div></div>
+    </div>
+
+    <div data-panel="vampire" style="display:grid;gap:12px" hidden>
+      <div class="meta"><span>Time <span id="vpTime">15</span>s</span><span>Score <span id="vpScore">0</span></span></div>
+      <div class="row"><p class="grow" id="vpMsg" style="font-size:15px">Tap the red plugs to unplug them. Leave the solar ones on.</p><button class="btn gold" type="button" id="vpStart">Start 15s round</button></div>
+      <div class="grid3" id="vpGrid"></div>
+    </div>
+
+    <div data-panel="pipe" style="display:grid;gap:12px" hidden>
+      <div class="meta"><span>Water in: top left · Garden: bottom right</span><span id="lpMoves">Moves 0</span></div>
+      <div class="row"><p class="grow" id="lpMsg" style="font-size:15px">Tap the yellow pipes to turn them until water flows.</p><button class="btn small" type="button" id="lpNew">New puzzle</button></div>
+      <div class="grid3" id="lpGrid"></div>
+    </div>
+
+    <div data-panel="solar" style="display:grid;gap:12px" hidden>
+      <div class="meta"><span id="spRound">Ray 1 of 5</span><span id="spBat">Battery 0%</span></div>
+      <div class="sky">
+        <div class="slots" id="spSun"></div>
+        <p id="spMsg">Move the panel under the sun, then catch the ray.</p>
+        <div class="slots" id="spPanels"></div>
+      </div>
+      <div class="bins" id="spCtl">
+        <button class="btn" type="button" id="spL">Tilt left</button>
+        <button class="btn gold" type="button" id="spCatch">Catch ray</button>
+        <button class="btn" type="button" id="spR">Tilt right</button>
+      </div>
+      <div class="banner ok" id="spEnd" hidden><b>Battery full</b><span>You caught all 5 rays: +15 pts and 1 coin.</span><div style="margin-top:10px"><button class="btn go small" type="button" id="spAgain">Charge another</button></div></div>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const yesterdayStr = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayStr(d); };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Shared reusable SVG defs & elements to match the illustration
+        const soilMound = `
+            <g>
+                <path d="M26,92 Q32,84 40,86 Q48,79 56,85 Q64,82 70,88 Q75,90 76,92 Z" fill="#6e4720"/>
+                <path d="M30,92 Q38,86 45,88 Q52,82 60,87 Q66,85 72,92 Z" fill="#8a5a2b"/>
+                <ellipse cx="42" cy="89" rx="4" ry="2" fill="#543415"/>
+                <ellipse cx="58" cy="89" rx="5" ry="2.2" fill="#543415"/>
+                <ellipse cx="50" cy="86" rx="3.5" ry="1.8" fill="#a06b35"/>
+                <path d="M22,92 L78,92" stroke="#472b10" stroke-width="1.5" stroke-linecap="round"/>
+            </g>
+        `;
+
+        const leafDefs = `
+            <defs>
+                <g id="leaf">
+                    <path d="M0,0 C-3,-4 -3,-9 0,-12 C3,-9 3,-4 0,0 Z" fill="#7cb342"/>
+                    <path d="M0,0 C0,-4 0,-9 0,-12 C3,-9 3,-4 0,0 Z" fill="#558b2f"/>
+                </g>
+                <g id="leaf-sm">
+                    <path d="M0,0 C-2,-3 -2,-6.5 0,-8.5 C2,-6.5 2,-3 0,0 Z" fill="#8bc34a"/>
+                    <path d="M0,0 C0,-3 0,-6.5 0,-8.5 C2,-6.5 2,-3 0,0 Z" fill="#689f38"/>
+                </g>
+            </defs>
+        `;
+
+        // Stage 1: Orange watering can pouring water droplets & seeds onto soil mound
+        const svg1 = `
+        <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible">
+            <!-- Soil Mound shifted slightly right -->
+            <g transform="translate(8, 0)">${soilMound}</g>
+            
+            <!-- Falling Seeds -->
+            <ellipse cx="52" cy="78" rx="2.2" ry="1.3" transform="rotate(25 52 78)" fill="#d7a15c" stroke="#8d5524" stroke-width="0.5"/>
+            <ellipse cx="58" cy="83" rx="2.2" ry="1.3" transform="rotate(-15 58 83)" fill="#d7a15c" stroke="#8d5524" stroke-width="0.5"/>
+            
+            <!-- Water Droplets -->
+            <g fill="#29b6f6">
+                <path d="M44,58 C43,58 42,61 43.5,62 C45,61 45,58 44,58 Z"/>
+                <path d="M49,64 C48,64 47,67 48.5,68 C50,67 50,64 49,64 Z"/>
+                <path d="M42,68 C41,68 40,71 41.5,72 C43,71 43,68 42,68 Z"/>
+                <path d="M54,60 C53,60 52,63 53.5,64 C55,63 55,60 54,60 Z"/>
+                <path d="M47,73 C46,73 45,76 46.5,77 C48,76 48,73 47,73 Z"/>
+                <path d="M53,70 C52,70 51,73 52.5,74 C54,73 54,70 53,70 Z"/>
+            </g>
+
+            <!-- Tilted Orange Watering Can -->
+            <g transform="translate(22, 44) rotate(28)">
+                <!-- Handle -->
+                <path d="M-8,-6 C-18,-12 -18,12 -8,8" fill="none" stroke="#e67e22" stroke-width="3" stroke-linecap="round"/>
+                <!-- Spout -->
+                <path d="M12,2 L26,-6 L27,-3 L12,7 Z" fill="#f39c12"/>
+                <!-- Rose / Sprinkler head -->
+                <ellipse cx="27" cy="-4.5" rx="2" ry="4.5" transform="rotate(20 27 -4.5)" fill="#d35400"/>
+                <!-- Can Body -->
+                <path d="M-9,-8 L12,-8 L14,10 L-11,10 Z" rx="2" fill="#f39c12"/>
+                <path d="M-9,-8 L12,-8 L6,10 L-11,10 Z" fill="#fb8c00"/>
+                <!-- Top opening rim -->
+                <ellipse cx="1.5" cy="-8" rx="10.5" ry="2.5" fill="#d35400"/>
+                <ellipse cx="4" cy="-8" rx="6" ry="1.5" fill="#873600"/>
+            </g>
+        </svg>`;
+
+        // Stage 2: Small green sprout with 4 leaves emerging from the soil
+        const svg2 = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            ${leafDefs}
+            <!-- Stem -->
+            <path d="M50,86 Q49,73 51,62" fill="none" stroke="#689f38" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Leaves -->
+            <use href="#leaf" transform="translate(50,77) rotate(55)" />
+            <use href="#leaf" transform="translate(50,73) rotate(-50)" />
+            <use href="#leaf" transform="translate(51,64) rotate(35) scale(0.85)" />
+            <use href="#leaf" transform="translate(51,62) rotate(-25) scale(0.9)" />
+            ${soilMound}
+        </svg>`;
+
+        // Stage 3: Young woody sapling with branching twigs and vibrant leaves
+        const svg3 = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            ${leafDefs}
+            <!-- Woody Trunk & Branches -->
+            <path d="M48.5,87 L49.5,42 L50.5,42 L51.5,87 Z" fill="#8d5b32"/>
+            <path d="M50,72 Q58,66 64,59" fill="none" stroke="#8d5b32" stroke-width="2" stroke-linecap="round"/>
+            <path d="M50,64 Q41,57 36,49" fill="none" stroke="#8d5b32" stroke-width="2" stroke-linecap="round"/>
+            <path d="M50,53 Q57,47 61,41" fill="none" stroke="#8d5b32" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M50,47 Q45,41 42,36" fill="none" stroke="#8d5b32" stroke-width="1.5" stroke-linecap="round"/>
+            
+            <!-- Leaves along branches -->
+            <use href="#leaf" transform="translate(50,39) rotate(5)" />
+            <use href="#leaf-sm" transform="translate(49,43) rotate(-35)" />
+            <use href="#leaf-sm" transform="translate(51,43) rotate(40)" />
+
+            <use href="#leaf" transform="translate(64,59) rotate(65) scale(0.9)" />
+            <use href="#leaf-sm" transform="translate(58,65) rotate(25)" />
+            <use href="#leaf-sm" transform="translate(60,63) rotate(85)" />
+
+            <use href="#leaf" transform="translate(36,49) rotate(-55) scale(0.9)" />
+            <use href="#leaf-sm" transform="translate(42,56) rotate(-20)" />
+            <use href="#leaf-sm" transform="translate(40,54) rotate(-80)" />
+
+            <use href="#leaf" transform="translate(61,41) rotate(50) scale(0.85)" />
+            <use href="#leaf-sm" transform="translate(56,47) rotate(15)" />
+
+            <use href="#leaf" transform="translate(42,36) rotate(-45) scale(0.85)" />
+            ${soilMound}
+        </svg>`;
+
+        // Stage 4: Taller young tree with an airy branching canopy of individual leaves
+        const svg4 = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            ${leafDefs}
+            <!-- Trunk -->
+            <path d="M47,87 Q48.5,60 49.5,24 L51,24 Q51.5,60 53,87 Z" fill="#8d5b32"/>
+            <path d="M49,87 Q49.5,60 50,24 L51,24 Q51.5,60 52,87 Z" fill="#a06b3b"/>
+            
+            <!-- Main & Secondary Branches -->
+            <g fill="none" stroke="#8d5b32" stroke-linecap="round">
+                <path d="M50,68 Q63,59 73,49" stroke-width="2.6"/>
+                <path d="M62,59 Q68,58 75,56" stroke-width="1.6"/>
+                <path d="M58,62 Q61,53 64,46" stroke-width="1.5"/>
+
+                <path d="M50,61 Q36,51 27,40" stroke-width="2.6"/>
+                <path d="M38,51 Q31,50 25,48" stroke-width="1.6"/>
+                <path d="M42,54 Q39,44 37,37" stroke-width="1.5"/>
+
+                <path d="M50,48 Q61,38 68,28" stroke-width="2.2"/>
+                <path d="M59,39 Q65,37 70,35" stroke-width="1.4"/>
+
+                <path d="M50,42 Q39,32 33,22" stroke-width="2"/>
+                <path d="M42,34 Q36,31 31,29" stroke-width="1.4"/>
+
+                <path d="M50,30 Q55,22 58,16" stroke-width="1.6"/>
+                <path d="M50,28 Q45,20 43,15" stroke-width="1.6"/>
+            </g>
+
+            <!-- Abundant Individual Leaves -->
+            <use href="#leaf-sm" transform="translate(50,21) rotate(0)" />
+            <use href="#leaf-sm" transform="translate(58,16) rotate(35)" />
+            <use href="#leaf-sm" transform="translate(54,22) rotate(-15)" />
+            <use href="#leaf-sm" transform="translate(43,15) rotate(-35)" />
+            <use href="#leaf-sm" transform="translate(46,21) rotate(20)" />
+
+            <use href="#leaf-sm" transform="translate(33,22) rotate(-45)" />
+            <use href="#leaf-sm" transform="translate(37,27) rotate(-10)" />
+            <use href="#leaf-sm" transform="translate(31,29) rotate(-75)" />
+            <use href="#leaf-sm" transform="translate(44,35) rotate(-25)" />
+
+            <use href="#leaf-sm" transform="translate(68,28) rotate(45)" />
+            <use href="#leaf-sm" transform="translate(63,33) rotate(10)" />
+            <use href="#leaf-sm" transform="translate(70,35) rotate(75)" />
+            <use href="#leaf-sm" transform="translate(56,41) rotate(25)" />
+
+            <use href="#leaf-sm" transform="translate(27,40) rotate(-55)" />
+            <use href="#leaf-sm" transform="translate(32,45) rotate(-20)" />
+            <use href="#leaf-sm" transform="translate(25,48) rotate(-80)" />
+            <use href="#leaf-sm" transform="translate(37,37) rotate(-15)" />
+            <use href="#leaf-sm" transform="translate(40,46) rotate(25)" />
+            <use href="#leaf-sm" transform="translate(45,56) rotate(-35)" />
+
+            <use href="#leaf-sm" transform="translate(73,49) rotate(55)" />
+            <use href="#leaf-sm" transform="translate(67,54) rotate(20)" />
+            <use href="#leaf-sm" transform="translate(75,56) rotate(85)" />
+            <use href="#leaf-sm" transform="translate(64,46) rotate(15)" />
+            <use href="#leaf-sm" transform="translate(60,54) rotate(-20)" />
+            <use href="#leaf-sm" transform="translate(55,63) rotate(40)" />
+            ${soilMound}
+        </svg>`;
+
+        // Stage 5: Full Mature Tree with lush layered green canopy, visible inner branches, and grassy base
+        const svg5 = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            <!-- Back Dark Green Canopy Layer -->
+            <g fill="#4b830d">
+                <circle cx="30" cy="44" r="14"/>
+                <circle cx="22" cy="34" r="11"/>
+                <circle cx="70" cy="46" r="14"/>
+                <circle cx="77" cy="35" r="11"/>
+                <circle cx="50" cy="22" r="16"/>
+                <circle cx="36" cy="24" r="13"/>
+                <circle cx="64" cy="24" r="13"/>
+            </g>
+
+            <!-- Mid-tone Lush Canopy Clouds -->
+            <g fill="#689f38">
+                <circle cx="20" cy="40" r="10"/>
+                <circle cx="32" cy="36" r="14"/>
+                <circle cx="48" cy="34" r="15"/>
+                <circle cx="66" cy="36" r="14"/>
+                <circle cx="80" cy="42" r="10"/>
+                <circle cx="40" cy="18" r="12"/>
+                <circle cx="58" cy="18" r="12"/>
+                <circle cx="50" cy="12" r="10"/>
+            </g>
+
+            <!-- Sturdy Textured Tree Trunk & Exposed Reaching Branches -->
+            <path d="M42,91 C44,75 45,60 45,45 L55,45 C55,60 56,75 58,91 Z" fill="#8d5b32"/>
+            <path d="M46,91 C47,75 48,60 48,45 L53,45 C53,60 54,75 55,91 Z" fill="#a67142"/>
+            
+            <!-- Branches reaching into canopy -->
+            <g stroke="#8d5b32" stroke-linecap="round" fill="none">
+                <path d="M47,54 Q34,44 25,36" stroke-width="4.5"/>
+                <path d="M35,44 Q28,45 21,43" stroke-width="2.5"/>
+                <path d="M53,52 Q66,43 76,36" stroke-width="4.5"/>
+                <path d="M65,43 Q72,44 79,43" stroke-width="2.5"/>
+                <path d="M48,46 Q40,32 35,21" stroke-width="3.8"/>
+                <path d="M52,46 Q60,32 65,21" stroke-width="3.8"/>
+                <path d="M50,45 L50,19" stroke-width="3.5"/>
+            </g>
+            <!-- Trunk bark texture lines -->
+            <path d="M48,88 L49,62 M52,85 L52,55 M46,76 L47,65" stroke="#6e4720" stroke-width="1" opacity="0.6"/>
+
+            <!-- Bright Highlight Foliage Clusters (Partially overlapping branches) -->
+            <g fill="#8bc34a">
+                <circle cx="48" cy="12" r="8"/>
+                <circle cx="37" cy="17" r="9"/>
+                <circle cx="60" cy="17" r="9"/>
+                <circle cx="26" cy="29" r="9"/>
+                <circle cx="42" cy="27" r="10"/>
+                <circle cx="57" cy="28" r="10"/>
+                <circle cx="73" cy="30" r="9"/>
+                <circle cx="20" cy="41" r="7"/>
+                <circle cx="81" cy="43" r="7"/>
+                <circle cx="33" cy="42" r="8"/>
+                <circle cx="67" cy="43" r="8"/>
+            </g>
+
+            <!-- Lightest Sunlit Top Leaf Highlights -->
+            <g fill="#9ccc65">
+                <circle cx="49" cy="10" r="5"/>
+                <circle cx="38" cy="15" r="5.5"/>
+                <circle cx="59" cy="15" r="5.5"/>
+                <circle cx="27" cy="27" r="5"/>
+                <circle cx="43" cy="25" r="6"/>
+                <circle cx="72" cy="28" r="5"/>
+            </g>
+
+            <!-- Green Grass Tuft at Base (Matching Stage 5 in image) -->
+            <g>
+                <path d="M32,92 Q35,85 35,92 M35,92 Q37,83 39,92 M38,92 Q40,82 42,92 M41,92 Q43,80 45,92 M44,92 Q47,81 48,92 M47,92 Q50,79 51,92 M50,92 Q53,80 54,92 M53,92 Q56,81 57,92 M56,92 Q59,82 60,92 M59,92 Q62,84 63,92 M62,92 Q66,85 67,92" fill="none" stroke="#33691e" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M34,92 Q37,86 38,92 M39,92 Q42,83 43,92 M43,92 Q46,82 47,92 M48,92 Q50,82 52,92 M52,92 Q55,83 56,92 M57,92 Q60,84 61,92 M61,92 Q64,86 65,92" fill="none" stroke="#558b2f" stroke-width="1.8" stroke-linecap="round"/>
+                <ellipse cx="50" cy="92" rx="20" ry="2" fill="#33691e"/>
+            </g>
+        </svg>`;
+
+        // Custom SVG Illustrations for all 12 Trees in the Shop
+        const svgSpruce = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="45" y="74" width="10" height="18" fill="#4e342e"/>
+            <polygon points="50,10 22,42 78,42" fill="#1b5e20"/>
+            <polygon points="50,25 18,58 82,58" fill="#2e7d32"/>
+            <polygon points="50,42 14,76 86,76" fill="#388e3c"/>
+            <polygon points="50,10 35,32 65,32" fill="#4caf50" opacity="0.35"/>
+            <ellipse cx="50" cy="92" rx="18" ry="2.5" fill="#1b5e20"/>
+        </svg>`;
+
+        const svgBirch = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            <g fill="#7cb342">
+                <circle cx="32" cy="44" r="14"/><circle cx="68" cy="44" r="14"/><circle cx="50" cy="22" r="16"/>
+                <circle cx="36" cy="26" r="13"/><circle cx="64" cy="26" r="13"/>
+            </g>
+            <g fill="#9ccc65">
+                <circle cx="24" cy="40" r="11"/><circle cx="36" cy="36" r="14"/><circle cx="50" cy="34" r="15"/>
+                <circle cx="64" cy="36" r="14"/><circle cx="76" cy="40" r="11"/><circle cx="48" cy="16" r="12"/>
+            </g>
+            <path d="M45,91 L46.5,40 L53.5,40 L55,91 Z" fill="#f5f5f5"/>
+            <path d="M46,82 L50,82 M50,72 L54,72 M45.5,62 L49.5,62 M50,52 L53.5,52" stroke="#263238" stroke-width="2.2" stroke-linecap="round"/>
+            <g fill="#c5e1a5">
+                <circle cx="49" cy="14" r="7"/><circle cx="38" cy="24" r="8"/><circle cx="61" cy="24" r="8"/>
+                <circle cx="30" cy="36" r="7"/><circle cx="70" cy="36" r="7"/>
+            </g>
+            <ellipse cx="50" cy="92" rx="18" ry="2" fill="#558b2f"/>
+        </svg>`;
+
+        const svgJungle = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M43,91 C44,65 45,45 46,24 L54,24 C55,45 56,65 57,91 Z" fill="#6d4c41"/>
+            <path d="M46,91 C47,65 48,45 48,24 L52,24 C52,45 53,65 54,91 Z" fill="#8d6e63"/>
+            <g fill="#1b5e20">
+                <ellipse cx="50" cy="18" rx="28" ry="11"/><ellipse cx="28" cy="28" rx="18" ry="8"/><ellipse cx="72" cy="28" rx="18" ry="8"/>
+            </g>
+            <g fill="#2e7d32">
+                <ellipse cx="50" cy="15" rx="24" ry="9"/><ellipse cx="32" cy="24" rx="15" ry="7"/><ellipse cx="68" cy="24" rx="15" ry="7"/>
+                <ellipse cx="26" cy="46" rx="14" ry="6"/><ellipse cx="74" cy="52" rx="14" ry="6"/>
+            </g>
+            <g fill="#66bb6a">
+                <ellipse cx="50" cy="12" rx="16" ry="5"/><ellipse cx="34" cy="22" rx="9" ry="4"/><ellipse cx="66" cy="22" rx="9" ry="4"/>
+            </g>
+            <!-- Hanging Jungle Vines -->
+            <path d="M22,28 Q20,45 22,60 M32,28 Q34,48 31,66 M68,28 Q66,46 69,64 M78,28 Q80,45 77,58" fill="none" stroke="#43a047" stroke-width="2" stroke-dasharray="3 2" stroke-linecap="round"/>
+            <ellipse cx="50" cy="92" rx="20" ry="2.5" fill="#1b5e20"/>
+        </svg>`;
+
+        const svgAcacia = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            <path d="M46,91 C46,74 44,58 38,44 L44,44 C49,56 51,72 54,91 Z" fill="#795548"/>
+            <g stroke="#795548" stroke-linecap="round" fill="none">
+                <path d="M41,46 Q26,34 18,28" stroke-width="4.5"/>
+                <path d="M42,46 Q56,30 74,22" stroke-width="4.5"/>
+                <path d="M56,34 Q68,34 82,32" stroke-width="3.5"/>
+                <path d="M42,45 L44,24" stroke-width="3.5"/>
+            </g>
+            <!-- Flat Umbrella Canopies -->
+            <g fill="#558b2f">
+                <ellipse cx="22" cy="28" rx="18" ry="6"/>
+                <ellipse cx="48" cy="20" rx="24" ry="7"/>
+                <ellipse cx="76" cy="30" rx="20" ry="6"/>
+            </g>
+            <g fill="#7cb342">
+                <ellipse cx="22" cy="26" rx="15" ry="4.5"/>
+                <ellipse cx="48" cy="18" rx="20" ry="5.5"/>
+                <ellipse cx="76" cy="28" rx="16" ry="4.5"/>
+            </g>
+            <ellipse cx="50" cy="92" rx="19" ry="2" fill="#689f38"/>
+        </svg>`;
+
+        const svgDarkOak = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            <g fill="#1b5e20">
+                <circle cx="24" cy="42" r="16"/><circle cx="76" cy="42" r="16"/>
+                <circle cx="34" cy="24" r="16"/><circle cx="66" cy="24" r="16"/>
+                <circle cx="50" cy="18" r="18"/>
+            </g>
+            <g fill="#2e7d32">
+                <circle cx="28" cy="36" r="15"/><circle cx="50" cy="32" r="17"/><circle cx="72" cy="36" r="15"/>
+                <circle cx="40" cy="20" r="13"/><circle cx="60" cy="20" r="13"/>
+            </g>
+            <!-- Thick Sturdy Dark Trunk -->
+            <path d="M36,91 C39,74 41,58 41,44 L59,44 C59,58 61,74 64,91 Z" fill="#3e2723"/>
+            <path d="M42,91 C44,74 45,58 45,44 L55,44 C55,58 56,74 58,91 Z" fill="#4e342e"/>
+            <path d="M43,46 Q30,38 24,32 M57,46 Q70,38 76,32" stroke="#3e2723" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <g fill="#388e3c">
+                <circle cx="48" cy="16" r="9"/><circle cx="32" cy="30" r="10"/><circle cx="68" cy="30" r="10"/><circle cx="50" cy="28" r="11"/>
+            </g>
+            <ellipse cx="50" cy="92" rx="24" ry="2.5" fill="#1b5e20"/>
+        </svg>`;
+
+        const svgSakura = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            <g fill="#ec407a">
+                <circle cx="30" cy="44" r="14"/><circle cx="70" cy="46" r="14"/><circle cx="50" cy="22" r="16"/>
+                <circle cx="36" cy="24" r="13"/><circle cx="64" cy="24" r="13"/>
+            </g>
+            <g fill="#f48fb1">
+                <circle cx="22" cy="38" r="11"/><circle cx="34" cy="36" r="14"/><circle cx="50" cy="34" r="15"/>
+                <circle cx="66" cy="36" r="14"/><circle cx="78" cy="40" r="11"/><circle cx="42" cy="18" r="12"/><circle cx="58" cy="18" r="12"/>
+            </g>
+            <path d="M43,91 C45,75 46,60 46,45 L54,45 C54,60 55,75 57,91 Z" fill="#4a2c2a"/>
+            <g stroke="#4a2c2a" stroke-linecap="round" fill="none">
+                <path d="M47,54 Q34,44 25,36" stroke-width="4"/><path d="M53,52 Q66,43 76,36" stroke-width="4"/>
+                <path d="M49,46 Q41,32 36,22" stroke-width="3.5"/><path d="M51,46 Q59,32 64,22" stroke-width="3.5"/>
+            </g>
+            <g fill="#fce4ec">
+                <circle cx="48" cy="14" r="7"/><circle cx="36" cy="22" r="8"/><circle cx="62" cy="22" r="8"/>
+                <circle cx="28" cy="34" r="7"/><circle cx="72" cy="34" r="7"/><circle cx="50" cy="30" r="9"/>
+            </g>
+            <ellipse cx="50" cy="92" rx="19" ry="2" fill="#ad1457"/>
+        </svg>`;
+
+        const svgMangrove = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            <!-- Arching Prop Roots -->
+            <g stroke="#5d4037" stroke-width="3.2" fill="none" stroke-linecap="round">
+                <path d="M48,62 Q32,72 26,91"/>
+                <path d="M49,66 Q38,76 35,91"/>
+                <path d="M52,62 Q68,72 74,91"/>
+                <path d="M51,66 Q62,76 65,91"/>
+                <path d="M50,60 L50,91"/>
+            </g>
+            <path d="M46,66 L47,42 L53,42 L54,66 Z" fill="#6d4c41"/>
+            <g fill="#33691e">
+                <circle cx="28" cy="40" r="14"/><circle cx="72" cy="40" r="14"/>
+                <circle cx="50" cy="22" r="16"/><circle cx="36" cy="26" r="13"/><circle cx="64" cy="26" r="13"/>
+            </g>
+            <g fill="#558b2f">
+                <circle cx="34" cy="34" r="13"/><circle cx="50" cy="32" r="15"/><circle cx="66" cy="34" r="13"/>
+                <circle cx="44" cy="20" r="11"/><circle cx="56" cy="20" r="11"/>
+            </g>
+            <g fill="#8bc34a">
+                <circle cx="48" cy="18" r="7"/><circle cx="35" cy="30" r="7"/><circle cx="65" cy="30" r="7"/>
+            </g>
+            <ellipse cx="50" cy="92" rx="28" ry="2.5" fill="#00695c"/>
+        </svg>`;
+
+        const svgPaleOak = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            <g fill="#90a4ae">
+                <circle cx="28" cy="44" r="14"/><circle cx="72" cy="44" r="14"/>
+                <circle cx="50" cy="22" r="16"/><circle cx="36" cy="26" r="13"/><circle cx="64" cy="26" r="13"/>
+            </g>
+            <g fill="#b0bec5">
+                <circle cx="24" cy="38" r="11"/><circle cx="36" cy="36" r="14"/><circle cx="50" cy="34" r="15"/>
+                <circle cx="64" cy="36" r="14"/><circle cx="76" cy="38" r="11"/><circle cx="48" cy="18" r="12"/>
+            </g>
+            <path d="M43,91 C45,75 46,60 46,45 L54,45 C54,60 55,75 57,91 Z" fill="#cfd8dc"/>
+            <g stroke="#cfd8dc" stroke-linecap="round" fill="none">
+                <path d="M47,54 Q34,44 26,36" stroke-width="4"/><path d="M53,52 Q66,43 74,36" stroke-width="4"/>
+            </g>
+            <!-- Pale Hanging Moss -->
+            <path d="M24,46 L24,58 M34,48 L34,62 M66,48 L66,60 M76,46 L76,57" stroke="#b0bec5" stroke-width="2" stroke-linecap="round"/>
+            <g fill="#eceff1">
+                <circle cx="49" cy="15" r="7"/><circle cx="37" cy="26" r="8"/><circle cx="62" cy="26" r="8"/>
+            </g>
+            <ellipse cx="50" cy="92" rx="20" ry="2" fill="#78909c"/>
+        </svg>`;
+
+        const svgAzalea = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            <g fill="#388e3c">
+                <circle cx="28" cy="44" r="14"/><circle cx="72" cy="44" r="14"/>
+                <circle cx="50" cy="22" r="16"/><circle cx="36" cy="26" r="13"/><circle cx="64" cy="26" r="13"/>
+            </g>
+            <g fill="#66bb6a">
+                <circle cx="34" cy="36" r="14"/><circle cx="50" cy="34" r="15"/><circle cx="66" cy="36" r="14"/>
+                <circle cx="44" cy="18" r="11"/><circle cx="56" cy="18" r="11"/>
+            </g>
+            <path d="M43,91 C45,75 46,60 46,46 L54,46 C54,60 55,75 57,91 Z" fill="#795548"/>
+            <g stroke="#795548" stroke-linecap="round" fill="none">
+                <path d="M47,54 Q34,44 26,36" stroke-width="3.8"/><path d="M53,52 Q66,43 74,36" stroke-width="3.8"/>
+            </g>
+            <!-- Vibrant Magenta Azalea Blossoms -->
+            <g fill="#ec407a">
+                <circle cx="34" cy="24" r="4.5"/><circle cx="50" cy="14" r="5"/><circle cx="64" cy="22" r="4.5"/>
+                <circle cx="24" cy="38" r="4"/><circle cx="44" cy="32" r="5"/><circle cx="58" cy="34" r="4.5"/><circle cx="74" cy="38" r="4"/>
+            </g>
+            <g fill="#f8bbd0">
+                <circle cx="34" cy="24" r="2"/><circle cx="50" cy="14" r="2.2"/><circle cx="64" cy="22" r="2"/>
+                <circle cx="24" cy="38" r="1.8"/><circle cx="44" cy="32" r="2.2"/><circle cx="58" cy="34" r="2"/><circle cx="74" cy="38" r="1.8"/>
+            </g>
+            <ellipse cx="50" cy="92" rx="20" ry="2" fill="#2e7d32"/>
+        </svg>`;
+
+        const svgMegaSpruce = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            <rect x="41" y="70" width="18" height="22" fill="#3e2723"/>
+            <rect x="45" y="70" width="10" height="22" fill="#4e342e"/>
+            <polygon points="50,4 18,32 82,32" fill="#1b5e20"/>
+            <polygon points="50,16 14,46 86,46" fill="#2e7d32"/>
+            <polygon points="50,30 10,60 90,60" fill="#1b5e20"/>
+            <polygon points="50,44 8,74 92,74" fill="#388e3c"/>
+            <polygon points="50,4 32,26 68,26" fill="#66bb6a" opacity="0.35"/>
+            <ellipse cx="50" cy="92" rx="24" ry="2.5" fill="#1b5e20"/>
+        </svg>`;
+
+        const svgAncientOak = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+            <!-- Radiant Golden Aura & Grand Canopy -->
+            <g fill="#33691e">
+                <circle cx="22" cy="42" r="16"/><circle cx="78" cy="42" r="16"/>
+                <circle cx="32" cy="22" r="16"/><circle cx="68" cy="22" r="16"/>
+                <circle cx="50" cy="14" r="18"/>
+            </g>
+            <g fill="#558b2f">
+                <circle cx="26" cy="34" r="15"/><circle cx="50" cy="28" r="18"/><circle cx="74" cy="34" r="15"/>
+                <circle cx="38" cy="18" r="14"/><circle cx="62" cy="18" r="14"/>
+            </g>
+            <!-- Massive Ancient Trunk with Glowing Core -->
+            <path d="M32,91 C36,72 39,58 40,42 L60,42 C61,58 64,72 68,91 Z" fill="#4e342e"/>
+            <path d="M39,91 C42,72 44,58 45,42 L55,42 C56,58 58,72 61,91 Z" fill="#6d4c41"/>
+            <g stroke="#4e342e" stroke-linecap="round" fill="none">
+                <path d="M43,46 Q28,36 20,28" stroke-width="5.5"/>
+                <path d="M57,46 Q72,36 80,28" stroke-width="5.5"/>
+                <path d="M47,44 Q38,28 34,18" stroke-width="4.5"/>
+                <path d="M53,44 Q62,28 66,18" stroke-width="4.5"/>
+            </g>
+            <g fill="#8bc34a">
+                <circle cx="50" cy="12" r="10"/><circle cx="34" cy="22" r="10"/><circle cx="66" cy="22" r="10"/>
+                <circle cx="24" cy="34" r="9"/><circle cx="76" cy="34" r="9"/><circle cx="50" cy="28" r="11"/>
+            </g>
+            <!-- Golden Ancient Sparkles/Fruit -->
+            <g fill="#ffd54f">
+                <circle cx="48" cy="12" r="3"/><circle cx="32" cy="24" r="2.8"/><circle cx="68" cy="24" r="2.8"/>
+                <circle cx="24" cy="36" r="2.5"/><circle cx="54" cy="28" r="3"/><circle cx="74" cy="36" r="2.5"/>
+            </g>
+            <ellipse cx="50" cy="92" rx="26" ry="3" fill="#33691e"/>
+        </svg>`;
+        // Blocky Minecraft-Inspired Eco-Pet SVG Illustrations
+        const svgPetBee = `
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+            <!-- Wings -->
+            <rect x="22" y="12" width="10" height="10" rx="2" fill="#e0f7fa" stroke="#80deea" stroke-width="1.5"/>
+            <rect x="34" y="14" width="9" height="8" rx="2" fill="#e0f7fa" stroke="#80deea" stroke-width="1.5"/>
+            <!-- Blocky Bee Body -->
+            <rect x="14" y="22" width="36" height="24" rx="3" fill="#fdd835"/>
+            <!-- Dark Brown Stripes -->
+            <rect x="26" y="22" width="5" height="24" fill="#3e2723"/>
+            <rect x="36" y="22" width="5" height="24" fill="#3e2723"/>
+            <rect x="44" y="22" width="6" height="24" rx="1" fill="#3e2723"/>
+            <!-- Eyes & Antennae -->
+            <rect x="17" y="28" width="4" height="6" fill="#212121"/>
+            <rect x="18" y="29" width="2" height="2" fill="#ffffff"/>
+            <rect x="11" y="23" width="4" height="3" fill="#3e2723"/>
+        </svg>`;
+
+        const svgPetWolf = `
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+            <!-- Ears -->
+            <rect x="15" y="14" width="6" height="7" fill="#9e9e9e"/>
+            <rect x="27" y="14" width="6" height="7" fill="#9e9e9e"/>
+            <!-- Head -->
+            <rect x="14" y="20" width="20" height="16" fill="#bdbdbd"/>
+            <!-- Snout -->
+            <rect x="8" y="28" width="8" height="8" fill="#e0e0e0"/>
+            <rect x="8" y="28" width="3" height="3" fill="#212121"/>
+            <!-- Eyes -->
+            <rect x="17" y="25" width="3" height="3" fill="#212121"/>
+            <rect x="25" y="25" width="3" height="3" fill="#212121"/>
+            <!-- Red Collar & Sitting Body -->
+            <rect x="20" y="36" width="16" height="4" fill="#e53935"/>
+            <rect x="20" y="40" width="22" height="16" fill="#9e9e9e"/>
+            <!-- Legs & Tail -->
+            <rect x="18" y="46" width="5" height="10" fill="#bdbdbd"/>
+            <rect x="42" y="44" width="8" height="4" fill="#9e9e9e"/>
+        </svg>`;
+
+        const svgPetFox = `
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+            <!-- Ears -->
+            <rect x="14" y="16" width="6" height="7" fill="#ef6c00"/>
+            <rect x="28" y="16" width="6" height="7" fill="#ef6c00"/>
+            <rect x="16" y="18" width="3" height="4" fill="#ffcc80"/>
+            <rect x="29" y="18" width="3" height="4" fill="#ffcc80"/>
+            <!-- Blocky Fox Head -->
+            <rect x="13" y="22" width="22" height="15" fill="#fb8c00"/>
+            <rect x="8" y="30" width="9" height="7" fill="#fff3e0"/>
+            <rect x="8" y="30" width="3" height="3" fill="#212121"/>
+            <!-- Sleepy/Cute Eyes -->
+            <rect x="16" y="27" width="4" height="2" fill="#212121"/>
+            <rect x="25" y="27" width="4" height="2" fill="#212121"/>
+            <!-- Body & Fluffy White-Tipped Tail -->
+            <rect x="22" y="37" width="22" height="15" fill="#f57c00"/>
+            <rect x="42" y="39" width="12" height="10" fill="#fb8c00"/>
+            <rect x="49" y="39" width="5" height="10" fill="#ffffff"/>
+        </svg>`;
+
+        const svgPetParrot = `
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+            <!-- Crest -->
+            <rect x="26" y="8" width="4" height="7" fill="#e53935"/>
+            <rect x="30" y="10" width="4" height="5" fill="#fdd835"/>
+            <!-- Head -->
+            <rect x="22" y="15" width="16" height="14" fill="#e53935"/>
+            <rect x="24" y="18" width="6" height="6" fill="#ffffff"/>
+            <rect x="26" y="20" width="3" height="3" fill="#212121"/>
+            <!-- Curved Beak -->
+            <rect x="16" y="19" width="6" height="7" fill="#37474f"/>
+            <rect x="18" y="26" width="4" height="3" fill="#fdd835"/>
+            <!-- Body & Blue/Yellow Wings -->
+            <rect x="22" y="29" width="16" height="20" fill="#e53935"/>
+            <rect x="27" y="31" width="10" height="14" fill="#1e88e5"/>
+            <rect x="27" y="31" width="10" height="5" fill="#fdd835"/>
+            <!-- Feet -->
+            <rect x="25" y="49" width="3" height="6" fill="#546e7a"/>
+            <rect x="32" y="49" width="3" height="6" fill="#546e7a"/>
+        </svg>`;
+
+        const svgPetFrog = `
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+            <!-- Protruding Eyes -->
+            <rect x="16" y="16" width="8" height="7" fill="#7cb342"/>
+            <rect x="36" y="16" width="8" height="7" fill="#7cb342"/>
+            <rect x="18" y="18" width="4" height="3" fill="#212121"/>
+            <rect x="38" y="18" width="4" height="3" fill="#212121"/>
+            <!-- Wide Blocky Frog Body -->
+            <rect x="12" y="23" width="36" height="24" rx="2" fill="#8bc34a"/>
+            <!-- Cream Croaking Belly -->
+            <rect x="16" y="35" width="28" height="10" fill="#fff9c4"/>
+            <!-- Mouth Line & Blush -->
+            <rect x="16" y="31" width="28" height="2" fill="#33691e"/>
+            <rect x="14" y="47" width="8" height="6" fill="#689f38"/>
+            <rect x="38" y="47" width="8" height="6" fill="#689f38"/>
+        </svg>`;
+
+        const svgPetTurtle = `
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+            <!-- Domed Green Shell -->
+            <rect x="18" y="20" width="32" height="18" rx="2" fill="#2e7d32"/>
+            <rect x="22" y="23" width="10" height="10" fill="#43a047"/>
+            <rect x="35" y="23" width="11" height="10" fill="#43a047"/>
+            <rect x="16" y="36" width="36" height="4" fill="#81c784"/>
+            <!-- Head -->
+            <rect x="6" y="28" width="12" height="11" fill="#66bb6a"/>
+            <rect x="9" y="31" width="3" height="3" fill="#212121"/>
+            <!-- Flippers -->
+            <rect x="18" y="40" width="9" height="10" fill="#4caf50"/>
+            <rect x="38" y="40" width="8" height="9" fill="#4caf50"/>
+        </svg>`;
+
+        const svgPetAxolotl = `
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+            <!-- External Pink Frilly Gills -->
+            <rect x="8" y="16" width="6" height="4" fill="#ec407a"/>
+            <rect x="6" y="23" width="8" height="4" fill="#ec407a"/>
+            <rect x="8" y="30" width="6" height="4" fill="#ec407a"/>
+            <rect x="38" y="16" width="6" height="4" fill="#ec407a"/>
+            <rect x="40" y="23" width="8" height="4" fill="#ec407a"/>
+            <rect x="38" y="30" width="6" height="4" fill="#ec407a"/>
+            <!-- Cute Pink Head -->
+            <rect x="14" y="18" width="24" height="18" rx="2" fill="#f8bbd0"/>
+            <rect x="18" y="24" width="3" height="4" fill="#212121"/>
+            <rect x="31" y="24" width="3" height="4" fill="#212121"/>
+            <rect x="23" y="30" width="6" height="2" fill="#ec407a"/>
+            <!-- Body & Tail Fin -->
+            <rect x="18" y="36" width="22" height="12" fill="#f48fb1"/>
+            <rect x="40" y="37" width="14" height="9" fill="#ec407a"/>
+            <rect x="18" y="48" width="4" height="5" fill="#f8bbd0"/>
+            <rect x="34" y="48" width="4" height="5" fill="#f8bbd0"/>
+        </svg>`;
+
+        const svgPetMooshroom = `
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+            <!-- Red Mushrooms on Back -->
+            <rect x="28" y="12" width="8" height="6" fill="#d32f2f"/>
+            <rect x="30" y="12" width="3" height="3" fill="#ffffff"/>
+            <rect x="31" y="18" width="3" height="4" fill="#f5f5f5"/>
+            <rect x="42" y="14" width="8" height="6" fill="#d32f2f"/>
+            <rect x="45" y="15" width="3" height="2" fill="#ffffff"/>
+            <rect x="45" y="20" width="3" height="4" fill="#f5f5f5"/>
+            <!-- Head & Horns -->
+            <rect x="10" y="18" width="3" height="5" fill="#9e9e9e"/>
+            <rect x="23" y="18" width="3" height="5" fill="#9e9e9e"/>
+            <rect x="10" y="22" width="16" height="16" fill="#c62828"/>
+            <rect x="12" y="31" width="12" height="7" fill="#eeeeee"/>
+            <rect x="13" y="26" width="3" height="3" fill="#212121"/>
+            <rect x="20" y="26" width="3" height="3" fill="#212121"/>
+            <!-- Red & White Spotted Body -->
+            <rect x="22" y="24" width="28" height="20" fill="#d32f2f"/>
+            <rect x="28" y="28" width="7" height="6" fill="#ffffff"/>
+            <rect x="40" y="32" width="6" height="6" fill="#ffffff"/>
+            <!-- Legs -->
+            <rect x="24" y="44" width="5" height="10" fill="#c62828"/>
+            <rect x="43" y="44" width="5" height="10" fill="#c62828"/>
+        </svg>`;
+
+const trees = {
+  oak:{name:'Oak',cost:5,desc:'Classic sturdy woodland oak',svg:svg5},
+  spruce:{name:'Spruce',cost:10,desc:'Tall northern evergreen',svg:svgSpruce},
+  birch:{name:'Birch',cost:15,desc:'White bark, bright leaves',svg:svgBirch},
+  jungle:{name:'Jungle',cost:20,desc:'Tropical giant with vines',svg:svgJungle},
+  acacia:{name:'Acacia',cost:25,desc:'Flat savanna umbrella canopy',svg:svgAcacia},
+  dark_oak:{name:'Dark oak',cost:30,desc:'Thick, deep-shaded oak',svg:svgDarkOak},
+  sakura:{name:'Cherry blossom',cost:35,desc:'Pink spring blossoms',svg:svgSakura},
+  mangrove:{name:'Mangrove',cost:40,desc:'Coastal tree on prop roots',svg:svgMangrove},
+  pale_oak:{name:'Pale oak',cost:45,desc:'Silver leaves and hanging moss',svg:svgPaleOak},
+  azalea:{name:'Azalea',cost:50,desc:'Canopy full of flowers',svg:svgAzalea},
+  mega_spruce:{name:'Mega spruce',cost:55,desc:'Old-growth alpine giant',svg:svgMegaSpruce},
+  ancient_oak:{name:'Ancient oak',cost:60,desc:'Golden-crowned elder tree',svg:svgAncientOak}
+};
+const pets = {
+  bee:{name:'Buzzy bee',cost:5,emoji:'🐝',home:'Azalea and cherry trees',svg:svgPetBee,fly:true},
+  wolf:{name:'Tamed wolf',cost:10,emoji:'🐺',home:'Oak and dark oak trees',svg:svgPetWolf},
+  fox:{name:'Taiga fox',cost:15,emoji:'🦊',home:'Spruce and pale oak trees',svg:svgPetFox},
+  parrot:{name:'Jungle parrot',cost:20,emoji:'🦜',home:'Jungle and acacia canopy',svg:svgPetParrot,fly:true},
+  frog:{name:'Swamp frog',cost:30,emoji:'🐸',home:'Mangrove roots',svg:svgPetFrog},
+  turtle:{name:'Sea turtle',cost:40,emoji:'🐢',home:'Coastal shallows',svg:svgPetTurtle},
+  axolotl:{name:'Lush axolotl',cost:50,emoji:'🌸',home:'Forest ponds',svg:svgPetAxolotl},
+  mooshroom:{name:'Mooshroom',cost:60,emoji:'🍄',home:'Ancient oak groves',svg:svgPetMooshroom}
+};
+const biomes = {
+  meadow:{name:'Temperate meadow',short:'Meadow',level:1,trees:['oak','birch','dark_oak','sakura','azalea'],pets:['bee','wolf']},
+  taiga:{name:'Alpine taiga',short:'Taiga',level:10,trees:['spruce','mega_spruce','pale_oak'],pets:['fox']},
+  jungle:{name:'Tropical jungle',short:'Jungle',level:15,trees:['jungle','acacia'],pets:['parrot']},
+  coast:{name:'Coastal estuary',short:'Coast',level:20,trees:['mangrove','ancient_oak'],pets:['frog','turtle','axolotl','mooshroom']}
+};
+const titles = [
+  {title:'Eco Explorer',level:1},{title:'Solar Champion',level:5},{title:'Zero-Waste Hero',level:10},
+  {title:'Ocean Defender',level:15},{title:'Forest Guardian',level:20},{title:'Planet Protector',level:30}
+];
+const stages = [
+  {at:0,name:'Watering seeds',svg:svg1},{at:25,name:'Tiny sprout',svg:svg2},
+  {at:50,name:'Young sapling',svg:svg3},{at:75,name:'Growing tree',svg:svg4},{at:100,name:'Full tree',svg:svg5}
+];
+const habits = [
+  ['Recycled',10,'♻️','-0.8 lbs waste'],['Walked or biked',15,'🚲','-1.8 lbs CO₂'],['Saved water',10,'💧','4 gal water saved'],
+  ['Reusable bag',5,'🛍️','1 plastic bag saved'],['Lights off',5,'💡','0.5 kWh saved'],['Shorter shower',10,'🚿','5 gal water saved'],
+  ['Picked up litter',15,'🗑️','-1.2 lbs litter'],['Reusable bottle',10,'🥤','1 plastic bottle saved'],['Composted',10,'🌱','-1 lb methane'],
+  ['Unplugged devices',5,'🔌','0.4 kWh saved'],['Plant-based meal',10,'🥕','-2.5 lbs CO₂'],['Reused packaging',5,'📦','-0.5 lbs waste'],
+  ['Planted flowers',15,'🌼','Food for pollinators'],['Recycled paper',5,'📰','0.6 lbs paper saved'],['Bought secondhand',15,'👗','700 gal water saved']
+];
+const challenges = [
+  {title:'Zero single-use plastic',desc:'Refuse plastic bottles or straws today',pts:30,icon:'🚯',hint:'Show a reusable bottle, mug, cup or tote bag',
+   keys:['bottle','jug','mug','cup','pitcher','tumbler','beaker','thermos','coffee','espresso','tea','water','glass','goblet','jar','can','flask','bag','tote','backpack','purse','packet','carton','bucket','pot','bowl','plate','tray','lunch']},
+  {title:'Meatless meal',desc:'Eat a fully plant-based meal today',pts:25,icon:'🥗',hint:'Show a salad, fruit, vegetables or a plant-based dish',
+   keys:['plate','bowl','dish','tray','salad','broccoli','cauliflower','cabbage','zucchini','squash','cucumber','artichoke','pepper','mushroom','granny smith','apple','strawberry','orange','lemon','fig','pineapple','banana','jackfruit','pomegranate','corn','ear','pot','soup','consomme','burrito','pizza','bagel','pretzel','mashed potato','guacamole','dining table','restaurant','menu','fork','spoon','spatula']},
+  {title:'5-minute shower',desc:'Cut your shower time to save water',pts:25,icon:'🚿',hint:'Show a showerhead, faucet, sink, towel or timer',
+   keys:['shower','tub','bathtub','washbasin','sink','faucet','tap','soap','lotion','shampoo','towel','curtain','tile','mirror','medicine chest','stopwatch','watch','clock','timer','hourglass','plunger','sponge','bucket']},
+  {title:'Unplug vampire power',desc:'Unplug unused chargers and electronics',pts:20,icon:'🔌',hint:'Show an unplugged cord, power strip, charger or device',
+   keys:['switch','electric','plug','socket','outlet','adapter','power','cord','cable','wire','charger','laptop','notebook','computer','monitor','screen','television','modem','router','mouse','keyboard','remote','joystick','lamp','lampshade','toaster','microwave','iron','hair dryer','fan','heater','radio','speaker','ipod','cellular','phone','hand-held']},
+  {title:'Compost food scraps',desc:'Keep food waste out of landfills',pts:30,icon:'🍎',hint:'Show a fruit peel, apple, banana, compost bin or plant',
+   keys:['banana','apple','granny smith','orange','lemon','fig','pineapple','strawberry','pomegranate','broccoli','cauliflower','cabbage','zucchini','cucumber','pepper','mushroom','corn','potato','pot','flowerpot','vase','bucket','pail','ashcan','trash can','garbage','bin','carton','crate','basket','tray','bowl','plate','coffee','espresso','teapot','earth','soil','leaf','plant','daisy']}
+];
+const fakeLabels = ['window shade','window screen','prison','doormat','prayer rug','velvet','spotlight','stage','cinema','theater curtain','matchstick','nail','screw'];
+const quiz = [
+  {q:'How much solid waste do U.S. schools produce every school day, according to the EPA?',o:['5,000 tons','14,500 tons','50,000 tons'],a:1},
+  {q:"Why can't the greasy bottom of a pizza box go in recycling?",o:['The cardboard is too thick for the machines.','The food oil ruins the paper pulp during recycling.','The grease makes the cardboard flammable.'],a:1},
+  {q:'Where does over 50% of the oxygen we breathe come from?',o:['Tiny ocean plants (phytoplankton)','Tropical rainforests','Old oak and redwood trees'],a:0},
+  {q:'What is "vampire power"?',o:['Power from solar panels during an eclipse.','Energy used by electronics that are plugged in while off or on standby.','Extra power for air conditioning at night.'],a:1},
+  {q:'About how long does a plastic water bottle take to break down in a landfill?',o:['80 years','200 years','Over 450 years'],a:2}
+];
+const sortItems = [
+  ['🍌','Banana peel','compost'],['🥫','Aluminum soda can','recycle'],['🍎','Apple core','compost'],['📰','Old newspaper','recycle'],
+  ['🥔','Potato chip bag','trash'],['📦','Flattened cardboard','recycle'],['🍂','Dry leaves','compost'],['🧃','Plastic straw and wrapper','trash'],
+  ['🫙','Clean glass jar','recycle'],['☕','Used coffee grounds','compost'],['🥡','Styrofoam takeout cup','trash'],['🧴','Rinsed shampoo bottle','recycle'],
+  ['🥚','Crushed eggshells','compost'],['🍬','Shiny candy wrapper','trash']
+];
+const leagues = ['Lincoln High Green Team','Room 204 Eco-Warriors','Oakridge STEM Academy','Raleigh Youth Climate Club','Pinecrest Middle Sprouts'];
+const avatars = ['🌱','🦊','🐝','🐢','🦋','🌻'];
+const rivals = [
+  ['s1','Maya R.','🦋','Ocean Defender',0,1640,17,16],['s2','Jordan T.','🦊','Zero-Waste Hero',1,1285,13,12],
+  ['s3','Priya K.','🌻','Zero-Waste Hero',2,1120,12,11],['s4','Leo M.','🐢','Solar Champion',3,860,9,8],
+  ['s5','Ava S.','🐝','Solar Champion',0,640,7,6],['s6','Sam W.','🌱','Solar Champion',4,515,6,5],
+  ['s7','Noah B.','🦋','Eco Explorer',1,330,4,3],['s8','Zoe L.','🌻','Eco Explorer',2,210,3,2],['s9','Eli P.','🐢','Eco Explorer',4,95,1,0]
+].map(([id,name,avatar,title,l,pts,level,treesN]) => ({id,name,avatar,title,league:leagues[l],pts,level,trees:treesN}));
+
+/* ---------- state ---------- */
+const KEY = 'ecosphere.v1';
+const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,biome:'meadow',nativeOnly:false,
+  quizDate:null,quizScore:null,quizPicks:null,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
+  name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day!',league:leagues[0],id:''};
+let canSave = true;
+const S = (() => {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { canSave = false; }
+  const s = {...base, ...d};
+  s.trees = Array.isArray(s.trees) ? s.trees.filter(t => trees[t]) : [];
+  s.pets = Array.isArray(s.pets) ? s.pets.filter(p => pets[p]) : [];
+  if (!trees[s.activeTree]) s.activeTree = 'oak';
+  if (!biomes[s.biome]) s.biome = 'meadow';
+  for (const k of ['points','lifetime','coins','streak']) s[k] = Math.max(0, Number(s[k]) || 0);
+  s.level = Math.max(1, Number(s.level) || 1);
+  if (!s.id) s.id = 'eco-' + Math.random().toString(36).slice(2, 8);
+  return s;
+})();
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; }
+  catch { if (canSave) toast("Progress can't be saved in this browser. It will reset when you leave."); canSave = false; }
+};
+let leveling = false, carry = 0, preview = false, lbMode = 'people', shopTab = 'trees', shownStage = -1;
+const challenge = challenges[Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 864e5) % challenges.length];
+
+/* ---------- helpers ---------- */
+const titleOk = (t, lv = S.level) => { const f = titles.find(x => x.title === t); return !!f && lv >= f.level; };
+const bestTitle = () => titles.filter(t => S.level >= t.level).pop().title;
+const coinRate = () => {
+  let max = Math.max(trees.oak.cost, trees[S.activeTree].cost);
+  for (const t of S.trees) max = Math.max(max, trees[t].cost);
+  for (const p of S.pets) max = Math.max(max, pets[p].cost);
+  return Math.max(1, Math.floor(max / 5));
+};
+const biomeOpen = id => preview || S.level >= biomes[id].level;
+const boom = () => { if (typeof confetti === 'function') confetti({particleCount:75,spread:70,origin:{y:.6},disableForReducedMotion:true}); };
+function toast(msg, big = false) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (big ? ' big' : '');
+  t.textContent = msg;
+  $('toasts').append(t);
+  while ($('toasts').children.length > 3) $('toasts').firstElementChild.remove();
+  setTimeout(() => t.remove(), 3200);
+}
+const open = id => { const d = $(id); if (!d.open) d.showModal(); };
+document.querySelectorAll('dialog').forEach(d => {
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+});
+
+/* ---------- points ---------- */
+function gain(pts, label, metric = '') {
+  const t = dayStr();
+  let bonus = 0;
+  if (S.lastAction !== t) {
+    S.streak = S.lastAction === yesterdayStr() ? S.streak + 1 : 1;
+    S.lastAction = t;
+    if (S.streak % 7 === 0) {
+      bonus = 50; S.coins += 5;
+      setTimeout(() => { toast(`${S.streak}-day streak: +50 pts and 5 coins`, true); boom(); }, 800);
+    }
+  }
+  S.lifetime += pts + bonus;
+  if (leveling) carry += pts + bonus; else S.points += pts + bonus;
+  toast(`${label}: +${pts} pts${metric ? ` (${metric})` : ''}`);
+  checkLevel();
+  save(); render();
+}
+function checkLevel() {
+  if (leveling || S.points < 100) return;
+  carry = S.points - 100; S.points = 100; leveling = true;
+  const tree = trees[S.activeTree], rate = coinRate();
+  toast(`Your ${tree.name.toLowerCase()} tree is fully grown: +${rate} coins`, true);
+  boom();
+  setTimeout(() => {
+    S.level++; S.points = carry; carry = 0; leveling = false;
+    S.trees.push(S.activeTree); S.coins += rate;
+    const t = titles.find(x => x.level === S.level);
+    if (t) {
+      S.title = t.title;
+      const b = Object.keys(biomes).find(k => biomes[k].level === S.level);
+      if (b) S.biome = b;
+      boom();
+      $('mT').textContent = `New title: ${t.title}`;
+      $('mSub').textContent = `Unlocked at level ${S.level}.` + (b ? ` The ${biomes[b].name} biome is open too.` : '') + ' It is now on your profile.';
+      setTimeout(() => open('dMile'), 450);
+    }
+    toast(`Level ${S.level} started. ${rate} coins saved.`);
+    save(); render(); checkLevel();
+  }, 2600);
+}
+function reward(pts, coins, label) {
+  if (coins) S.coins += coins;
+  if (pts > 0) gain(pts, label); else { save(); render(); }
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (!titleOk(S.title)) S.title = bestTitle();
+  if (!biomeOpen(S.biome)) S.biome = 'meadow';
+  // header
+  $('streak').textContent = `${S.streak}-day streak`;
+  $('coins').textContent = $('coins2').textContent = $('shopCoins').textContent = S.coins;
+  $('meAv').textContent = S.avatar; $('meName').textContent = S.name; $('meTitle').textContent = S.title;
+  // tree
+  let i = 0; for (let k = stages.length - 1; k >= 0; k--) if (S.points >= stages[k].at) { i = k; break; }
+  const st = stages[i], tr = trees[S.activeTree];
+  const svg = i === 4 ? tr.svg : st.svg;
+  if (shownStage !== i + S.activeTree) {
+    $('tree').innerHTML = svg;
+    if (shownStage !== -1 && !reduced) { $('tree').classList.remove('grow'); void $('tree').offsetWidth; $('tree').classList.add('grow'); }
+    shownStage = i + S.activeTree;
+  }
+  $('stageName').textContent = i === 4 ? `Full ${tr.name.toLowerCase()} tree` : st.name;
+  $('stageMeta').textContent = `Level ${S.level} · growing a${/^[aeiou]/i.test(tr.name) ? 'n' : ''} ${tr.name.toLowerCase()} tree`;
+  $('xp').innerHTML = Array.from({length:10}, (_, k) => `<span><i style="width:${Math.max(0, Math.min(100, (S.points - k * 10) * 10))}%"></i></span>`).join('');
+  $('xp').setAttribute('aria-valuenow', S.points);
+  $('xpPts').textContent = `${S.points} / 100 pts`;
+  $('rate').textContent = coinRate();
+  // challenge
+  const done = S.challengeDate === dayStr();
+  $('chIcon').textContent = challenge.icon; $('chTitle').textContent = challenge.title; $('chDesc').textContent = challenge.desc;
+  $('chReward').textContent = `+${challenge.pts} pts`;
+  $('chBtn').disabled = done; $('chBtn').textContent = done ? 'Done today' : 'Add photo proof';
+  $('proof').classList.toggle('on', done);
+  if (done) {
+    $('proofLabel').textContent = S.proofLabel || 'Photo checked';
+    $('proofMeta').textContent = S.proofMeta || 'Challenge done for today';
+    $('proofImg').hidden = !S.proofThumb; if (S.proofThumb) $('proofImg').src = S.proofThumb;
+  }
+  // quiz badge
+  const qd = S.quizDate === dayStr();
+  $('quizBadge').textContent = !qd ? '+1 coin today' : S.quizScore === 5 ? '5/5, coin earned' : `${S.quizScore}/5 today`;
+  $('quizBadge').className = 'pill' + (!qd ? '' : S.quizScore === 5 ? ' ok' : ' plain');
+  // forest + ranks + footer
+  renderForest(); renderRanks();
+  $('life').textContent = S.lifetime; $('treesN').textContent = S.trees.length;
+  $('pid').textContent = `Profile ID ${S.id}` + (canSave ? '' : ' · not saving');
+  if ($('dShop').open) renderShop();
+}
+
+$('habits').innerHTML = habits.map(([n, p, e, m], k) =>
+  `<button class="habit" type="button" data-h="${k}"><span class="e">${e}</span><b>${n}</b><span class="pts">+${p}</span><small>${m}</small></button>`).join('');
+$('habits').addEventListener('click', e => {
+  const b = e.target.closest('[data-h]'); if (!b) return;
+  const [n, p, , m] = habits[b.dataset.h];
+  gain(p, n, m);
+  if (!reduced) { const f = document.createElement('span'); f.className = 'float'; f.textContent = `+${p}`; b.append(f); setTimeout(() => f.remove(), 900); }
+});
+
+/* ---------- forest ---------- */
+function renderForest() {
+  const b = biomes[S.biome];
+  $('biomeTabs').innerHTML = Object.entries(biomes).map(([id, x]) => {
+    const ok = biomeOpen(id);
+    return `<button type="button" role="tab" data-biome="${id}" aria-selected="${id === S.biome}">${ok ? x.short : `${x.short} (lv ${x.level})`}</button>`;
+  }).join('');
+  $('scene').dataset.b = S.biome;
+  const ts = S.trees.map((t, k) => ({t, k})).filter(x => !S.nativeOnly || b.trees.includes(x.t));
+  const ps = S.pets.map((p, k) => ({p, k})).filter(x => !S.nativeOnly || b.pets.includes(x.p));
+  $('forestTrees').innerHTML = ts.map(({t, k}) => `<div title="${trees[t].name} tree #${k + 1}" style="transform:scale(${(.85 + (k % 3) * .1).toFixed(2)})">${trees[t].svg}</div>`).join('');
+  $('forestTrees').scrollLeft = $('forestTrees').scrollWidth;
+  $('forestPets').innerHTML = ps.map(({p, k}) => `<div class="${pets[p].fly ? 'fly' : ''}" title="${pets[p].name} #${k + 1}">${pets[p].svg}</div>`).join('');
+  const empty = !ts.length && !ps.length;
+  $('forestEmpty').hidden = !empty;
+  $('forestEmpty').firstElementChild.textContent = S.nativeOnly && (S.trees.length || S.pets.length)
+    ? `Nothing native to the ${b.name.toLowerCase()} yet. Turn off "native only" to see everything.`
+    : 'Reach 100 points to plant your first tree, or adopt a pet in the shop.';
+  $('forestCount').textContent = `${S.trees.length} tree${S.trees.length === 1 ? '' : 's'} · ${S.pets.length} pet${S.pets.length === 1 ? '' : 's'}${S.nativeOnly ? ' (showing native only)' : ''}`;
+  $('forestSpecies').textContent = `${b.name} natives: ${b.trees.map(t => trees[t].name.toLowerCase()).join(', ')}; ${b.pets.map(p => pets[p].name.toLowerCase()).join(', ')}`;
+  $('nativeBtn').setAttribute('aria-pressed', S.nativeOnly);
+  $('nativeBtn').textContent = S.nativeOnly ? 'Show all species' : 'Show native species only';
+  $('previewBtn').setAttribute('aria-pressed', preview);
+  $('previewBtn').textContent = preview ? 'Stop previewing' : 'Preview all biomes';
+}
+$('biomeTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-biome]'); if (!b) return;
+  const id = b.dataset.biome;
+  if (!biomeOpen(id)) { toast(`${biomes[id].name} opens at level ${biomes[id].level}. Use "Preview all biomes" to look now.`); return; }
+  S.biome = id; save(); render();
+});
+$('nativeBtn').onclick = () => { S.nativeOnly = !S.nativeOnly; save(); render(); };
+$('previewBtn').onclick = () => { preview = !preview; toast(preview ? 'Previewing all 4 biomes.' : 'Biomes back to your level.'); render(); };
+
+/* ---------- shop ---------- */
+function renderShop() {
+  document.querySelectorAll('[data-shop]').forEach(b => b.setAttribute('aria-selected', b.dataset.shop === shopTab));
+  const list = shopTab === 'pets' ? pets : trees;
+  $('shopGrid').innerHTML = Object.entries(list).map(([id, x]) => {
+    const owned = shopTab === 'pets' ? S.pets.filter(p => p === id).length : S.trees.filter(t => t === id).length;
+    const on = shopTab === 'trees' ? S.activeTree === id : owned > 0;
+    const home = shopTab === 'pets' ? x.home : biomes[Object.keys(biomes).find(k => biomes[k].trees.includes(id))].short + ' biome';
+    const tag = shopTab === 'trees' && on ? 'Growing now' : owned ? `Owned ×${owned}` : '';
+    return `<div class="item${on ? ' on' : ''}"><div class="pic">${x.svg}</div>
+      <b>${shopTab === 'pets' ? x.name : x.name + ' tree'}</b><small>${shopTab === 'pets' ? 'Lives in ' + x.home.toLowerCase() : x.desc + ' · ' + home}</small>
+      <small>Raises full-tree pay to ${Math.floor(x.cost / 5)} coin${x.cost < 10 ? '' : 's'}${tag ? ' · <strong>' + tag + '</strong>' : ''}</small>
+      <button class="btn small gold" type="button" data-buy="${id}" ${S.coins < x.cost ? 'disabled' : ''}>${shopTab === 'pets' ? 'Adopt' : 'Buy'} · <span class="coin"></span>${x.cost}</button></div>`;
+  }).join('');
+}
+$('shopGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-buy]'); if (!b) return;
+  const id = b.dataset.buy, isPet = shopTab === 'pets', x = isPet ? pets[id] : trees[id];
+  if (S.coins < x.cost) { toast(`You need ${x.cost} coins for this.`); return; }
+  S.coins -= x.cost;
+  if (isPet) { S.pets.push(id); toast(`Adopted ${x.name.toLowerCase()}. Full trees now pay ${coinRate()} coins.`, true); }
+  else { S.trees.push(id); S.activeTree = id; toast(`Planted a ${x.name.toLowerCase()} tree. Full trees now pay ${coinRate()} coins.`, true); }
+  save(); render();
+});
+document.querySelectorAll('[data-shop]').forEach(b => b.onclick = () => { shopTab = b.dataset.shop; renderShop(); });
+const openShop = (tab = 'trees') => { shopTab = tab; renderShop(); open('dShop'); };
+$('shopBtn').onclick = () => openShop();
+$('coinBtn').onclick = () => openShop();
+
+/* ---------- standings ---------- */
+function standings() {
+  const me = {id:S.id,name:S.name,avatar:S.avatar,title:S.title,league:S.league,pts:S.lifetime,level:S.level,trees:S.trees.length,me:true};
+  const people = [...rivals, me].sort((a, b) => b.pts - a.pts || b.trees - a.trees);
+  const map = {};
+  for (const p of people) {
+    const l = map[p.league] ||= {name:p.league,pts:0,trees:0,n:0};
+    l.pts += p.pts; l.trees += p.trees; l.n++;
+  }
+  const lg = Object.values(map).sort((a, b) => b.pts - a.pts || b.trees - a.trees);
+  return {people, lg, myRank:people.findIndex(p => p.me) + 1, myLeague:lg.findIndex(l => l.name === S.league) + 1};
+}
+const medal = r => r <= 3 ? ['🥇','🥈','🥉'][r - 1] : r;
+function personRow(p, r) {
+  return `<div class="rank${p.me ? ' me' : ''}"><span class="n">${medal(r)}</span><span class="a">${esc(p.avatar)}</span>
+    <span class="who"><b>${esc(p.name)}${p.me ? ' (you)' : ''}</b><small>${esc(p.title)} · ${esc(p.league)}</small></span>
+    <span class="p"><b>${p.pts}</b><small>${p.trees} trees · lv ${p.level}</small></span></div>`;
+}
+function leagueRow(l, r) {
+  const mine = l.name === S.league;
+  return `<div class="rank${mine ? ' me' : ''}"><span class="n">${medal(r)}</span>
+    <span class="who"><b>${esc(l.name)}</b><small>${l.n} student${l.n === 1 ? '' : 's'}${mine ? ' · your league' : ''}</small></span>
+    <span class="p"><b>${l.pts}</b><small>${l.trees} trees</small></span></div>`;
+}
+function renderRanks() {
+  const s = standings();
+  $('rank').textContent = '#' + s.myRank;
+  document.querySelectorAll('[data-lb]').forEach(b => b.setAttribute('aria-selected', b.dataset.lb === lbMode));
+  if (lbMode === 'people') {
+    const top = s.people.slice(0, 3); const me = s.people[s.myRank - 1];
+    $('ranksTop').innerHTML = top.map((p, k) => personRow(p, k + 1)).join('') + (s.myRank > 3 ? personRow(me, s.myRank) : '');
+    $('ranksAll').innerHTML = s.people.map((p, k) => personRow(p, k + 1)).join('');
+    $('myRank').innerHTML = `<b>You're #${s.myRank} of ${s.people.length} with ${S.lifetime} points</b>Log habits to climb.`;
+  } else {
+    const top = s.lg.slice(0, 3);
+    $('ranksTop').innerHTML = top.map((l, k) => leagueRow(l, k + 1)).join('') + (s.myLeague > 3 ? leagueRow(s.lg[s.myLeague - 1], s.myLeague) : '');
+    $('ranksAll').innerHTML = s.lg.map((l, k) => leagueRow(l, k + 1)).join('');
+    const l = s.lg[s.myLeague - 1];
+    $('myRank').innerHTML = `<b>${esc(S.league)} is #${s.myLeague} of ${s.lg.length}</b>${l.n} student${l.n === 1 ? '' : 's'} · ${l.pts} points · ${l.trees} trees. Every habit you log adds to it.`;
+  }
+}
+document.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => { lbMode = b.dataset.lb; renderRanks(); });
+$('rankBtn').onclick = $('allRanksBtn').onclick = () => { renderRanks(); open('dRanks'); };
+$('leagueEdit').onclick = () => { $('dRanks').close(); openProfile(); };
+
+/* ---------- profile ---------- */
+let pickAv = S.avatar;
+function openProfile() {
+  pickAv = S.avatar;
+  $('avatars').innerHTML = avatars.map(a => `<button type="button" data-av="${a}" aria-pressed="${a === pickAv}" aria-label="Avatar ${a}">${a}</button>`).join('');
+  $('pName').value = S.name; $('pBio').value = S.bio;
+  $('pTitle').innerHTML = titles.map(t => `<option value="${t.title}" ${S.level < t.level ? 'disabled' : ''} ${t.title === S.title ? 'selected' : ''}>${t.title}${S.level < t.level ? ` (level ${t.level})` : ''}</option>`).join('');
+  const next = titles.find(t => S.level < t.level);
+  $('pHint').textContent = next ? `Next: ${next.title} at level ${next.level}` : 'All 6 titles unlocked';
+  const preset = leagues.includes(S.league);
+  $('pLeague').innerHTML = leagues.map(l => `<option ${l === S.league ? 'selected' : ''}>${l}</option>`).join('') + `<option value="custom" ${preset ? '' : 'selected'}>Other (type a name)</option>`;
+  $('pCustom').value = preset ? '' : S.league;
+  $('pCustomWrap').hidden = preset;
+  open('dProfile');
+}
+$('avatars').addEventListener('click', e => {
+  const b = e.target.closest('[data-av]'); if (!b) return;
+  pickAv = b.dataset.av;
+  $('avatars').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+$('pLeague').onchange = () => { $('pCustomWrap').hidden = $('pLeague').value !== 'custom'; if (!$('pCustomWrap').hidden) $('pCustom').focus(); };
+$('pSave').onclick = () => {
+  S.avatar = pickAv;
+  S.name = $('pName').value.trim() || 'Eco Explorer';
+  S.title = titleOk($('pTitle').value) ? $('pTitle').value : bestTitle();
+  S.bio = $('pBio').value.trim() || 'Making every day Earth Day!';
+  S.league = $('pLeague').value === 'custom' ? ($('pCustom').value.trim() || leagues[0]) : $('pLeague').value;
+  $('dProfile').close(); save(); render(); toast('Profile saved.');
+};
+$('meBtn').onclick = openProfile;
+
+/* ---------- quiz ---------- */
+let picks = [null, null, null, null, null];
+function renderQuiz() {
+  const locked = S.quizDate === dayStr();
+  const sel = locked ? (S.quizPicks || []) : picks;
+  $('quizLock').hidden = !locked;
+  if (locked) {
+    const won = S.quizScore === 5;
+    $('quizLock').className = 'banner ' + (won ? 'ok' : 'bad');
+    $('quizLock').innerHTML = won ? '<b>5 of 5 on your first try. Coin earned.</b>Come back tomorrow for another.'
+      : `<b>Today's try: ${S.quizScore} of 5</b>You need 5 of 5 for the coin. Correct answers are marked below. Try again tomorrow.`;
+  }
+  $('quizQs').innerHTML = quiz.map((x, qi) => `<div class="q"><p>${qi + 1}. ${x.q}</p>${x.o.map((o, oi) => {
+    let c = '';
+    if (locked) c = oi === x.a ? 'right' : sel[qi] === oi ? 'wrong' : '';
+    return `<button type="button" data-q="${qi}" data-o="${oi}" class="${c}" aria-pressed="${sel[qi] === oi}" ${locked ? 'disabled' : ''}><strong>${'ABC'[oi]}</strong><span>${o}</span></button>`;
+  }).join('')}</div>`).join('');
+  $('quizDone').textContent = locked ? 'Close' : 'Submit answers';
+}
+$('quizQs').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'); if (!b || b.disabled) return;
+  picks[b.dataset.q] = +b.dataset.o; renderQuiz();
+});
+$('quizDone').onclick = () => {
+  if (S.quizDate === dayStr()) { $('dQuiz').close(); return; }
+  const miss = picks.findIndex(p => p === null);
+  if (miss > -1) { toast(`Answer question ${miss + 1} first.`); return; }
+  const score = quiz.filter((x, i) => picks[i] === x.a).length;
+  S.quizDate = dayStr(); S.quizScore = score; S.quizPicks = [...picks];
+  if (score === 5) { S.coins++; toast('5 of 5. You earned a coin.', true); boom(); }
+  else toast(`${score} of 5. You need all 5 for the coin. Try again tomorrow.`);
+  save(); render(); renderQuiz();
+  $('quizQs').scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
+};
+$('quizBtn').onclick = () => { if (S.quizDate !== dayStr()) picks = [null, null, null, null, null]; renderQuiz(); open('dQuiz'); };
+
+/* ---------- photo proof ---------- */
+let photoUrl = null, photoOk = null, model = null, modelLoad = null;
+const loadScript = src => new Promise((ok, no) => {
+  const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load ' + src)); document.head.append(s);
+});
+function getModel() {
+  if (model) return Promise.resolve(model);
+  if (modelLoad) return modelLoad;
+  $('prEngine').textContent = 'Loading the on-device image model (about 2 MB)…';
+  const work = (async () => {
+    if (!window.mobilenet) {
+      await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js');
+      await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js');
+    }
+    try { await tf.setBackend('webgl'); } catch {}
+    await tf.ready();
+    return mobilenet.load({version:2, alpha:.5});
+  })();
+  const timeout = new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15000));
+  modelLoad = Promise.race([work, timeout]).then(m => {
+    model = m; $('prEngine').textContent = 'Image model ready. The photo is checked on this device and never uploaded.'; return m;
+  }).catch(() => {
+    modelLoad = null;
+    $('prEngine').textContent = "The image model couldn't load here, so only a basic brightness and detail check runs. The photo is never uploaded.";
+    return null;
+  });
+  return modelLoad;
+}
+function measure(img) {
+  const ctx = $('prCanvas').getContext('2d', {willReadFrequently:true});
+  ctx.drawImage(img, 0, 0, 224, 224);
+  const d = ctx.getImageData(0, 0, 224, 224).data, n = 224 * 224;
+  let sum = 0, sq = 0, edge = 0, prev = null;
+  for (let i = 0; i < d.length; i += 4) {
+    const y = .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2];
+    sum += y; sq += y * y; if (prev !== null) edge += Math.abs(y - prev); prev = y;
+  }
+  const mean = sum / n;
+  return {mean, sd: Math.sqrt(Math.max(0, sq / n - mean * mean)), edge: edge / n};
+}
+function proofState(kind, title, body, tag) {
+  $('prResult').className = 'banner ' + kind;
+  $('prResult').innerHTML = `<b>${esc(title)}</b>${esc(body)}`;
+  $('prTag').hidden = !tag; $('prTag').textContent = tag || '';
+  $('prClaim').disabled = kind !== 'ok';
+  $('prClaim').textContent = kind === 'ok' ? `Claim +${challenge.pts} pts` : photoUrl ? 'Try another photo' : 'Add a photo first';
+}
+function openProof() {
+  if (S.challengeDate === dayStr()) return;
+  $('prT').textContent = challenge.title; $('prDesc').textContent = challenge.desc; $('prHint').textContent = challenge.hint;
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoUrl = null; photoOk = null; $('prFile').value = '';
+  $('prImg').hidden = true; $('prEmpty').hidden = false;
+  proofState('plain', 'Waiting for a photo', 'Dark, blank or unrelated photos are turned down.');
+  open('dProof');
+  getModel();
+}
+$('chBtn').onclick = openProof;
+$('prDrop').onclick = () => $('prFile').click();
+$('prFile').onchange = e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoUrl = URL.createObjectURL(f); photoOk = null;
+  const img = $('prImg');
+  $('prEmpty').hidden = true; img.hidden = false;
+  proofState('plain', 'Checking your photo…', 'This takes a moment.', 'Checking…');
+  img.onerror = () => proofState('bad', "That file couldn't be opened", 'Choose a JPEG or PNG photo.', 'Not a photo');
+  img.onload = async () => {
+    const t0 = performance.now(), m = measure(img);
+    if (m.mean < 18) return proofState('bad', 'Too dark to check', 'The photo looks black, like the lens was covered. Take a clear photo of the item.', 'Too dark');
+    if (m.sd < 11 || m.edge < 1.8) return proofState('bad', 'Nothing to see', 'This looks like a blank wall, floor or flat surface. Take a photo of the actual item.', 'Blank surface');
+    const net = await getModel();
+    if (net) {
+      try {
+        const preds = await net.classify($('prCanvas'), 5), ms = Math.round(performance.now() - t0);
+        const all = preds.map(p => p.className.toLowerCase()).join(' | ');
+        const top = preds[0] ? preds[0].className.split(',')[0] : 'something', conf = preds[0] ? Math.round(preds[0].probability * 100) : 0;
+        if (challenge.keys.some(k => all.includes(k))) {
+          photoOk = {label:`Image model saw "${top}" (${conf}%)`, meta:`Checked on this device in ${ms} ms`};
+          return proofState('ok', `Looks right: "${top}"`, `${conf}% confident. Claim your points.`, 'Matches');
+        }
+        if (preds[0] && fakeLabels.some(k => preds[0].className.toLowerCase().includes(k) && preds[0].probability > .35))
+          return proofState('bad', `That looks like "${top}"`, `${challenge.hint}.`, 'Unrelated');
+        return proofState('warn', `That looks like "${top}" (${conf}%)`, `It doesn't match this challenge. ${challenge.hint}.`, 'No match');
+      } catch {}
+    }
+    photoOk = {label:'Photo passed the detail check', meta:'Basic check on this device'};
+    proofState('ok', 'Photo passed the detail check', "It isn't dark or blank. The image model wasn't available to identify the item.", 'Detail OK');
+  };
+  img.src = photoUrl;
+};
+$('prClaim').onclick = () => {
+  if (!photoOk) { $('prFile').click(); return; }
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 96;
+    const img = $('prImg'), s = Math.min(img.naturalWidth, img.naturalHeight);
+    c.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 96, 96);
+    S.proofThumb = c.toDataURL('image/jpeg', .7);
+  } catch { S.proofThumb = ''; }
+  S.proofLabel = photoOk.label; S.proofMeta = photoOk.meta; S.challengeDate = dayStr();
+  $('dProof').close();
+  gain(challenge.pts, `Daily challenge: ${challenge.title}`);
+};
+
+/* ---------- arcade ---------- */
+let tab = 'recycle';
+function showGame(t) {
+  tab = t; stopVamp();
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
+  ({recycle:startRR, vampire:resetVamp, pipe:startPipe, solar:startSolar})[t]();
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showGame(b.dataset.tab));
+document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => { open('dGames'); showGame(b.dataset.game); });
+$('dGames').addEventListener('close', () => stopVamp());
+
+// recycle rush
+let deck = [], di = 0, good = 0, busy = false;
+function startRR() {
+  deck = [...sortItems].sort(() => Math.random() - .5).slice(0, 8); di = 0; good = 0; busy = false;
+  $('rrBins').hidden = false; $('rrCard').hidden = false; $('rrEnd').hidden = true; drawRR();
+}
+function drawRR() {
+  const [e, n] = deck[di];
+  $('rrNum').textContent = `Item ${di + 1} of 8`; $('rrScore').textContent = `Score ${good}`;
+  $('rrE').textContent = e; $('rrName').textContent = n;
+  $('rrFb').textContent = 'Which bin does this go in?'; $('rrFb').style.color = 'var(--muted)';
+  $('rrCard').className = 'card-item';
+}
+$('rrBins').addEventListener('click', e => {
+  const b = e.target.closest('[data-bin]'); if (!b || busy) return;
+  busy = true;
+  const [, n, bin] = deck[di], ok = b.dataset.bin === bin;
+  if (ok) good++;
+  $('rrFb').textContent = ok ? `Right, ${n.toLowerCase()} goes in ${bin}.` : `Not quite. ${n} goes in ${bin}.`;
+  $('rrFb').style.color = ok ? 'var(--leaf)' : 'var(--bad)';
+  $('rrCard').className = 'card-item ' + (ok ? 'good' : 'bad');
+  $('rrScore').textContent = `Score ${good}`;
+  setTimeout(() => {
+    busy = false;
+    if (++di < deck.length) return drawRR();
+    const pts = good * 2, coin = good >= 7 ? 1 : 0;
+    $('rrBins').hidden = true; $('rrCard').hidden = true; $('rrEnd').hidden = false;
+    $('rrEndT').textContent = good >= 7 ? 'Master sorter' : 'Round done';
+    $('rrEndD').textContent = ` You sorted ${good} of 8 correctly: +${pts} pts${coin ? ' and 1 coin' : ''}.`;
+    reward(pts, coin, 'Recycle rush');
+  }, 700);
+});
+$('rrAgain').onclick = startRR;
+
+// vampire power
+let vp = {score:0, time:15, on:false, cells:Array(9).fill(''), tick:null, step:null};
+function stopVamp() { vp.on = false; clearInterval(vp.tick); clearTimeout(vp.step); }
+function drawVamp() {
+  $('vpGrid').innerHTML = vp.cells.map((c, i) => c === 'v'
+    ? `<button type="button" class="cell vamp" data-c="${i}"><span class="e">🔌</span>Unplug</button>`
+    : c === 's' ? `<button type="button" class="cell solar" data-c="${i}"><span class="e">☀️</span>Keep on</button>`
+    : `<button type="button" class="cell" data-c="${i}"><span class="e" style="opacity:.3">🔌</span>Off</button>`).join('');
+  $('vpScore').textContent = vp.score; $('vpTime').textContent = vp.time;
+}
+function resetVamp() {
+  vp = {...vp, score:0, time:15, cells:Array(9).fill('')}; drawVamp();
+  $('vpStart').disabled = false; $('vpStart').textContent = 'Start 15s round';
+  $('vpMsg').textContent = 'Tap the red plugs to unplug them. Leave the solar ones on.';
+}
+function spawn() {
+  if (!vp.on) return;
+  vp.cells.fill('');
+  [...Array(9).keys()].sort(() => Math.random() - .5).slice(0, Math.random() > .4 ? 2 : 3)
+    .forEach((i, k) => vp.cells[i] = k === 0 && Math.random() < .28 ? 's' : 'v');
+  drawVamp();
+  vp.step = setTimeout(spawn, 900);
+}
+$('vpStart').onclick = () => {
+  stopVamp(); vp = {...vp, score:0, time:15, on:true};
+  $('vpStart').disabled = true; $('vpStart').textContent = 'Playing…';
+  $('vpMsg').textContent = 'Unplug the red ones. Tapping solar costs a point.';
+  spawn();
+  vp.tick = setInterval(() => {
+    vp.time--; $('vpTime').textContent = vp.time;
+    if (vp.time > 0) return;
+    stopVamp(); vp.cells.fill(''); drawVamp();
+    const pts = Math.min(25, vp.score * 2), coin = vp.score >= 8 ? 1 : 0;
+    $('vpStart').disabled = false; $('vpStart').textContent = 'Play again';
+    $('vpMsg').textContent = `You unplugged ${vp.score}: +${pts} pts${coin ? ' and 1 coin' : ''}.`;
+    reward(pts, coin, 'Vampire power');
+  }, 1000);
+};
+$('vpGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-c]'); if (!b || !vp.on) return;
+  const c = vp.cells[b.dataset.c];
+  if (c === 'v') vp.score++; else if (c === 's') vp.score = Math.max(0, vp.score - 1); else return;
+  vp.cells[b.dataset.c] = ''; drawVamp();
+});
+
+// leaky pipes: L at 0deg joins top+right; I at 0deg is vertical
+const blueprints = [
+  [['L',0,1],['I',90,1],['L',180,1],['L',90,1],['I',90,1],['L',270,1],['L',0,1],['I',90,1],['L',180,1]],
+  [['I',0,1],['L',90,0],['I',90,0],['L',0,1],['I',90,1],['L',180,1],['I',0,0],['L',270,0],['I',0,1]]
+];
+let bp = blueprints[0], rot = [], moves = 0, fixed = false;
+const aligned = i => { const [t, a, on] = bp[i]; if (!on) return true; const r = ((rot[i] % 360) + 360) % 360; return t === 'I' ? r % 180 === a % 180 : r === a; };
+const pipeSvg = (t, wet) => {
+  const c = wet ? '#0284c7' : '#64748b', w = wet ? '#38bdf8' : '#94a3b8';
+  return t === 'I'
+    ? `<svg viewBox="0 0 64 64"><rect x="22" y="0" width="20" height="64" fill="${c}" rx="2"/><rect x="27" y="0" width="10" height="64" fill="${w}"/><rect x="18" y="4" width="28" height="6" rx="2" fill="#475569"/><rect x="18" y="54" width="28" height="6" rx="2" fill="#475569"/></svg>`
+    : `<svg viewBox="0 0 64 64"><path d="M22,0 L42,0 L42,22 L64,22 L64,42 L22,42 Z" fill="${c}"/><path d="M27,0 L37,0 L37,27 L64,27 L64,37 L27,37 Z" fill="${w}"/><rect x="18" y="4" width="28" height="6" rx="2" fill="#475569"/><rect x="54" y="18" width="6" height="28" rx="2" fill="#475569"/></svg>`;
+};
+function startPipe() {
+  bp = blueprints[Math.floor(Math.random() * blueprints.length)];
+  rot = bp.map(([, a]) => (a + (1 + Math.floor(Math.random() * 3)) * 90) % 360);
+  moves = 0; fixed = false;
+  $('lpMoves').textContent = 'Moves 0';
+  $('lpMsg').textContent = 'Tap the yellow pipes to turn them until water flows.';
+  drawPipe();
+}
+function drawPipe() {
+  $('lpGrid').innerHTML = bp.map(([t, , on], i) => {
+    const ok = aligned(i), cls = !on ? 'aux' : fixed || ok ? 'fixed' : 'leak';
+    return `<button type="button" class="cell ${cls}" data-p="${i}" ${on ? '' : 'disabled aria-label="Spare pipe"'} ${on ? `aria-label="Pipe ${i + 1}${ok ? ', connected' : ', leaking'}"` : ''}>
+      <span class="pipe" style="transform:rotate(${rot[i]}deg)">${pipeSvg(t, fixed && on)}</span>${on && !ok && !fixed ? '<span class="drip">💧</span>' : ''}</button>`;
+  }).join('');
+}
+$('lpGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-p]'); if (!b || b.disabled || fixed) return;
+  rot[b.dataset.p] += 90; moves++;
+  $('lpMoves').textContent = `Moves ${moves}`;
+  if (bp.every((_, i) => aligned(i))) {
+    fixed = true;
+    const coin = moves <= 12 ? 1 : 0;
+    $('lpMsg').textContent = `Fixed in ${moves} moves: +15 pts${coin ? ' and 1 coin' : ''}.`;
+    drawPipe(); reward(15, coin, 'Leaky pipes');
+  } else drawPipe();
+});
+$('lpNew').onclick = startPipe;
+
+// solar align
+const times = ['Dawn','Morning','Noon','Afternoon','Dusk'], tilt = [-40,-20,0,20,40];
+let sun = 2, pan = 2, ray = 1, bat = 0, wait = false;
+function nextSun() { let n = Math.floor(Math.random() * 5); if (n === sun) n = (n + 2) % 5; sun = n; }
+function startSolar() {
+  ray = 1; bat = 0; pan = 2; wait = false; nextSun();
+  $('spCtl').hidden = false; $('spEnd').hidden = true;
+  $('spMsg').textContent = 'Move the panel under the sun, then catch the ray.';
+  drawSolar();
+}
+function drawSolar() {
+  $('spRound').textContent = `Ray ${Math.min(ray, 5)} of 5`; $('spBat').textContent = `Battery ${bat}%`;
+  $('spSun').innerHTML = times.map((t, i) => `<div class="s${i === sun ? ' on' : ''}">${i === sun ? '<span class="sunb"></span>' : '<span class="dim"></span>'}${t}</div>`).join('');
+  $('spPanels').innerHTML = times.map((_, i) => `<div class="panelw">${i === pan ? `<div class="panel${pan === sun ? ' hit' : ''}" style="transform:rotate(${tilt[i]}deg)"></div><div class="pole"></div>` : ''}</div>`).join('');
+}
+$('spL').onclick = () => { if (!wait) { pan = Math.max(0, pan - 1); drawSolar(); } };
+$('spR').onclick = () => { if (!wait) { pan = Math.min(4, pan + 1); drawSolar(); } };
+$('spCatch').onclick = () => {
+  if (wait) return;
+  if (pan !== sun) { $('spMsg').textContent = `Missed. Tilt ${sun < pan ? 'left' : 'right'} toward ${times[sun].toLowerCase()}.`; return; }
+  wait = true; bat += 20; $('spMsg').textContent = `Direct hit. Battery at ${bat}%.`; drawSolar();
+  setTimeout(() => {
+    if (++ray > 5) { $('spCtl').hidden = true; $('spEnd').hidden = false; reward(15, 1, 'Solar align'); return; }
+    nextSun(); wait = false; $('spMsg').textContent = 'Move the panel under the sun, then catch the ray.'; drawSolar();
+  }, 450);
+};
+$('spAgain').onclick = startSolar;
+addEventListener('keydown', e => {
+  if (!$('dGames').open || tab !== 'solar' || e.target.matches('input,select')) return;
+  if (e.key === 'ArrowLeft') $('spL').click(); else if (e.key === 'ArrowRight') $('spR').click();
+});
+
+addEventListener('storage', e => { if (e.key === KEY) location.reload(); });
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
