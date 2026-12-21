@@ -377,7 +377,7 @@ label.f small{font-weight:500;color:var(--muted)}
           <button type="button" role="tab" data-lb="leagues" aria-selected="false">School leagues</button>
         </div>
         <div class="ranks" id="ranksTop"></div>
-        <p class="note">Other players here are sample players. Your progress is saved in this browser only.</p>
+        <p class="note" id="lbNote"></p>
       </div>
     </div>
   </section>
@@ -433,7 +433,7 @@ label.f small{font-weight:500;color:var(--muted)}
     </div>
     <div class="banner ok" id="myRank"></div>
     <div class="ranks" id="ranksAll" style="margin-top:0"></div>
-    <p class="note" style="margin-top:0">Other players are sample players. <button type="button" class="btn small" id="leagueEdit" style="margin-left:6px">Change league</button></p>
+    <p class="note" style="margin-top:0"><span id="lbNote2"></span> <button type="button" class="btn small" id="leagueEdit" style="margin-left:6px">Change league</button></p>
   </div>
 </dialog>
 
@@ -1260,20 +1260,20 @@ const sortItems = [
   ['🫙','Clean glass jar','recycle'],['☕','Used coffee grounds','compost'],['🥡','Styrofoam takeout cup','trash'],['🧴','Rinsed shampoo bottle','recycle'],
   ['🥚','Crushed eggshells','compost'],['🍬','Shiny candy wrapper','trash']
 ];
-const leagues = ['Lincoln High Green Team','Room 204 Eco-Warriors','Oakridge STEM Academy','Raleigh Youth Climate Club','Pinecrest Middle Sprouts'];
 const avatars = ['🌱','🦊','🐝','🐢','🦋','🌻'];
-const rivals = [
-  ['s1','Maya R.','🦋','Ocean Defender',0,1640,17,16],['s2','Jordan T.','🦊','Zero-Waste Hero',1,1285,13,12],
-  ['s3','Priya K.','🌻','Zero-Waste Hero',2,1120,12,11],['s4','Leo M.','🐢','Solar Champion',3,860,9,8],
-  ['s5','Ava S.','🐝','Solar Champion',0,640,7,6],['s6','Sam W.','🌱','Solar Champion',4,515,6,5],
-  ['s7','Noah B.','🦋','Eco Explorer',1,330,4,3],['s8','Zoe L.','🌻','Eco Explorer',2,210,3,2],['s9','Eli P.','🐢','Eco Explorer',4,95,1,0]
-].map(([id,name,avatar,title,l,pts,level,treesN]) => ({id,name,avatar,title,league:leagues[l],pts,level,trees:treesN}));
+const oldSampleLeagues = ['Lincoln High Green Team','Room 204 Eco-Warriors','Oakridge STEM Academy','Raleigh Youth Climate Club','Pinecrest Middle Sprouts'];
+
+/* ---------- shared leaderboard (Firebase) ----------
+   Paste your Firebase web app config here to turn on the shared leaderboard.
+   Firebase console > Project settings > Your apps > Web app > SDK setup and configuration > Config.
+   Leave it as null to keep standings local to this browser. */
+const FIREBASE_CONFIG = null;
 
 /* ---------- state ---------- */
 const KEY = 'ecosphere.v1';
 const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
-  name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day!',league:leagues[0],id:''};
+  name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day!',league:'',id:''};
 let canSave = true;
 const S = (() => {
   let d = {};
@@ -1286,9 +1286,11 @@ const S = (() => {
   for (const k of ['points','lifetime','coins','streak']) s[k] = Math.max(0, Number(s[k]) || 0);
   s.level = Math.max(1, Number(s.level) || 1);
   if (!s.id) s.id = 'eco-' + Math.random().toString(36).slice(2, 8);
+  s.league = oldSampleLeagues.includes(s.league) ? '' : String(s.league || '').slice(0, 32);
   return s;
 })();
 const save = () => {
+  pushSoon();
   try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; }
   catch { if (canSave) toast("Progress can't be saved in this browser. It will reset when you leave."); canSave = false; }
 };
@@ -1483,44 +1485,86 @@ $('shopBtn').onclick = () => openShop();
 $('coinBtn').onclick = () => openShop();
 
 /* ---------- standings ---------- */
+// cloud.state: 'off' (no config), 'loading', 'on', 'error'
+const cloud = {state: FIREBASE_CONFIG ? 'loading' : 'off', uid: null, F: null, db: null, board: [], timer: null};
+const FB = 'https://www.gstatic.com/firebasejs/13.5.1/';
+async function initCloud() {
+  if (!FIREBASE_CONFIG) return;
+  try {
+    const [{initializeApp}, A, F] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(FB + f)));
+    const app = initializeApp(FIREBASE_CONFIG);
+    const {user} = await A.signInAnonymously(A.getAuth(app));
+    cloud.uid = user.uid; cloud.F = F; cloud.db = F.getFirestore(app);
+    F.onSnapshot(F.query(F.collection(cloud.db, 'players'), F.orderBy('pts', 'desc'), F.limit(300)),
+      snap => { cloud.board = snap.docs.map(d => ({id: d.id, ...d.data()})); cloud.state = 'on'; renderRanks(); },
+      err => { console.warn('Leaderboard read failed', err); cloud.state = 'error'; renderRanks(); });
+    push();
+  } catch (e) {
+    console.warn('Leaderboard unavailable', e); cloud.state = 'error'; renderRanks();
+  }
+}
+function push() {
+  if (!cloud.uid) return;
+  const {F} = cloud, cut = (v, n) => String(v || '').slice(0, n);
+  F.setDoc(F.doc(cloud.db, 'players', cloud.uid), {
+    name: cut(S.name, 24) || 'Eco Explorer', avatar: cut(S.avatar, 8), title: cut(S.title, 24), league: cut(S.league, 32),
+    pts: Math.max(0, Math.round(S.lifetime)), level: Math.max(1, Math.round(S.level)), trees: S.trees.length,
+    updated: F.serverTimestamp()
+  }).catch(e => console.warn('Leaderboard save failed', e));
+}
+function pushSoon() { if (!cloud.uid) return; clearTimeout(cloud.timer); cloud.timer = setTimeout(push, 1500); }
+
 function standings() {
   const me = {id:S.id,name:S.name,avatar:S.avatar,title:S.title,league:S.league,pts:S.lifetime,level:S.level,trees:S.trees.length,me:true};
-  const people = [...rivals, me].sort((a, b) => b.pts - a.pts || b.trees - a.trees);
+  const others = cloud.state === 'on' ? cloud.board.filter(p => p.id !== cloud.uid) : [];
+  const people = [...others, me].sort((a, b) => b.pts - a.pts || b.trees - a.trees);
   const map = {};
   for (const p of people) {
+    if (!p.league) continue;
     const l = map[p.league] ||= {name:p.league,pts:0,trees:0,n:0};
     l.pts += p.pts; l.trees += p.trees; l.n++;
   }
   const lg = Object.values(map).sort((a, b) => b.pts - a.pts || b.trees - a.trees);
   return {people, lg, myRank:people.findIndex(p => p.me) + 1, myLeague:lg.findIndex(l => l.name === S.league) + 1};
 }
+const nTrees = n => `${n} tree${n === 1 ? '' : 's'}`;
 const medal = r => r <= 3 ? ['🥇','🥈','🥉'][r - 1] : r;
 function personRow(p, r) {
   return `<div class="rank${p.me ? ' me' : ''}"><span class="n">${medal(r)}</span><span class="a">${esc(p.avatar)}</span>
-    <span class="who"><b>${esc(p.name)}${p.me ? ' (you)' : ''}</b><small>${esc(p.title)} · ${esc(p.league)}</small></span>
-    <span class="p"><b>${p.pts}</b><small>${p.trees} trees · lv ${p.level}</small></span></div>`;
+    <span class="who"><b>${esc(p.name)}${p.me ? ' (you)' : ''}</b><small>${esc(p.title)}${p.league ? ' · ' + esc(p.league) : ''}</small></span>
+    <span class="p"><b>${p.pts}</b><small>${nTrees(p.trees)} · lv ${p.level}</small></span></div>`;
 }
 function leagueRow(l, r) {
   const mine = l.name === S.league;
   return `<div class="rank${mine ? ' me' : ''}"><span class="n">${medal(r)}</span>
     <span class="who"><b>${esc(l.name)}</b><small>${l.n} student${l.n === 1 ? '' : 's'}${mine ? ' · your league' : ''}</small></span>
-    <span class="p"><b>${l.pts}</b><small>${l.trees} trees</small></span></div>`;
+    <span class="p"><b>${l.pts}</b><small>${nTrees(l.trees)}</small></span></div>`;
 }
+const emptyNote = msg => `<p class="note" style="margin:8px 0">${msg}</p>`;
 function renderRanks() {
-  const s = standings();
-  $('rank').textContent = '#' + s.myRank;
+  const s = standings(), live = cloud.state === 'on';
+  const note = {off: "The shared leaderboard isn't connected yet, so only you are shown.",
+    loading: 'Loading the shared leaderboard…',
+    error: "Couldn't reach the shared leaderboard, so only you are shown.",
+    on: 'Live standings for everyone playing EcoSphere.'}[cloud.state];
+  $('lbNote').textContent = note + ' Your progress is saved in this browser.';
+  $('lbNote2').textContent = note;
+  $('rank').textContent = live ? '#' + s.myRank : '#–';
   document.querySelectorAll('[data-lb]').forEach(b => b.setAttribute('aria-selected', b.dataset.lb === lbMode));
   if (lbMode === 'people') {
     const top = s.people.slice(0, 3); const me = s.people[s.myRank - 1];
     $('ranksTop').innerHTML = top.map((p, k) => personRow(p, k + 1)).join('') + (s.myRank > 3 ? personRow(me, s.myRank) : '');
     $('ranksAll').innerHTML = s.people.map((p, k) => personRow(p, k + 1)).join('');
-    $('myRank').innerHTML = `<b>You're #${s.myRank} of ${s.people.length} with ${S.lifetime} points</b>Log habits to climb.`;
+    $('myRank').innerHTML = live ? `<b>You're #${s.myRank} of ${s.people.length} with ${S.lifetime} points</b>Log habits to climb.`
+      : `<b>You have ${S.lifetime} points</b>Your rank shows once the shared leaderboard is connected.`;
   } else {
+    const none = emptyNote(S.league ? 'No other leagues yet.' : 'No leagues yet. Add your school or class in your profile to start one.');
     const top = s.lg.slice(0, 3);
-    $('ranksTop').innerHTML = top.map((l, k) => leagueRow(l, k + 1)).join('') + (s.myLeague > 3 ? leagueRow(s.lg[s.myLeague - 1], s.myLeague) : '');
-    $('ranksAll').innerHTML = s.lg.map((l, k) => leagueRow(l, k + 1)).join('');
+    $('ranksTop').innerHTML = s.lg.length ? top.map((l, k) => leagueRow(l, k + 1)).join('') + (s.myLeague > 3 ? leagueRow(s.lg[s.myLeague - 1], s.myLeague) : '') : none;
+    $('ranksAll').innerHTML = s.lg.length ? s.lg.map((l, k) => leagueRow(l, k + 1)).join('') : none;
     const l = s.lg[s.myLeague - 1];
-    $('myRank').innerHTML = `<b>${esc(S.league)} is #${s.myLeague} of ${s.lg.length}</b>${l.n} student${l.n === 1 ? '' : 's'} · ${l.pts} points · ${l.trees} trees. Every habit you log adds to it.`;
+    $('myRank').innerHTML = !S.league ? `<b>You're not in a league yet</b>Pick "Change league" to add your school or class.`
+      : `<b>${esc(S.league)} is #${s.myLeague} of ${s.lg.length}</b>${l.n} student${l.n === 1 ? '' : 's'} · ${l.pts} points · ${nTrees(l.trees)}. Every habit you log adds to it.`;
   }
 }
 document.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => { lbMode = b.dataset.lb; renderRanks(); });
@@ -1536,10 +1580,12 @@ function openProfile() {
   $('pTitle').innerHTML = titles.map(t => `<option value="${t.title}" ${S.level < t.level ? 'disabled' : ''} ${t.title === S.title ? 'selected' : ''}>${t.title}${S.level < t.level ? ` (level ${t.level})` : ''}</option>`).join('');
   const next = titles.find(t => S.level < t.level);
   $('pHint').textContent = next ? `Next: ${next.title} at level ${next.level}` : 'All 6 titles unlocked';
-  const preset = leagues.includes(S.league);
-  $('pLeague').innerHTML = leagues.map(l => `<option ${l === S.league ? 'selected' : ''}>${l}</option>`).join('') + `<option value="custom" ${preset ? '' : 'selected'}>Other (type a name)</option>`;
-  $('pCustom').value = preset ? '' : S.league;
-  $('pCustomWrap').hidden = preset;
+  const known = standings().lg.map(l => l.name).filter(n => n !== S.league);
+  $('pLeague').innerHTML = `<option value="" ${S.league ? '' : 'selected'}>No league</option>`
+    + [...(S.league ? [S.league] : []), ...known].map(l => `<option value="${esc(l)}" ${l === S.league ? 'selected' : ''}>${esc(l)}</option>`).join('')
+    + `<option value="custom">New league (type a name)</option>`;
+  $('pCustom').value = '';
+  $('pCustomWrap').hidden = true;
   open('dProfile');
 }
 $('avatars').addEventListener('click', e => {
@@ -1553,7 +1599,7 @@ $('pSave').onclick = () => {
   S.name = $('pName').value.trim() || 'Eco Explorer';
   S.title = titleOk($('pTitle').value) ? $('pTitle').value : bestTitle();
   S.bio = $('pBio').value.trim() || 'Making every day Earth Day!';
-  S.league = $('pLeague').value === 'custom' ? ($('pCustom').value.trim() || leagues[0]) : $('pLeague').value;
+  S.league = ($('pLeague').value === 'custom' ? $('pCustom').value.trim().replace(/\s+/g, ' ') : $('pLeague').value).slice(0, 32);
   $('dProfile').close(); save(); render(); toast('Profile saved.');
 };
 $('meBtn').onclick = openProfile;
@@ -1864,6 +1910,7 @@ addEventListener('keydown', e => {
 
 addEventListener('storage', e => { if (e.key === KEY) location.reload(); });
 render();
+initCloud();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

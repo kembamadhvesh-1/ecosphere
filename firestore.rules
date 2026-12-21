@@ -1,0 +1,22 @@
+rules_version = '2';
+// Paste these into Firebase console > Firestore Database > Rules, then Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /players/{uid} {
+      // Anyone can see the leaderboard.
+      allow read: if true;
+      // Each player can only write their own row, with these fields only.
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'avatar', 'title', 'league', 'pts', 'level', 'trees', 'updated'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 24
+        && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 8
+        && request.resource.data.title is string && request.resource.data.title.size() <= 24
+        && request.resource.data.league is string && request.resource.data.league.size() <= 32
+        && request.resource.data.pts is int && request.resource.data.pts >= 0 && request.resource.data.pts <= 1000000
+        && request.resource.data.level is int && request.resource.data.level >= 1 && request.resource.data.level <= 10000
+        && request.resource.data.trees is int && request.resource.data.trees >= 0 && request.resource.data.trees <= 1000
+        && request.resource.data.updated == request.time;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
