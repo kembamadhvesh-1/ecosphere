@@ -7,18 +7,22 @@
 <meta name="claude:search" content="EcoSphere is a habit tracker for students where logging eco-friendly actions grows a pixel-style tree, earns coins and fills a virtual forest. People log habits, complete a daily photo challenge and quiz, play four short environmental mini-games, buy trees and blocky pets, and compare points on school league standings. It looks like a bright, blocky garden game with a sky-blue hero, a segmented progress bar and switchable biomes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1812);
 --ink:light-dark(#15291c,#e4efe6);
 --muted:light-dark(#4b5f50,#a7baab);
---line:light-dark(#15291c,#4a6352);
---soft:light-dark(#eef5ec,#17251c);
+--line:light-dark(rgba(21,41,28,.14),rgba(228,239,230,.14));
+--soft:light-dark(#f1f6ef,#17251c);
+--card:light-dark(#ffffff,#132019);
 --leaf:light-dark(#2e7d32,#5cbf60);
 --leaf-deep:light-dark(#1f5a23,#163d1a);
 --on-leaf:light-dark(#ffffff,#0e1812);
 --sky:light-dark(#bfe4f5,#11263a);
+--hill-a:light-dark(#8fce8a,#1a4530);
+--hill-b:light-dark(#69b466,#1c5231);
+--grass:light-dark(#3f8a3c,#27652f);
 --soil:light-dark(#6b4423,#3b2614);
 --sun:#ffc93c;
 --sun-ink:#3d2a00;
@@ -26,293 +30,381 @@
 --bad-soft:light-dark(#fdeceb,#3a1715);
 --warn-soft:light-dark(#fff4d6,#3a2e0e);
 --ok-soft:light-dark(#e3f4e4,#173320);
+--ease:cubic-bezier(.22,1,.36,1);
 --px:'Pixelify Sans','Figtree',system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Figtree',system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--px);font-weight:600;line-height:1.05;margin:0}
-h2{font-size:clamp(26px,4vw,34px)}
-h3{font-family:'Figtree',system-ui,sans-serif;font-weight:800;font-size:19px;line-height:1.25}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/24px 'Figtree',system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2{font-family:var(--px);font-weight:500;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,32px)}
+h3{font-weight:600;font-size:18px;line-height:24px;margin:0}
+b,strong{font-weight:600}
 p{margin:0}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 button:disabled{cursor:not-allowed}
-:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .w-full{width:100%}.h-full{height:100%}.overflow-visible{overflow:visible}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
-.coin{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--sun);box-shadow:inset 0 -2px 0 #d99a00,0 0 0 1.5px var(--sun-ink);vertical-align:-.1em;margin-right:.25em}
+.ic{display:block;flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.coin{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--sun);box-shadow:inset 0 -2px 0 #d99a00;vertical-align:-1px;margin:0 4px 0 2px}
 
-/* blocky buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:6px;background:var(--bg);font-weight:700;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s}
-.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--line)}
-.btn.go{background:var(--leaf);color:var(--on-leaf)}
-.btn.gold{background:var(--sun);color:var(--sun-ink)}
-.btn.small{min-height:36px;padding:4px 12px;font-size:14px}
-.btn:disabled{opacity:.55;box-shadow:none;transform:none}
-.tabs{display:flex;gap:4px;padding:4px;border:2px solid var(--line);border-radius:8px;background:var(--soft);flex-wrap:wrap}
-.tabs button{flex:1 1 auto;min-height:40px;border:0;border-radius:4px;background:none;font-weight:700;font-size:15px;padding:4px 10px;line-height:1.2}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+/* buttons: only the two filled kinds keep the blocky edge */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:500;transition:background-color .15s var(--ease),transform .15s var(--ease)}
+.btn:hover:not(:disabled){background:var(--soft)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn.go,.btn.gold{border:0;padding-bottom:12px;font-weight:600}
+.btn.go,.btn.go:hover:not(:disabled){background:var(--leaf);color:var(--on-leaf);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.btn.gold,.btn.gold:hover:not(:disabled){background:var(--sun);color:var(--sun-ink);box-shadow:inset 0 -4px 0 rgba(150,95,0,.35)}
+.btn.go:hover:not(:disabled),.btn.gold:hover:not(:disabled){box-shadow:inset 0 -4px 0 rgba(0,0,0,.32)}
+.btn.small{min-height:40px;padding:4px 12px;font-size:14px}
+.btn.small.go,.btn.small.gold{padding-bottom:8px}
+.btn[aria-pressed=true]{background:var(--ok-soft);border-color:var(--leaf)}
+.btn:disabled{opacity:.55}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
+.tabs button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;border:1px solid transparent;border-radius:8px;background:none;font-weight:500;font-size:14px;padding:4px 8px;line-height:20px;color:var(--muted);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--card);border-color:var(--line);color:var(--ink)}
+.tabs .ic{width:16px;height:16px}
 
 /* header */
 .top{position:sticky;top:0;z-index:20;background:var(--leaf-deep);color:#fff}
-.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-block:8px}
-.brand{font-family:var(--px);font-size:26px;font-weight:700;margin-right:auto;letter-spacing:.5px}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border-radius:6px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:15px}
-button.chip:hover{background:rgba(255,255,255,.18)}
-.me{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 12px 4px 4px}
-.me .av{width:34px;height:34px;display:grid;place-items:center;background:#fff;border-radius:4px;font-size:20px}
-.me small{display:block;font-weight:500;font-size:13px;opacity:.85;line-height:1.2}
-.me b{display:block;line-height:1.2;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .wrap{display:flex;align-items:center;gap:4px;min-height:64px}
+.top :focus-visible{outline-color:#fff}
+.brand{font-family:var(--px);font-size:24px;font-weight:600;margin-right:auto}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border:0;border-radius:8px;background:none;color:#fff;font-weight:500;font-size:14px;white-space:nowrap;transition:background-color .15s var(--ease)}
+button.chip:hover{background:rgba(255,255,255,.12)}
+.me{gap:8px;text-align:left;margin-right:-12px}
+.av{display:block;flex:none;width:32px;height:32px;padding:4px;background:light-dark(#fff,#e4efe6);border-radius:8px}
+.av svg{display:block;width:100%;height:100%}
+.me small{display:block;font-weight:400;font-size:13px;line-height:16px;opacity:.85}
+.me b{display:block;line-height:20px;max-width:16ch;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 
-/* garden hero */
-.garden{background:var(--sky);border-bottom:2px solid var(--line)}
-.garden .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);padding-block:clamp(20px,4vw,40px);align-items:center}
-.stage{display:flex;flex-direction:column;align-items:center;text-align:center}
-.tree{width:min(300px,70vw);aspect-ratio:1;filter:drop-shadow(0 8px 0 rgba(21,41,28,.12))}
+/* garden: sky, two hills, a strip of grass, then the soil the plots sit in */
+.garden{--scene:radial-gradient(56% 128px at 18% 100%,var(--hill-a) 99.5%,transparent) no-repeat,radial-gradient(64% 184px at 88% 100%,var(--hill-b) 99.5%,transparent) no-repeat,var(--sky)}
+.plot{background:var(--scene);border-bottom:16px solid var(--grass)}
+.plot .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center}
+.stage{padding-top:40px;display:grid}
+.stage-name{font-size:clamp(36px,5vw,56px);line-height:1.05}
+.stage-meta{margin-top:8px;font-size:18px}
+.tree{width:min(320px,72vw);aspect-ratio:1;justify-self:center;margin:0 0 -24px;position:relative}
 .tree svg{width:100%;height:100%;display:block}
-.tree.grow{animation:grow .7s cubic-bezier(.2,1.4,.4,1)}
-@keyframes grow{from{transform:scale(.6) translateY(20px);opacity:.4}to{transform:none;opacity:1}}
-.stage-name{font-family:var(--px);font-size:clamp(30px,5vw,44px);font-weight:700;margin-top:6px}
-.stage-meta{color:var(--muted);font-weight:600;margin-top:2px}
-.xp{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;width:min(440px,100%);margin-top:14px;padding:4px;border:2px solid var(--line);border-radius:6px;background:var(--bg)}
-.xp span{height:20px;border-radius:2px;background:var(--soft);overflow:hidden}
-.xp i{display:block;height:100%;background:var(--leaf);transition:width .4s}
-.xp-label{display:flex;justify-content:space-between;width:min(440px,100%);margin-top:6px;font-weight:700;font-size:15px}
+.tree.grow{transform-origin:50% 92%;animation:grow .5s var(--ease)}
+@keyframes grow{from{transform:scale(.85);opacity:.4}}
+.soil{background:var(--soil);color:#f6ead8}
+.soil .wrap{display:flex;align-items:center;gap:24px;padding-block:20px;font-size:14px}
+.soil b{font-size:18px}
+.xp{flex:1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.xp span{position:relative;height:24px;border-radius:4px;background:rgba(0,0,0,.28);overflow:hidden}
+.xp i{position:absolute;inset:0;background:#8bc34a;box-shadow:inset 0 -4px 0 #689f38;transform-origin:left;transition:transform .4s var(--ease)}
 
-.today{display:grid;gap:14px}
-.card{border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:16px}
-.card.lift{box-shadow:0 4px 0 var(--line)}
-.label{font-size:14px;font-weight:700;color:var(--muted)}
+.today{display:grid;gap:12px;padding-block:40px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:20px}
+.label{font-size:14px;line-height:20px;color:var(--muted)}
 .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .row .grow{flex:1 1 180px}
-.big-ico{font-size:34px;line-height:1;width:52px;height:52px;display:grid;place-items:center;background:var(--soft);border-radius:6px;flex:none}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:800;background:var(--sun);color:var(--sun-ink);white-space:nowrap}
-.pill.plain{background:var(--soft);color:var(--ink)}
-.pill.ok{background:var(--ok-soft);color:var(--leaf)}
-.proof{display:none;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:2px dashed var(--soft)}
+.task{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:0 12px}
+.task .ic{margin-top:2px;color:var(--muted)}
+.task p{color:var(--muted);margin-top:4px;font-size:15px}
+.task .btn{grid-column:2/-1;justify-self:start;margin-top:16px}
+.pay{font-weight:600;font-size:14px;line-height:24px;color:var(--leaf);white-space:nowrap}
+.pay.plain{color:var(--muted)}
+.proof{display:none;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .proof.on{display:flex}
-.proof img{width:44px;height:44px;border-radius:4px;object-fit:cover;border:2px solid var(--line)}
-.proof b{display:block;font-size:14px}.proof small{color:var(--muted);font-size:13px}
+.proof img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+.proof b{display:block;font-size:14px;line-height:20px}.proof small{color:var(--muted);font-size:13px}
 
 /* sections */
-section.band{padding-block:clamp(32px,5vw,56px)}
-.head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.head p{color:var(--muted);margin-top:6px;max-width:60ch}
+section.band{padding-block:clamp(40px,5vw,64px)}
+.head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.head p{color:var(--muted);margin-top:8px;max-width:60ch}
 
-.habits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-@media (max-width:900px){.habits{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.habit{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border:2px solid var(--line);border-radius:8px;background:var(--bg);text-align:left;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.habits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.habit{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:64px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;transition:background-color .15s var(--ease),transform .15s var(--ease)}
 .habit:hover{background:var(--soft)}
-.habit:active{transform:translateY(3px);box-shadow:none}
-.habit .e{font-size:28px;line-height:1}
-.habit b{font-size:16px;line-height:1.25}
-.habit .pts{font-weight:800;font-size:17px;color:var(--leaf)}
-.habit small{font-size:13px;color:var(--muted)}
-.float{position:absolute;right:12px;top:8px;font-weight:800;font-size:22px;color:var(--leaf);pointer-events:none;animation:up .9s ease-out forwards}
-@keyframes up{to{transform:translateY(-36px);opacity:0}}
+.habit:active{transform:scale(.98)}
+.habit .ic{color:var(--muted)}
+.habit b{display:block;font-weight:500;line-height:20px}
+.habit small{display:block;font-size:13px;line-height:16px;color:var(--muted);margin-top:4px}
+.habit .pts{font-weight:600;color:var(--leaf)}
+.float{position:absolute;right:16px;top:8px;font-weight:600;font-size:18px;color:var(--leaf);pointer-events:none;animation:up .7s var(--ease) forwards}
+@keyframes up{to{transform:translateY(-28px);opacity:0}}
+@media (max-width:900px){.habits{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* forest */
-.forest-band{background:var(--soft);border-block:2px solid var(--line)}
-.forest-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.forest-tools .tabs{flex:1 1 360px}
-.scene{--sky:#bfe6f7;--h1:#7cc576;--h2:#5aa857;--gr:#3f8a3c;--sunc:#ffd84a;--cloud:#fff;position:relative;height:clamp(200px,28vw,260px);border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--sky);transition:background .4s}
+.forest-band{background:var(--soft)}
+.forest-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.forest-tools .tabs{flex:1 1 440px;background:light-dark(rgba(21,41,28,.06),rgba(228,239,230,.06))}
+.scene{--sky:#bfe6f7;--h1:#7cc576;--h2:#5aa857;--gr:#3f8a3c;--sunc:#ffd84a;--cloud:#fff;position:relative;height:clamp(220px,28vw,320px);border-radius:16px;overflow:hidden;background:var(--sky);transition:background-color .4s var(--ease)}
 .scene[data-b=taiga]{--sky:#dcefff;--h1:#a9bccb;--h2:#5f8f86;--gr:#eef5f8;--sunc:#fff2c2;--cloud:#f4f8fb}
 .scene[data-b=jungle]{--sky:#ffe0a0;--h1:#93c23f;--h2:#2f6b2a;--gr:#2d5a1f;--sunc:#ff9e2c;--cloud:#fff6e0}
 .scene[data-b=coast]{--sky:#a8e6f0;--h1:#f1d59a;--h2:#3aa6a0;--gr:#1f7f99;--sunc:#fff0a0;--cloud:#fff}
-.scene .sun{position:absolute;top:18px;right:28px;width:44px;height:44px;border-radius:50%;background:var(--sunc)}
-.scene .cl{position:absolute;height:16px;border-radius:999px;background:var(--cloud);opacity:.9}
-.scene .cl::before{content:"";position:absolute;left:22%;bottom:6px;width:45%;height:22px;border-radius:999px;background:inherit}
-.scene .hill{position:absolute;border-radius:50%;transition:background .4s}
-.scene .h1{left:-8%;bottom:-70px;width:60%;height:170px;background:var(--h1)}
-.scene .h2{right:-10%;bottom:-90px;width:70%;height:200px;background:var(--h2)}
-.scene .gr{position:absolute;left:0;right:0;bottom:0;height:22px;background:var(--gr);border-top:2px solid rgba(0,0,0,.15)}
-.scene .trees{position:absolute;left:0;right:0;bottom:12px;top:20px;display:flex;align-items:flex-end;gap:0;padding:0 14px;overflow-x:auto;scrollbar-width:thin}
-.scene .trees div{flex:none;width:clamp(64px,9vw,92px);aspect-ratio:1;margin:0 -6px;transform-origin:bottom}
-.scene .pets{position:absolute;left:14px;right:14px;bottom:8px;display:flex;align-items:flex-end;gap:8px;pointer-events:none;overflow:hidden}
-.scene .pets div{flex:none;width:44px;height:44px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.scene .sun{position:absolute;top:20px;right:28px;width:44px;height:44px;border-radius:50%;background:var(--sunc)}
+.scene .cl{position:absolute;height:16px;border-radius:8px;background:var(--cloud);opacity:.9}
+.scene .cl::before{content:"";position:absolute;left:22%;bottom:4px;width:45%;height:24px;border-radius:12px;background:inherit}
+.scene .hill{position:absolute;border-radius:50%;transition:background-color .4s var(--ease)}
+.scene .h1{left:-8%;bottom:-72px;width:60%;height:172px;background:var(--h1)}
+.scene .h2{right:-10%;bottom:-92px;width:70%;height:200px;background:var(--h2)}
+.scene .gr{position:absolute;left:0;right:0;bottom:0;height:24px;background:var(--gr)}
+.scene .trees{position:absolute;left:0;right:0;bottom:12px;top:20px;display:flex;align-items:flex-end;gap:0;padding:0 16px;overflow-x:auto;scrollbar-width:thin}
+.scene .trees div{flex:none;width:clamp(72px,10vw,120px);aspect-ratio:1;margin:0 -8px;transform-origin:bottom}
+.scene .pets{position:absolute;left:16px;right:16px;bottom:8px;display:flex;align-items:flex-end;gap:8px;pointer-events:none;overflow:hidden}
+.scene .pets div{flex:none;width:44px;height:44px}
 .scene .pets div.fly{margin-bottom:56px}
 .scene svg{width:100%;height:100%;display:block}
-.scene .empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-weight:700;color:#15291c;z-index:2}
-.scene .empty span{background:rgba(255,255,255,.85);border:2px solid #15291c;border-radius:6px;padding:8px 14px;max-width:44ch}
-.forest-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-weight:600;font-size:15px}
+.scene .empty{position:absolute;inset:56px 24px auto;text-align:center;font-weight:500;color:#15291c;z-index:2}
+.forest-foot{display:flex;justify-content:space-between;gap:4px 24px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:14px}
 
 /* arcade + standings */
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,40px)}
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.game{display:flex;gap:12px;align-items:center;padding:14px;border:2px solid var(--line);border-radius:8px;background:var(--bg);text-align:left;box-shadow:0 3px 0 var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,5vw,64px)}
+.games{border-top:1px solid var(--line)}
+.game{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;min-height:72px;padding:12px 8px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;transition:background-color .15s var(--ease)}
 .game:hover{background:var(--soft)}
-.game:active{transform:translateY(3px);box-shadow:none}
-.game .e{font-size:30px}
-.game b{display:block}.game small{color:var(--muted);font-size:13px;line-height:1.3;display:block}
-.ranks{display:grid;gap:8px;margin-top:12px}
-.rank{display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid var(--soft);border-radius:8px;background:var(--bg)}
-.rank.me{border-color:var(--leaf);background:var(--ok-soft)}
-.rank .n{font-weight:800;font-size:18px;width:34px;text-align:center;flex:none}
-.rank .a{font-size:24px;width:36px;height:36px;display:grid;place-items:center;background:var(--soft);border-radius:6px;flex:none}
+.game .ic{color:var(--muted)}
+.game b{display:block;font-weight:500;line-height:20px}
+.game small{display:block;color:var(--muted);font-size:14px;line-height:20px}
+.game .pay{line-height:20px;text-align:right}
+.ranks{display:grid;gap:4px;margin-top:12px}
+.rank{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;border-radius:12px}
+.rank.me{background:var(--ok-soft);margin:0}
+.rank .n{width:24px;text-align:right;flex:none;color:var(--muted)}
+.rank.first .n{color:var(--ink);font-weight:600}
+.rank .av{background:light-dark(#fff,#e4efe6);width:36px;height:36px}
 .rank .who{flex:1}
-.rank .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank .who small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .who b{display:block;font-weight:500;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .who small{display:block;color:var(--muted);font-size:13px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank .p{text-align:right;flex:none}
-.rank .p b{font-weight:800;font-size:19px;display:block;line-height:1.1}
-.rank .p small{font-size:13px;color:var(--muted)}
-.note{font-size:13px;color:var(--muted);margin-top:10px}
+.rank .p b{font-size:18px;display:block;line-height:20px}
+.rank .p small{display:block;font-size:13px;line-height:20px;color:var(--muted)}
+.note{font-size:13px;line-height:20px;color:var(--muted);margin-top:12px}
 
-footer{background:var(--soil);color:#f6ead8;padding-block:28px}
-footer .wrap{display:flex;gap:12px 32px;flex-wrap:wrap;align-items:baseline}
-footer b{font-weight:800;font-size:24px;color:#fff}
-footer .id{margin-left:auto;font-size:13px;opacity:.8}
+footer{background:var(--soil);color:#f6ead8;padding-block:24px;font-size:14px}
+footer .wrap{display:flex;gap:8px 32px;flex-wrap:wrap;align-items:baseline}
+footer b{font-size:18px;color:#fff}
+footer .id{margin-left:auto;font-size:13px;opacity:.85}
 
 /* dialogs */
-dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-shadow:0 6px 0 var(--line)}
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 8px 32px rgba(0,0,0,.16)}
 dialog::backdrop{background:rgba(10,25,15,.55)}
-dialog[open]{display:flex;flex-direction:column}
-.dh{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:18px 20px 12px;border-bottom:2px solid var(--soft)}
+dialog[open]{display:flex;flex-direction:column;animation:rise .3s var(--ease)}
+@keyframes rise{from{transform:translateY(8px);opacity:0}}
+.dh{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:20px 20px 16px;border-bottom:1px solid var(--line)}
 .dh p{color:var(--muted);font-size:15px;margin-top:4px}
-.x{flex:none;width:44px;height:44px;border:2px solid var(--line);border-radius:6px;background:var(--bg);font-size:22px;line-height:1;font-weight:700}
-.db{padding:16px 20px;overflow-y:auto;display:grid;gap:14px;align-content:start}
-.df{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:12px 20px 18px;border-top:2px solid var(--soft)}
+.x{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-8px -8px 0 0;border:0;border-radius:8px;background:none;color:var(--muted)}
+.x:hover{background:var(--soft);color:var(--ink)}
+.db{padding:20px;overflow-y:auto;display:grid;gap:16px;align-content:start}
+.df{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;padding:12px 20px 20px;border-top:1px solid var(--line)}
 .df .btn{flex:1 1 140px}
-label.f{display:grid;gap:6px;font-weight:700;font-size:15px}
-label.f input,label.f select{min-height:44px;font-size:16px;font-weight:500;padding:8px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg)}
-label.f small{font-weight:500;color:var(--muted)}
-.avatars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.avatars button{min-height:48px;font-size:24px;border:2px solid var(--soft);border-radius:6px;background:var(--soft)}
-.avatars button[aria-pressed=true]{border-color:var(--leaf);background:var(--ok-soft)}
-.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px;border:2px solid var(--soft);border-radius:8px}
+label.f{display:grid;gap:4px;font-weight:500;font-size:14px}
+label.f input,label.f select{min-height:44px;font-size:16px;font-weight:400;padding:8px 12px;border:1px solid light-dark(rgba(21,41,28,.5),rgba(228,239,230,.4));border-radius:8px;background:var(--card)}
+label.f small{font-weight:400;font-size:13px;color:var(--muted)}
+.avatars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}
+.avatars button{height:56px;padding:8px;border:2px solid transparent;border-radius:12px;background:light-dark(#f1f6ef,#e4efe6)}
+.avatars button svg{display:block;width:100%;height:100%}
+.avatars button[aria-pressed=true]{border-color:var(--leaf);background:light-dark(#e3f4e4,#fff)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:12px}
+.item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:16px 12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .item.on{border-color:var(--leaf)}
-.item .pic{width:72px;height:72px}
+.item .pic{width:80px;height:80px}
 .item .pic svg{width:100%;height:100%}
-.item b{font-size:15px;line-height:1.2}
-.item small{font-size:13px;color:var(--muted);line-height:1.3}
+.item b{font-size:15px;line-height:20px}
+.item small{font-size:13px;color:var(--muted);line-height:16px}
 .item .btn{width:100%;margin-top:auto}
-.facts{display:grid;gap:14px}
-.facts h3{font-family:'Figtree',sans-serif;font-weight:800;font-size:17px}
-.facts ul{margin:6px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15px}
-.q{display:grid;gap:6px;padding:12px;border:2px solid var(--soft);border-radius:8px}
-.q p{font-weight:700}
-.q button{display:flex;gap:8px;text-align:left;align-items:baseline;min-height:44px;padding:8px 12px;border:2px solid var(--soft);border-radius:6px;background:var(--bg);font-size:15px}
+.item small:last-of-type{margin-bottom:8px}
+.facts{display:grid;gap:20px;padding:20px;border-radius:12px;background:var(--soft)}
+.facts h3{font-size:16px}
+.facts ul{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.facts em{font-style:normal}
+.quizq{display:grid;gap:24px}
+.q{display:grid;gap:8px}
+.q p{font-weight:600}
+.q button{display:flex;gap:12px;text-align:left;align-items:baseline;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:15px}
+.q button strong{font-weight:500;color:var(--muted)}
 .q button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
-.q button.right{border-color:var(--leaf);background:var(--ok-soft);font-weight:700}
+.q button.right{border-color:var(--leaf);background:var(--ok-soft)}
 .q button.wrong{border-color:var(--bad);background:var(--bad-soft);text-decoration:line-through}
 .q button:disabled{cursor:default;color:inherit}
-.banner{padding:12px 14px;border-radius:8px;border:2px solid var(--line);font-size:15px}
-.banner.ok{background:var(--ok-soft)}.banner.bad{background:var(--bad-soft)}.banner.warn{background:var(--warn-soft)}.banner.plain{background:var(--soft);border-color:var(--soft)}
+.banner{padding:12px 16px;border-radius:12px;font-size:15px}
+.banner.ok{background:var(--ok-soft)}.banner.bad{background:var(--bad-soft)}.banner.warn{background:var(--warn-soft)}.banner.plain{background:var(--soft)}
 .banner b{display:block}
-.drop{position:relative;display:grid;place-items:center;min-height:200px;border:2px dashed var(--line);border-radius:8px;background:var(--soft);text-align:center;padding:16px;overflow:hidden;width:100%}
+.banner .btn{margin-top:12px}
+.drop{position:relative;display:grid;place-items:center;min-height:200px;border:1px dashed var(--muted);border-radius:12px;background:var(--soft);text-align:center;padding:16px;overflow:hidden;width:100%}
+.drop .ic{margin:0 auto 8px;color:var(--muted)}
+.drop b{display:block}
 .drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.drop .tag{position:absolute;left:8px;top:8px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
-.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.drop .tag{position:absolute;left:8px;top:8px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;line-height:20px;padding:4px 8px;border-radius:4px}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 
 /* games */
-.card-item{display:grid;place-items:center;text-align:center;gap:4px;padding:20px;border:2px solid var(--line);border-radius:8px;background:var(--soft);transition:transform .15s}
-.card-item .e{font-size:52px;line-height:1}
-.card-item.good{border-color:var(--leaf);transform:scale(1.03)}
-.card-item.bad{border-color:var(--bad)}
-.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.bins .btn{flex-direction:column;gap:2px;min-height:72px}
-.bins .btn span{font-size:26px}
+.game-panel{display:grid;gap:12px}
+.card-item{display:grid;place-items:center;text-align:center;gap:4px;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.card-item .ic{width:48px;height:48px;stroke-width:1.5;margin-bottom:8px}
+.card-item b{font-size:18px}
+.card-item.good{border-color:var(--leaf);background:var(--ok-soft)}
+.card-item.bad{border-color:var(--bad);background:var(--bad-soft)}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bins .btn{flex-direction:column;gap:8px;min-height:72px}
+#spCtl .btn{min-height:48px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.cell{height:clamp(68px,16vw,84px);border:2px solid var(--soft);border-radius:8px;background:var(--soft);display:grid;place-items:center;align-content:center;font-size:13px;font-weight:700;color:var(--muted);position:relative}
-.cell .e{font-size:26px;line-height:1.1}
+.cell{height:clamp(68px,16vw,84px);border:1px solid var(--line);border-radius:12px;background:var(--soft);display:grid;place-items:center;align-content:center;gap:4px;font-size:13px;line-height:16px;font-weight:500;color:var(--muted);position:relative}
+.cell .ic{width:24px;height:24px}
+.cell.off .ic{opacity:.4}
 .cell.vamp{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
 .cell.solar{border-color:var(--leaf);background:var(--ok-soft);color:var(--leaf)}
 .cell.leak{border-color:#d99a00;background:var(--warn-soft)}
 .cell.fixed{border-color:#0284c7;background:light-dark(#e0f2fe,#0c2a3d)}
 .cell.aux{opacity:.5;cursor:default}
-.cell svg{width:46px;height:46px}
-.cell .pipe{transition:transform .2s}
-.cell .drip{position:absolute;top:4px;right:6px;font-size:12px}
-.sky{display:grid;grid-template-rows:auto 1fr auto;height:190px;padding:10px;border:2px solid var(--line);border-radius:8px;background:linear-gradient(var(--sky),var(--sky) 70%,#7cc576 70%)}
-.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:12px;font-weight:700}
-.slots .s{display:grid;justify-items:center;gap:2px;color:var(--muted)}
+.cell .pipe svg{display:block;width:46px;height:46px}
+.cell .pipe{transition:transform .18s var(--ease)}
+.cell .drip{position:absolute;top:8px;right:8px;color:#0284c7}
+.cell .drip .ic{width:16px;height:16px}
+.sky{display:grid;grid-template-rows:auto 1fr auto;height:192px;padding:12px;border-radius:12px;background:linear-gradient(var(--sky) 70%,var(--hill-b) 70%)}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;line-height:16px;font-weight:500}
+.slots .s{display:grid;justify-items:center;gap:8px;color:var(--muted)}
 .slots .s.on{color:var(--ink)}
-.slots .sunb{width:30px;height:30px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 6px rgba(255,201,60,.35)}
-.slots .dim{width:30px;height:30px}
+.slots .sunb{width:32px;height:32px;border-radius:50%;background:var(--sun)}
+.slots .dim{width:32px;height:32px}
 .panelw{display:grid;justify-items:center;align-self:end}
-.panel{width:52px;height:14px;border-radius:2px;background:#1e3a8a;border:2px solid #fff;transition:transform .2s}
+.panel{width:52px;height:16px;border-radius:4px;background:#1e3a8a;border:2px solid #fff;transition:transform .18s var(--ease)}
 .panel.hit{background:var(--sun)}
-.pole{width:6px;height:14px;background:#374151}
-.sky p{align-self:center;justify-self:center;background:var(--bg);padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700;text-align:center}
+.pole{width:4px;height:16px;background:#374151}
+.sky p{align-self:center;justify-self:center;font-size:14px;line-height:20px;font-weight:500;text-align:center}
 
 /* toasts */
 .toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100;display:grid;gap:8px;width:min(440px,calc(100vw - 24px));pointer-events:none}
-.toast{padding:12px 16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);font-weight:700;box-shadow:0 3px 0 var(--line);animation:tin .25s ease-out}
-.toast.big{background:var(--sun);color:var(--sun-ink);border-color:var(--sun-ink)}
-@keyframes tin{from{transform:translateY(10px);opacity:0}}
-.medal{width:72px;height:72px;margin:0 auto;border-radius:8px;background:var(--sun);border:2px solid var(--sun-ink);display:grid;place-items:center;font-family:var(--px);font-size:36px;color:var(--sun-ink)}
+.toast{padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:rise .3s var(--ease)}
+.toast.big{background:var(--sun);color:var(--sun-ink);border-color:transparent}
+.medal{width:160px;height:160px;margin:0 auto}
 
 @media (max-width:860px){
- .garden .wrap,.split{grid-template-columns:minmax(0,1fr)}
+ .split{grid-template-columns:minmax(0,1fr)}
+ .garden{display:flex;flex-direction:column}
+ .plot,.plot .wrap{display:contents}
+ .stage{order:1;padding:32px clamp(16px,4vw,32px) 0;background:var(--scene);border-bottom:16px solid var(--grass)}
+ .soil{order:2}
+ .today{order:3;padding:16px clamp(16px,4vw,32px) 0}
+ .tree{margin-bottom:-20px}
 }
-@media (max-width:520px){
- .games{grid-template-columns:minmax(0,1fr)}
- .me small{display:none}
- .brand{font-size:22px}
- .habits{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){
+ .soil .wrap{flex-wrap:wrap;gap:12px;justify-content:space-between;padding-block:16px}
+ .xp{order:3;flex:1 0 100%;gap:4px}
+ .habits{grid-template-columns:minmax(0,1fr)}
+ .top .wrap{gap:0}
+ .chip{padding:4px 8px}
+ .brand{font-size:20px}
+ .me{margin-right:-8px}
+ .me .txt,#rankBtn{display:none}
+ .forest-tools .btn{flex:1}
+ .tabs button{font-size:13px;line-height:16px;padding:4px}
+ .tabs .ic{display:none}
+ .scene .empty{top:80px}
+ footer .id{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<!-- Icons: Lucide (lucide.dev), ISC License -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-recycle" viewBox="0 0 24 24"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.79 1.79 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.78 1.78 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.78 1.78 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></symbol>
+<symbol id="i-bike" viewBox="0 0 24 24"><path d="M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/></symbol>
+<symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"/></symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></symbol>
+<symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol>
+<symbol id="i-shower-head" viewBox="0 0 24 24"><path d="m4 4 2.5 2.5"/><path d="M13.5 6.5a4.95 4.95 0 0 0-7 7"/><path d="M15 5 5 15"/><path d="M14 17v.01"/><path d="M10 16v.01"/><path d="M13 13v.01"/><path d="M16 10v.01"/><path d="M11 20v.01"/><path d="M17 14v.01"/><path d="M20 11v.01"/></symbol>
+<symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="i-glass-water" viewBox="0 0 24 24"><path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z"/><path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/></symbol>
+<symbol id="i-sprout" viewBox="0 0 24 24"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/></symbol>
+<symbol id="i-unplug" viewBox="0 0 24 24"><path d="m19 5 3-3"/><path d="m2 22 3-3"/><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/></symbol>
+<symbol id="i-carrot" viewBox="0 0 24 24"><path d="M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3"/><path d="M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7"/><path d="m8 15-2.58-2.58"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+<symbol id="i-flower-2" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/><circle cx="12" cy="8" r="2"/><path d="M12 10v12"/><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5"/><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5"/></symbol>
+<symbol id="i-newspaper" viewBox="0 0 24 24"><path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/></symbol>
+<symbol id="i-shirt" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"/></symbol>
+<symbol id="i-salad" viewBox="0 0 24 24"><path d="M19.496 12a2.5 2.5 0 0 0 .399-2.214A2 2 0 0 0 20.32 6.5 2 2 0 0 0 19 3a2 2 0 0 0-1.5.68 2 2 0 0 0-3.287.424 2.5 2.5 0 0 0-3.189 2.06A3 3 0 0 0 12 12l4-4"/><path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"/><path d="M7 21h10"/><path d="M9.85 6.907A3.5 3.5 0 0 0 5.05 12"/></symbol>
+<symbol id="i-apple" viewBox="0 0 24 24"><path d="M12 6.528V3a1 1 0 0 1 1-1"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+<symbol id="i-banana" viewBox="0 0 24 24"><path d="M4 13c3.5-2 8-2 10 2a5.5 5.5 0 0 1 8 5"/><path d="M5.15 17.89c5.52-1.52 8.65-6.89 7-12C11.55 4 11.5 2 13 2c3.22 0 5 5.5 5 8 0 6.5-4.2 12-10.49 12C5.11 22 2 22 2 20c0-1.5 1.14-1.55 3.15-2.11"/></symbol>
+<symbol id="i-cylinder" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/></symbol>
+<symbol id="i-popcorn" viewBox="0 0 24 24"><path d="M18 8a2 2 0 0 0 0-4 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0 0 4"/><path d="M10 22 9 8"/><path d="m14 22 1-14"/><path d="M20 8c.5 0 .9.4.8 1l-2.6 12c-.1.5-.7 1-1.2 1H7c-.6 0-1.1-.4-1.2-1L3.2 9c-.1-.6.3-1 .8-1Z"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"/></symbol>
+<symbol id="i-cup-soda" viewBox="0 0 24 24"><path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/><path d="m12 8 1-6h2"/></symbol>
+<symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol>
+<symbol id="i-bean" viewBox="0 0 24 24"><path d="M10.165 6.598C9.954 7.478 9.64 8.36 9 9s-1.521.954-2.402 1.165A6 6 0 0 0 8 22c7.732 0 14-6.268 14-14a6 6 0 0 0-11.835-1.402"/><path d="M5.341 10.62a4 4 0 1 0 5.279-5.28"/></symbol>
+<symbol id="i-pill-bottle" viewBox="0 0 24 24"><path d="M18 11h-4a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h4"/><path d="M6 7v13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7"/><rect width="16" height="5" x="4" y="2" rx="1"/></symbol>
+<symbol id="i-egg" viewBox="0 0 24 24"><path d="M12 2C8 2 4 8 4 14a8 8 0 0 0 16 0c0-6-4-12-8-12"/></symbol>
+<symbol id="i-candy" viewBox="0 0 24 24"><path d="M10 7v10.9"/><path d="M14 6.1V17"/><path d="M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4"/><path d="M16.536 7.465a5 5 0 0 0-7.072 0l-2 2a5 5 0 0 0 0 7.07 5 5 0 0 0 7.072 0l2-2a5 5 0 0 0 0-7.07"/><path d="M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-milk" viewBox="0 0 24 24"><path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol>
+</svg>
 
 <header class="top">
   <div class="wrap">
     <span class="brand">EcoSphere</span>
     <span class="chip" id="streak" title="Days in a row with at least one habit">0-day streak</span>
     <button class="chip" id="coinBtn" type="button" title="Open the shop"><span class="coin"></span><span id="coins">0</span></button>
-    <button class="chip" id="rankBtn" type="button" title="See standings">Rank <span id="rank">#–</span></button>
+    <button class="chip" id="rankBtn" type="button" title="See standings"><span id="rank">Standings</span></button>
     <button class="chip me" id="meBtn" type="button" title="Edit profile">
-      <span class="av" id="meAv">🌱</span>
-      <span><b id="meName">Eco Explorer</b><small id="meTitle">Eco Explorer</small></span>
+      <span class="av" id="meAv"></span>
+      <span class="txt"><b id="meName">Eco Explorer</b><small id="meTitle">Eco Explorer</small></span>
     </button>
   </div>
 </header>
 
 <main>
   <section class="garden" aria-label="Your tree">
-    <div class="wrap">
-      <div class="stage">
-        <div class="tree" id="tree"></div>
-        <h1 class="stage-name" id="stageName">Watering seeds</h1>
-        <p class="stage-meta" id="stageMeta">Level 1 · every 100 points grows a full tree</p>
-        <div class="xp" id="xp" role="progressbar" aria-label="Points toward next tree" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-        <div class="xp-label"><span id="xpPts">0 / 100 pts</span><span>Full tree pays <span class="coin"></span><span id="rate">1</span></span></div>
+    <div class="plot">
+      <div class="wrap">
+        <div class="stage">
+          <h1 class="stage-name" id="stageName">Watering seeds</h1>
+          <p class="stage-meta" id="stageMeta">Level 1</p>
+          <div class="tree" id="tree"></div>
+        </div>
+
+        <div class="today">
+          <div class="card" id="challenge">
+            <div class="task">
+              <span id="chIcon"></span>
+              <div>
+                <span class="label">Today's photo challenge</span>
+                <h3 id="chTitle">Zero single-use plastic</h3>
+                <p id="chDesc">Refuse plastic bottles or straws today</p>
+              </div>
+              <span class="pay" id="chReward">+30 pts</span>
+              <button class="btn go" id="chBtn" type="button">Add photo proof</button>
+            </div>
+            <div class="proof" id="proof">
+              <img id="proofImg" alt="Your challenge photo">
+              <div><b id="proofLabel">Photo checked</b><small id="proofMeta">Challenge done for today</small></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="task">
+              <svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg>
+              <div>
+                <h3>Eco facts and daily quiz</h3>
+                <p>Read 15 facts, then get 5 of 5 on your first try</p>
+              </div>
+              <span class="pay" id="quizBadge">+1 coin</span>
+              <button class="btn" id="quizBtn" type="button">Open facts and quiz</button>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <div class="today">
-        <div class="card lift" id="challenge">
-          <div class="row" style="justify-content:space-between;margin-bottom:10px">
-            <span class="label">Today's photo challenge</span>
-            <span class="pill" id="chReward">+30 pts</span>
-          </div>
-          <div class="row">
-            <span class="big-ico" id="chIcon">🚯</span>
-            <div class="grow">
-              <h3 id="chTitle">Zero single-use plastic</h3>
-              <p id="chDesc" style="color:var(--muted)">Refuse plastic bottles or straws today</p>
-            </div>
-            <button class="btn go" id="chBtn" type="button">Add photo proof</button>
-          </div>
-          <div class="proof" id="proof">
-            <img id="proofImg" alt="Your challenge photo">
-            <div><b id="proofLabel">Photo checked</b><small id="proofMeta">Challenge done for today</small></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="row">
-            <span class="big-ico">📚</span>
-            <div class="grow">
-              <h3>Eco facts and daily quiz</h3>
-              <p style="color:var(--muted)">Read 15 facts, then get 5 of 5 on your first try for a coin.</p>
-            </div>
-            <span class="pill" id="quizBadge">+1 coin today</span>
-          </div>
-          <button class="btn" id="quizBtn" type="button" style="width:100%;margin-top:12px">Open facts and quiz</button>
-        </div>
+    </div>
+    <div class="soil">
+      <div class="wrap">
+        <span id="xpPts">0 / 100 pts</span>
+        <div class="xp" id="xp" role="progressbar" aria-label="Points toward next tree" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+        <span>Full tree pays <span class="coin"></span><span id="rate">1</span></span>
       </div>
     </div>
   </section>
@@ -322,7 +414,7 @@ label.f small{font-weight:500;color:var(--muted)}
       <div class="head">
         <div>
           <h2 id="hH">Log a habit</h2>
-          <p>Tap what you did today. Points grow your tree; your first habit each day keeps your streak going, and every 7th day adds 50 points and 5 coins.</p>
+          <p>Tap what you did today to grow your tree. One habit a day keeps your streak, and every 7th day adds 50 points and 5 coins.</p>
         </div>
       </div>
       <div class="habits" id="habits"></div>
@@ -336,13 +428,12 @@ label.f small{font-weight:500;color:var(--muted)}
           <h2 id="fH">Your forest</h2>
           <p id="biomeLine">Each full tree is planted here. New biomes open at levels 10, 15 and 20.</p>
         </div>
-        <div class="row">
-          <button class="btn small" id="nativeBtn" type="button" aria-pressed="false">Show native species only</button>
-          <button class="btn small" id="previewBtn" type="button" aria-pressed="false">Preview all biomes</button>
-          <button class="btn gold" id="shopBtn" type="button">Open shop</button>
-        </div>
+        <button class="btn gold" id="shopBtn" type="button">Open shop</button>
       </div>
-      <div class="forest-tools"><div class="tabs" id="biomeTabs" role="tablist" aria-label="Biomes"></div></div>
+      <div class="forest-tools"><div class="tabs" id="biomeTabs" role="tablist" aria-label="Biomes"></div>
+        <button class="btn small" id="nativeBtn" type="button" aria-pressed="false">Native only</button>
+        <button class="btn small" id="previewBtn" type="button" aria-pressed="false">Preview all</button>
+      </div>
       <div class="scene" id="scene" data-b="meadow">
         <div class="sun"></div>
         <div class="cl" style="left:8%;top:26px;width:70px"></div>
@@ -350,7 +441,7 @@ label.f small{font-weight:500;color:var(--muted)}
         <div class="hill h1"></div><div class="hill h2"></div><div class="gr"></div>
         <div class="trees" id="forestTrees"></div>
         <div class="pets" id="forestPets"></div>
-        <div class="empty" id="forestEmpty"><span>Reach 100 points to plant your first tree, or adopt a pet in the shop.</span></div>
+        <div class="empty" id="forestEmpty"><span>Reach 100 points to plant your first tree</span></div>
       </div>
       <div class="forest-foot"><span id="forestCount">0 trees · 0 pets</span><span id="forestSpecies"></span></div>
     </div>
@@ -359,17 +450,17 @@ label.f small{font-weight:500;color:var(--muted)}
   <section class="band" aria-label="Games and standings">
     <div class="wrap split">
       <div>
-        <div class="head"><div><h2>Eco arcade</h2><p>Short games that pay bonus points and coins.</p></div></div>
+        <div class="head"><div><h2>Eco arcade</h2><p>Short games that pay bonus points and coins</p></div></div>
         <div class="games">
-          <button class="game" type="button" data-game="recycle"><span class="e">♻️</span><span><b>Recycle rush</b><small>Sort 8 items. 2 pts each, coin for 7+</small></span></button>
-          <button class="game" type="button" data-game="vampire"><span class="e">🔌</span><span><b>Vampire power</b><small>15 seconds of unplugging. Up to 25 pts</small></span></button>
-          <button class="game" type="button" data-game="pipe"><span class="e">🚿</span><span><b>Leaky pipes</b><small>Fix the 3×3 pipe. 15 pts, coin in 12 moves</small></span></button>
-          <button class="game" type="button" data-game="solar"><span class="e">☀️</span><span><b>Solar align</b><small>Catch 5 sun rays. 15 pts and a coin</small></span></button>
+          <button class="game" type="button" data-game="recycle"><svg class="ic" aria-hidden="true"><use href="#i-recycle"/></svg><span><b>Recycle rush</b><small>Sort 8 items, coin for 7 or more</small></span><span class="pay">2 pts each</span></button>
+          <button class="game" type="button" data-game="vampire"><svg class="ic" aria-hidden="true"><use href="#i-unplug"/></svg><span><b>Vampire power</b><small>Unplug for 15 seconds, coin for 8 or more</small></span><span class="pay">Up to 25 pts</span></button>
+          <button class="game" type="button" data-game="pipe"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg><span><b>Leaky pipes</b><small>Fix the 3×3 pipe, coin within 12 moves</small></span><span class="pay">15 pts</span></button>
+          <button class="game" type="button" data-game="solar"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span><b>Solar align</b><small>Catch 5 sun rays, always pays a coin</small></span><span class="pay">15 pts</span></button>
         </div>
       </div>
       <div>
         <div class="head">
-          <div><h2>Standings</h2><p>You and your school league.</p></div>
+          <div><h2>Standings</h2><p>You and your school league</p></div>
           <button class="btn small" id="allRanksBtn" type="button">See all</button>
         </div>
         <div class="tabs" role="tablist" aria-label="Standings view">
@@ -396,9 +487,9 @@ label.f small{font-weight:500;color:var(--muted)}
 
 <!-- Profile -->
 <dialog id="dProfile" aria-labelledby="pT">
-  <div class="dh"><div><h3 id="pT">Edit profile</h3><p>Shown on the standings.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dh"><div><h3 id="pT">Edit profile</h3><p>Shown on the standings</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
-    <div><span class="label">Avatar</span><div class="avatars" id="avatars" style="margin-top:6px"></div></div>
+    <div><span class="label">Avatar</span><div class="avatars" id="avatars"></div></div>
     <label class="f">Display name<input id="pName" maxlength="24" autocomplete="nickname"></label>
     <label class="f">Eco title <small id="pHint">A new title opens every 5 levels</small><select id="pTitle"></select></label>
     <label class="f">Personal eco pledge<input id="pBio" maxlength="50" placeholder="Plant 10 trees this month"></label>
@@ -410,14 +501,14 @@ label.f small{font-weight:500;color:var(--muted)}
 
 <!-- Shop -->
 <dialog id="dShop" aria-labelledby="sT">
-  <div class="dh"><div><h3 id="sT">Shop</h3><p>Buying a tree plants it now and makes it the tree you grow next. Pricier trees and pets raise the coins each full tree pays.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dh"><div><h3 id="sT">Shop</h3><p>Buying a tree plants it now and makes it the tree you grow next. Pricier trees and pets raise the coins each full tree pays.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <div class="row" style="justify-content:space-between">
       <div class="tabs" style="flex:1 1 240px" role="tablist" aria-label="Shop sections">
         <button type="button" role="tab" data-shop="trees" aria-selected="true">Trees (12)</button>
         <button type="button" role="tab" data-shop="pets" aria-selected="false">Pets (8)</button>
       </div>
-      <span class="pill"><span class="coin"></span><span id="shopCoins">0</span></span>
+      <span><span class="coin"></span><span id="shopCoins">0</span></span>
     </div>
     <div class="shop" id="shopGrid"></div>
   </div>
@@ -425,7 +516,7 @@ label.f small{font-weight:500;color:var(--muted)}
 
 <!-- Standings -->
 <dialog id="dRanks" aria-labelledby="rT">
-  <div class="dh"><div><h3 id="rT">Standings</h3><p>Ranked by lifetime points, then trees.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dh"><div><h3 id="rT">Standings</h3><p>Ranked by lifetime points, then trees</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <div class="tabs" role="tablist" aria-label="Standings view">
       <button type="button" role="tab" data-lb="people" aria-selected="true">Students</button>
@@ -433,15 +524,15 @@ label.f small{font-weight:500;color:var(--muted)}
     </div>
     <div class="banner ok" id="myRank"></div>
     <div class="ranks" id="ranksAll" style="margin-top:0"></div>
-    <p class="note" style="margin-top:0"><span id="lbNote2"></span> <button type="button" class="btn small" id="leagueEdit" style="margin-left:6px">Change league</button></p>
+    <p class="note" style="margin-top:0"><span id="lbNote2"></span> <button type="button" class="btn small" id="leagueEdit" style="margin-left:4px">Change league</button></p>
   </div>
 </dialog>
 
 <!-- Quiz -->
 <dialog id="dQuiz" aria-labelledby="qT">
-  <div class="dh"><div><h3 id="qT">Eco facts and daily quiz</h3><p>Read the facts, then answer all 5. One try a day; 5 of 5 earns a coin.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dh"><div><h3 id="qT">Eco facts and daily quiz</h3><p>Read the facts, then answer all 5. One try a day; 5 of 5 earns a coin.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
-    <div class="facts card" style="background:var(--soft);border-color:var(--soft)">
+    <div class="facts">
       <div><h3>Youth and the climate</h3><ul>
         <li><strong>Eco-anxiety:</strong> 84% of young people worry about climate change, and 45% say it affects their daily lives (<em>The Lancet Planetary Health</em>).</li>
         <li><strong>School waste:</strong> U.S. schools produce over 14,500 tons of solid waste every school day (<em>EPA</em>).</li>
@@ -463,19 +554,19 @@ label.f small{font-weight:500;color:var(--muted)}
         <li><strong>Mycelium:</strong> trees share nutrients through underground fungal networks called mycelium.</li></ul></div>
     </div>
     <div class="banner" id="quizLock" hidden></div>
-    <div id="quizQs" style="display:grid;gap:10px"></div>
+    <div id="quizQs" class="quizq"></div>
   </div>
   <div class="df"><button class="btn go" type="button" id="quizDone">Submit answers</button></div>
 </dialog>
 
 <!-- Photo proof -->
 <dialog id="dProof" aria-labelledby="prT">
-  <div class="dh"><div><h3 id="prT">Photo proof</h3><p id="prDesc">Take or choose a photo that shows the challenge.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dh"><div><h3 id="prT">Photo proof</h3><p id="prDesc">Take or choose a photo that shows the challenge.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <input id="prFile" type="file" accept="image/*" capture="environment" hidden>
     <canvas id="prCanvas" width="224" height="224" hidden></canvas>
     <button type="button" class="drop" id="prDrop">
-      <span id="prEmpty"><b style="display:block;font-size:18px">Take or choose a photo</b><span id="prHint" style="color:var(--muted)">Show a reusable bottle, mug, cup or tote bag</span></span>
+      <span id="prEmpty"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><b>Take or choose a photo</b><span id="prHint" style="color:var(--muted)">Show a reusable bottle, mug, cup or tote bag</span></span>
       <img id="prImg" alt="" hidden>
       <span class="tag" id="prTag" hidden>Checking…</span>
     </button>
@@ -488,8 +579,8 @@ label.f small{font-weight:500;color:var(--muted)}
 <!-- Milestone -->
 <dialog id="dMile" aria-labelledby="mT" style="text-align:center">
   <div class="db" style="padding-top:24px">
-    <div class="medal">★</div>
-    <h3 id="mT" style="font-size:28px">New title: Solar Champion</h3>
+    <div class="medal" id="mArt"></div>
+    <h3 id="mT" style="font-size:24px;line-height:32px">New title: Solar Champion</h3>
     <p id="mSub" style="color:var(--muted)">It's now on your profile.</p>
   </div>
   <div class="df"><button class="btn go" type="button" data-close>Keep going</button></div>
@@ -497,7 +588,7 @@ label.f small{font-weight:500;color:var(--muted)}
 
 <!-- Arcade -->
 <dialog id="dGames" aria-labelledby="gT">
-  <div class="dh"><div><h3 id="gT">Eco arcade</h3><p>Rewards go straight to your tree and coins.</p></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <div class="dh"><div><h3 id="gT">Eco arcade</h3><p>Rewards go straight to your tree and coins</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <div class="tabs" role="tablist" aria-label="Games">
       <button type="button" role="tab" data-tab="recycle">Recycle</button>
@@ -506,30 +597,30 @@ label.f small{font-weight:500;color:var(--muted)}
       <button type="button" role="tab" data-tab="solar">Solar</button>
     </div>
 
-    <div data-panel="recycle" style="display:grid;gap:12px">
+    <div class="game-panel" data-panel="recycle">
       <div class="meta"><span id="rrNum">Item 1 of 8</span><span id="rrScore">Score 0</span></div>
-      <div class="card-item" id="rrCard"><span class="e" id="rrE">🍌</span><b id="rrName" style="font-size:18px">Banana peel</b><span id="rrFb" style="color:var(--muted);font-size:15px">Which bin does this go in?</span></div>
+      <div class="card-item" id="rrCard"><span id="rrE"></span><b id="rrName">Banana peel</b><span id="rrFb" style="color:var(--muted);font-size:15px">Which bin does this go in?</span></div>
       <div class="bins" id="rrBins">
-        <button class="btn" type="button" data-bin="recycle"><span>♻️</span>Recycle</button>
-        <button class="btn" type="button" data-bin="compost"><span>🌱</span>Compost</button>
-        <button class="btn" type="button" data-bin="trash"><span>🗑️</span>Trash</button>
+        <button class="btn" type="button" data-bin="recycle"><svg class="ic" aria-hidden="true"><use href="#i-recycle"/></svg>Recycle</button>
+        <button class="btn" type="button" data-bin="compost"><svg class="ic" aria-hidden="true"><use href="#i-sprout"/></svg>Compost</button>
+        <button class="btn" type="button" data-bin="trash"><svg class="ic" aria-hidden="true"><use href="#i-trash-2"/></svg>Trash</button>
       </div>
-      <div class="banner ok" id="rrEnd" hidden><b id="rrEndT">Round done</b><span id="rrEndD"></span><div style="margin-top:10px"><button class="btn go small" type="button" id="rrAgain">Play again</button></div></div>
+      <div class="banner ok" id="rrEnd" hidden><b id="rrEndT">Round done</b><span id="rrEndD"></span><button class="btn go small" type="button" id="rrAgain">Play again</button></div>
     </div>
 
-    <div data-panel="vampire" style="display:grid;gap:12px" hidden>
+    <div class="game-panel" data-panel="vampire" hidden>
       <div class="meta"><span>Time <span id="vpTime">15</span>s</span><span>Score <span id="vpScore">0</span></span></div>
       <div class="row"><p class="grow" id="vpMsg" style="font-size:15px">Tap the red plugs to unplug them. Leave the solar ones on.</p><button class="btn gold" type="button" id="vpStart">Start 15s round</button></div>
       <div class="grid3" id="vpGrid"></div>
     </div>
 
-    <div data-panel="pipe" style="display:grid;gap:12px" hidden>
+    <div class="game-panel" data-panel="pipe" hidden>
       <div class="meta"><span>Water in: top left · Garden: bottom right</span><span id="lpMoves">Moves 0</span></div>
       <div class="row"><p class="grow" id="lpMsg" style="font-size:15px">Tap the yellow pipes to turn them until water flows.</p><button class="btn small" type="button" id="lpNew">New puzzle</button></div>
       <div class="grid3" id="lpGrid"></div>
     </div>
 
-    <div data-panel="solar" style="display:grid;gap:12px" hidden>
+    <div class="game-panel" data-panel="solar" hidden>
       <div class="meta"><span id="spRound">Ray 1 of 5</span><span id="spBat">Battery 0%</span></div>
       <div class="sky">
         <div class="slots" id="spSun"></div>
@@ -541,7 +632,7 @@ label.f small{font-weight:500;color:var(--muted)}
         <button class="btn gold" type="button" id="spCatch">Catch ray</button>
         <button class="btn" type="button" id="spR">Tilt right</button>
       </div>
-      <div class="banner ok" id="spEnd" hidden><b>Battery full</b><span>You caught all 5 rays: +15 pts and 1 coin.</span><div style="margin-top:10px"><button class="btn go small" type="button" id="spAgain">Charge another</button></div></div>
+      <div class="banner ok" id="spEnd" hidden><b>Battery full</b><span>You caught all 5 rays: +15 pts and 1 coin.</span><button class="btn go small" type="button" id="spAgain">Charge another</button></div>
     </div>
   </div>
 </dialog>
@@ -549,6 +640,7 @@ label.f small{font-weight:500;color:var(--muted)}
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" defer></script>
 <script>
 {
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1204,14 +1296,14 @@ const trees = {
   ancient_oak:{name:'Ancient oak',cost:60,desc:'Golden-crowned elder tree',svg:svgAncientOak}
 };
 const pets = {
-  bee:{name:'Buzzy bee',cost:5,emoji:'🐝',home:'Azalea and cherry trees',svg:svgPetBee,fly:true},
-  wolf:{name:'Tamed wolf',cost:10,emoji:'🐺',home:'Oak and dark oak trees',svg:svgPetWolf},
-  fox:{name:'Taiga fox',cost:15,emoji:'🦊',home:'Spruce and pale oak trees',svg:svgPetFox},
-  parrot:{name:'Jungle parrot',cost:20,emoji:'🦜',home:'Jungle and acacia canopy',svg:svgPetParrot,fly:true},
-  frog:{name:'Swamp frog',cost:30,emoji:'🐸',home:'Mangrove roots',svg:svgPetFrog},
-  turtle:{name:'Sea turtle',cost:40,emoji:'🐢',home:'Coastal shallows',svg:svgPetTurtle},
-  axolotl:{name:'Lush axolotl',cost:50,emoji:'🌸',home:'Forest ponds',svg:svgPetAxolotl},
-  mooshroom:{name:'Mooshroom',cost:60,emoji:'🍄',home:'Ancient oak groves',svg:svgPetMooshroom}
+  bee:{name:'Buzzy bee',cost:5,home:'Azalea and cherry trees',svg:svgPetBee,fly:true},
+  wolf:{name:'Tamed wolf',cost:10,home:'Oak and dark oak trees',svg:svgPetWolf},
+  fox:{name:'Taiga fox',cost:15,home:'Spruce and pale oak trees',svg:svgPetFox},
+  parrot:{name:'Jungle parrot',cost:20,home:'Jungle and acacia canopy',svg:svgPetParrot,fly:true},
+  frog:{name:'Swamp frog',cost:30,home:'Mangrove roots',svg:svgPetFrog},
+  turtle:{name:'Sea turtle',cost:40,home:'Coastal shallows',svg:svgPetTurtle},
+  axolotl:{name:'Lush axolotl',cost:50,home:'Forest ponds',svg:svgPetAxolotl},
+  mooshroom:{name:'Mooshroom',cost:60,home:'Ancient oak groves',svg:svgPetMooshroom}
 };
 const biomes = {
   meadow:{name:'Temperate meadow',short:'Meadow',level:1,trees:['oak','birch','dark_oak','sakura','azalea'],pets:['bee','wolf']},
@@ -1228,22 +1320,22 @@ const stages = [
   {at:50,name:'Young sapling',svg:svg3},{at:75,name:'Growing tree',svg:svg4},{at:100,name:'Full tree',svg:svg5}
 ];
 const habits = [
-  ['Recycled',10,'♻️','-0.8 lbs waste'],['Walked or biked',15,'🚲','-1.8 lbs CO₂'],['Saved water',10,'💧','4 gal water saved'],
-  ['Reusable bag',5,'🛍️','1 plastic bag saved'],['Lights off',5,'💡','0.5 kWh saved'],['Shorter shower',10,'🚿','5 gal water saved'],
-  ['Picked up litter',15,'🗑️','-1.2 lbs litter'],['Reusable bottle',10,'🥤','1 plastic bottle saved'],['Composted',10,'🌱','-1 lb methane'],
-  ['Unplugged devices',5,'🔌','0.4 kWh saved'],['Plant-based meal',10,'🥕','-2.5 lbs CO₂'],['Reused packaging',5,'📦','-0.5 lbs waste'],
-  ['Planted flowers',15,'🌼','Food for pollinators'],['Recycled paper',5,'📰','0.6 lbs paper saved'],['Bought secondhand',15,'👗','700 gal water saved']
+  ['Recycled',10,'recycle','0.8 lbs less waste'],['Walked or biked',15,'bike','1.8 lbs less CO₂'],['Saved water',10,'droplet','4 gal water saved'],
+  ['Reusable bag',5,'shopping-bag','1 plastic bag saved'],['Lights off',5,'lightbulb','0.5 kWh saved'],['Shorter shower',10,'shower-head','5 gal water saved'],
+  ['Picked up litter',15,'trash-2','1.2 lbs less litter'],['Reusable bottle',10,'glass-water','1 plastic bottle saved'],['Composted',10,'sprout','1 lb less methane'],
+  ['Unplugged devices',5,'unplug','0.4 kWh saved'],['Plant-based meal',10,'carrot','2.5 lbs less CO₂'],['Reused packaging',5,'package','0.5 lbs less waste'],
+  ['Planted flowers',15,'flower-2','Food for pollinators'],['Recycled paper',5,'newspaper','0.6 lbs paper saved'],['Bought secondhand',15,'shirt','700 gal water saved']
 ];
 const challenges = [
-  {title:'Zero single-use plastic',desc:'Refuse plastic bottles or straws today',pts:30,icon:'🚯',hint:'Show a reusable bottle, mug, cup or tote bag',
+  {title:'Zero single-use plastic',desc:'Refuse plastic bottles or straws today',pts:30,icon:'glass-water',hint:'Show a reusable bottle, mug, cup or tote bag',
    keys:['bottle','jug','mug','cup','pitcher','tumbler','beaker','thermos','coffee','espresso','tea','water','glass','goblet','jar','can','flask','bag','tote','backpack','purse','packet','carton','bucket','pot','bowl','plate','tray','lunch']},
-  {title:'Meatless meal',desc:'Eat a fully plant-based meal today',pts:25,icon:'🥗',hint:'Show a salad, fruit, vegetables or a plant-based dish',
+  {title:'Meatless meal',desc:'Eat a fully plant-based meal today',pts:25,icon:'salad',hint:'Show a salad, fruit, vegetables or a plant-based dish',
    keys:['plate','bowl','dish','tray','salad','broccoli','cauliflower','cabbage','zucchini','squash','cucumber','artichoke','pepper','mushroom','granny smith','apple','strawberry','orange','lemon','fig','pineapple','banana','jackfruit','pomegranate','corn','ear','pot','soup','consomme','burrito','pizza','bagel','pretzel','mashed potato','guacamole','dining table','restaurant','menu','fork','spoon','spatula']},
-  {title:'5-minute shower',desc:'Cut your shower time to save water',pts:25,icon:'🚿',hint:'Show a showerhead, faucet, sink, towel or timer',
+  {title:'5-minute shower',desc:'Cut your shower time to save water',pts:25,icon:'shower-head',hint:'Show a showerhead, faucet, sink, towel or timer',
    keys:['shower','tub','bathtub','washbasin','sink','faucet','tap','soap','lotion','shampoo','towel','curtain','tile','mirror','medicine chest','stopwatch','watch','clock','timer','hourglass','plunger','sponge','bucket']},
-  {title:'Unplug vampire power',desc:'Unplug unused chargers and electronics',pts:20,icon:'🔌',hint:'Show an unplugged cord, power strip, charger or device',
+  {title:'Unplug vampire power',desc:'Unplug unused chargers and electronics',pts:20,icon:'unplug',hint:'Show an unplugged cord, power strip, charger or device',
    keys:['switch','electric','plug','socket','outlet','adapter','power','cord','cable','wire','charger','laptop','notebook','computer','monitor','screen','television','modem','router','mouse','keyboard','remote','joystick','lamp','lampshade','toaster','microwave','iron','hair dryer','fan','heater','radio','speaker','ipod','cellular','phone','hand-held']},
-  {title:'Compost food scraps',desc:'Keep food waste out of landfills',pts:30,icon:'🍎',hint:'Show a fruit peel, apple, banana, compost bin or plant',
+  {title:'Compost food scraps',desc:'Keep food waste out of landfills',pts:30,icon:'apple',hint:'Show a fruit peel, apple, banana, compost bin or plant',
    keys:['banana','apple','granny smith','orange','lemon','fig','pineapple','strawberry','pomegranate','broccoli','cauliflower','cabbage','zucchini','cucumber','pepper','mushroom','corn','potato','pot','flowerpot','vase','bucket','pail','ashcan','trash can','garbage','bin','carton','crate','basket','tray','bowl','plate','coffee','espresso','teapot','earth','soil','leaf','plant','daisy']}
 ];
 const fakeLabels = ['window shade','window screen','prison','doormat','prayer rug','velvet','spotlight','stage','cinema','theater curtain','matchstick','nail','screw'];
@@ -1255,12 +1347,22 @@ const quiz = [
   {q:'About how long does a plastic water bottle take to break down in a landfill?',o:['80 years','200 years','Over 450 years'],a:2}
 ];
 const sortItems = [
-  ['🍌','Banana peel','compost'],['🥫','Aluminum soda can','recycle'],['🍎','Apple core','compost'],['📰','Old newspaper','recycle'],
-  ['🥔','Potato chip bag','trash'],['📦','Flattened cardboard','recycle'],['🍂','Dry leaves','compost'],['🧃','Plastic straw and wrapper','trash'],
-  ['🫙','Clean glass jar','recycle'],['☕','Used coffee grounds','compost'],['🥡','Styrofoam takeout cup','trash'],['🧴','Rinsed shampoo bottle','recycle'],
-  ['🥚','Crushed eggshells','compost'],['🍬','Shiny candy wrapper','trash']
+  ['banana','Banana peel','compost'],['cylinder','Aluminum soda can','recycle'],['apple','Apple core','compost'],['newspaper','Old newspaper','recycle'],
+  ['popcorn','Potato chip bag','trash'],['package','Flattened cardboard','recycle'],['leaf','Dry leaves','compost'],['cup-soda','Plastic straw and wrapper','trash'],
+  ['milk','Clean glass jar','recycle'],['bean','Used coffee grounds','compost'],['coffee','Styrofoam takeout cup','trash'],['pill-bottle','Rinsed shampoo bottle','recycle'],
+  ['egg','Crushed eggshells','compost'],['candy','Shiny candy wrapper','trash']
 ];
-const avatars = ['🌱','🦊','🐝','🐢','🦋','🌻'];
+// Avatars are saved as these characters (also on the leaderboard) and drawn as pixel art.
+const pixels = (rows, c) => `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${rows.map((l, y) => [...l].map((k, x) => c[k] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${c[k]}"/>` : '').join('')).join('')}</svg>`;
+const crop = (svg, box) => svg.replace('0 0 64 64', box);
+const avatarArt = {
+  '🌱':pixels(['............','.gg......gg.','.gggg..gggg.','.gdgg..ggdg.','..gdgggdgg..','...gddddg...','.....dd.....','.....dd.....','.....dd.....','...ssssss...','..ssssssss..','............'],{g:'#7cb342',d:'#558b2f',s:'#8a5a2b'}),
+  '🦊':crop(svgPetFox, '6 9 50 50'), '🐝':crop(svgPetBee, '8 6 45 45'), '🐢':crop(svgPetTurtle, '4 10 50 50'),
+  '🦋':pixels(['............','.oo......oo.','oooo.kk.oooo','oyyookkooyyo','oyyyokkoyyyo','.ooookkoooo.','..oookkooo..','..oyokkoyo..','.ooyokkoyoo.','..oo.kk.oo..','.....kk.....','............'],{o:'#f39c12',y:'#ffd54f',k:'#3e2723'}),
+  '🌻':pixels(['....yyyy....','..yyyyyyyy..','..yybbbbyy..','.yybbbbbbyy.','.yybbbbbbyy.','..yybbbbyy..','..yyyyyyyy..','....yyyy....','.gg..dd..gg.','..ggddddgg..','.....dd.....','.....dd.....'],{y:'#fbc02d',b:'#6d4c41',g:'#7cb342',d:'#558b2f'})
+};
+const avatars = Object.keys(avatarArt), avatarNames = ['Sprout','Fox','Bee','Turtle','Butterfly','Sunflower'];
+const face = a => avatarArt[a] || avatarArt['🌱'];
 const oldSampleLeagues = ['Lincoln High Green Team','Room 204 Eco-Warriors','Oakridge STEM Academy','Raleigh Youth Climate Club','Pinecrest Middle Sprouts'];
 
 /* ---------- shared leaderboard (Firebase) ----------
@@ -1273,7 +1375,7 @@ const FIREBASE_CONFIG = null;
 const KEY = 'ecosphere.v1';
 const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
-  name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day!',league:'',id:''};
+  name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
 let canSave = true;
 const S = (() => {
   let d = {};
@@ -1354,6 +1456,7 @@ function checkLevel() {
       const b = Object.keys(biomes).find(k => biomes[k].level === S.level);
       if (b) S.biome = b;
       boom();
+      $('mArt').innerHTML = trees[S.activeTree].svg;
       $('mT').textContent = `New title: ${t.title}`;
       $('mSub').textContent = `Unlocked at level ${S.level}.` + (b ? ` The ${biomes[b].name} biome is open too.` : '') + ' It is now on your profile.';
       setTimeout(() => open('dMile'), 450);
@@ -1374,7 +1477,7 @@ function render() {
   // header
   $('streak').textContent = `${S.streak}-day streak`;
   $('coins').textContent = $('coins2').textContent = $('shopCoins').textContent = S.coins;
-  $('meAv').textContent = S.avatar; $('meName').textContent = S.name; $('meTitle').textContent = S.title;
+  $('meAv').innerHTML = face(S.avatar); $('meName').textContent = S.name; $('meTitle').textContent = S.title; $('meTitle').hidden = S.title === S.name;
   // tree
   let i = 0; for (let k = stages.length - 1; k >= 0; k--) if (S.points >= stages[k].at) { i = k; break; }
   const st = stages[i], tr = trees[S.activeTree];
@@ -1386,13 +1489,13 @@ function render() {
   }
   $('stageName').textContent = i === 4 ? `Full ${tr.name.toLowerCase()} tree` : st.name;
   $('stageMeta').textContent = `Level ${S.level} · growing a${/^[aeiou]/i.test(tr.name) ? 'n' : ''} ${tr.name.toLowerCase()} tree`;
-  $('xp').innerHTML = Array.from({length:10}, (_, k) => `<span><i style="width:${Math.max(0, Math.min(100, (S.points - k * 10) * 10))}%"></i></span>`).join('');
+  [...$('xp').children].forEach((s, k) => { s.firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (S.points - k * 10) / 10))})`; });
   $('xp').setAttribute('aria-valuenow', S.points);
   $('xpPts').textContent = `${S.points} / 100 pts`;
   $('rate').textContent = coinRate();
   // challenge
   const done = S.challengeDate === dayStr();
-  $('chIcon').textContent = challenge.icon; $('chTitle').textContent = challenge.title; $('chDesc').textContent = challenge.desc;
+  $('chIcon').innerHTML = ic(challenge.icon); $('chTitle').textContent = challenge.title; $('chDesc').textContent = challenge.desc;
   $('chReward').textContent = `+${challenge.pts} pts`;
   $('chBtn').disabled = done; $('chBtn').textContent = done ? 'Done today' : 'Add photo proof';
   $('proof').classList.toggle('on', done);
@@ -1403,8 +1506,8 @@ function render() {
   }
   // quiz badge
   const qd = S.quizDate === dayStr();
-  $('quizBadge').textContent = !qd ? '+1 coin today' : S.quizScore === 5 ? '5/5, coin earned' : `${S.quizScore}/5 today`;
-  $('quizBadge').className = 'pill' + (!qd ? '' : S.quizScore === 5 ? ' ok' : ' plain');
+  $('quizBadge').textContent = !qd ? '+1 coin' : S.quizScore === 5 ? '5/5, coin earned' : `${S.quizScore}/5 today`;
+  $('quizBadge').className = 'pay' + (!qd || S.quizScore === 5 ? '' : ' plain');
   // forest + ranks + footer
   renderForest(); renderRanks();
   $('life').textContent = S.lifetime; $('treesN').textContent = S.trees.length;
@@ -1413,7 +1516,7 @@ function render() {
 }
 
 $('habits').innerHTML = habits.map(([n, p, e, m], k) =>
-  `<button class="habit" type="button" data-h="${k}"><span class="e">${e}</span><b>${n}</b><span class="pts">+${p}</span><small>${m}</small></button>`).join('');
+  `<button class="habit" type="button" data-h="${k}">${ic(e)}<span><b>${n}</b><small>${m}</small></span><span class="pts">+${p}</span></button>`).join('');
 $('habits').addEventListener('click', e => {
   const b = e.target.closest('[data-h]'); if (!b) return;
   const [n, p, , m] = habits[b.dataset.h];
@@ -1426,7 +1529,7 @@ function renderForest() {
   const b = biomes[S.biome];
   $('biomeTabs').innerHTML = Object.entries(biomes).map(([id, x]) => {
     const ok = biomeOpen(id);
-    return `<button type="button" role="tab" data-biome="${id}" aria-selected="${id === S.biome}">${ok ? x.short : `${x.short} (lv ${x.level})`}</button>`;
+    return `<button type="button" role="tab" data-biome="${id}" aria-selected="${id === S.biome}">${ok ? x.short : `${ic('lock')}<span>${x.short}, lv ${x.level}</span>`}</button>`;
   }).join('');
   $('scene').dataset.b = S.biome;
   const ts = S.trees.map((t, k) => ({t, k})).filter(x => !S.nativeOnly || b.trees.includes(x.t));
@@ -1437,19 +1540,17 @@ function renderForest() {
   const empty = !ts.length && !ps.length;
   $('forestEmpty').hidden = !empty;
   $('forestEmpty').firstElementChild.textContent = S.nativeOnly && (S.trees.length || S.pets.length)
-    ? `Nothing native to the ${b.name.toLowerCase()} yet. Turn off "native only" to see everything.`
-    : 'Reach 100 points to plant your first tree, or adopt a pet in the shop.';
+    ? `Nothing native to the ${b.name.toLowerCase()} yet. Turn off "Native only" to see everything.`
+    : 'Reach 100 points to plant your first tree';
   $('forestCount').textContent = `${S.trees.length} tree${S.trees.length === 1 ? '' : 's'} · ${S.pets.length} pet${S.pets.length === 1 ? '' : 's'}${S.nativeOnly ? ' (showing native only)' : ''}`;
   $('forestSpecies').textContent = `${b.name} natives: ${b.trees.map(t => trees[t].name.toLowerCase()).join(', ')}; ${b.pets.map(p => pets[p].name.toLowerCase()).join(', ')}`;
   $('nativeBtn').setAttribute('aria-pressed', S.nativeOnly);
-  $('nativeBtn').textContent = S.nativeOnly ? 'Show all species' : 'Show native species only';
-  $('previewBtn').setAttribute('aria-pressed', preview);
-  $('previewBtn').textContent = preview ? 'Stop previewing' : 'Preview all biomes';
-}
+    $('previewBtn').setAttribute('aria-pressed', preview);
+  }
 $('biomeTabs').addEventListener('click', e => {
   const b = e.target.closest('[data-biome]'); if (!b) return;
   const id = b.dataset.biome;
-  if (!biomeOpen(id)) { toast(`${biomes[id].name} opens at level ${biomes[id].level}. Use "Preview all biomes" to look now.`); return; }
+  if (!biomeOpen(id)) { toast(`${biomes[id].name} opens at level ${biomes[id].level}. Tap "Preview all" to look now.`); return; }
   S.biome = id; save(); render();
 });
 $('nativeBtn').onclick = () => { S.nativeOnly = !S.nativeOnly; save(); render(); };
@@ -1467,7 +1568,7 @@ function renderShop() {
     return `<div class="item${on ? ' on' : ''}"><div class="pic">${x.svg}</div>
       <b>${shopTab === 'pets' ? x.name : x.name + ' tree'}</b><small>${shopTab === 'pets' ? 'Lives in ' + x.home.toLowerCase() : x.desc + ' · ' + home}</small>
       <small>Raises full-tree pay to ${Math.floor(x.cost / 5)} coin${x.cost < 10 ? '' : 's'}${tag ? ' · <strong>' + tag + '</strong>' : ''}</small>
-      <button class="btn small gold" type="button" data-buy="${id}" ${S.coins < x.cost ? 'disabled' : ''}>${shopTab === 'pets' ? 'Adopt' : 'Buy'} · <span class="coin"></span>${x.cost}</button></div>`;
+      <button class="btn small" type="button" data-buy="${id}" ${S.coins < x.cost ? 'disabled' : ''}>${shopTab === 'pets' ? 'Adopt' : 'Buy'} <span class="coin"></span>${x.cost}</button></div>`;
   }).join('');
 }
 $('shopGrid').addEventListener('click', e => {
@@ -1528,15 +1629,14 @@ function standings() {
   return {people, lg, myRank:people.findIndex(p => p.me) + 1, myLeague:lg.findIndex(l => l.name === S.league) + 1};
 }
 const nTrees = n => `${n} tree${n === 1 ? '' : 's'}`;
-const medal = r => r <= 3 ? ['🥇','🥈','🥉'][r - 1] : r;
 function personRow(p, r) {
-  return `<div class="rank${p.me ? ' me' : ''}"><span class="n">${medal(r)}</span><span class="a">${esc(p.avatar)}</span>
+  return `<div class="rank${p.me ? ' me' : ''}${r === 1 ? ' first' : ''}"><span class="n">${r}</span><span class="av">${face(p.avatar)}</span>
     <span class="who"><b>${esc(p.name)}${p.me ? ' (you)' : ''}</b><small>${esc(p.title)}${p.league ? ' · ' + esc(p.league) : ''}</small></span>
     <span class="p"><b>${p.pts}</b><small>${nTrees(p.trees)} · lv ${p.level}</small></span></div>`;
 }
 function leagueRow(l, r) {
   const mine = l.name === S.league;
-  return `<div class="rank${mine ? ' me' : ''}"><span class="n">${medal(r)}</span>
+  return `<div class="rank${mine ? ' me' : ''}${r === 1 ? ' first' : ''}"><span class="n">${r}</span>
     <span class="who"><b>${esc(l.name)}</b><small>${l.n} student${l.n === 1 ? '' : 's'}${mine ? ' · your league' : ''}</small></span>
     <span class="p"><b>${l.pts}</b><small>${nTrees(l.trees)}</small></span></div>`;
 }
@@ -1549,7 +1649,7 @@ function renderRanks() {
     on: 'Live standings for everyone playing EcoSphere.'}[cloud.state];
   $('lbNote').textContent = note + ' Your progress is saved in this browser.';
   $('lbNote2').textContent = note;
-  $('rank').textContent = live ? '#' + s.myRank : '#–';
+  $('rank').textContent = live ? 'Rank #' + s.myRank : 'Standings';
   document.querySelectorAll('[data-lb]').forEach(b => b.setAttribute('aria-selected', b.dataset.lb === lbMode));
   if (lbMode === 'people') {
     const top = s.people.slice(0, 3); const me = s.people[s.myRank - 1];
@@ -1575,7 +1675,7 @@ $('leagueEdit').onclick = () => { $('dRanks').close(); openProfile(); };
 let pickAv = S.avatar;
 function openProfile() {
   pickAv = S.avatar;
-  $('avatars').innerHTML = avatars.map(a => `<button type="button" data-av="${a}" aria-pressed="${a === pickAv}" aria-label="Avatar ${a}">${a}</button>`).join('');
+  $('avatars').innerHTML = avatars.map((a, k) => `<button type="button" data-av="${a}" aria-pressed="${a === pickAv}" aria-label="${avatarNames[k]}">${face(a)}</button>`).join('');
   $('pName').value = S.name; $('pBio').value = S.bio;
   $('pTitle').innerHTML = titles.map(t => `<option value="${t.title}" ${S.level < t.level ? 'disabled' : ''} ${t.title === S.title ? 'selected' : ''}>${t.title}${S.level < t.level ? ` (level ${t.level})` : ''}</option>`).join('');
   const next = titles.find(t => S.level < t.level);
@@ -1598,9 +1698,9 @@ $('pSave').onclick = () => {
   S.avatar = pickAv;
   S.name = $('pName').value.trim() || 'Eco Explorer';
   S.title = titleOk($('pTitle').value) ? $('pTitle').value : bestTitle();
-  S.bio = $('pBio').value.trim() || 'Making every day Earth Day!';
+  S.bio = $('pBio').value.trim() || 'Making every day Earth Day';
   S.league = ($('pLeague').value === 'custom' ? $('pCustom').value.trim().replace(/\s+/g, ' ') : $('pLeague').value).slice(0, 32);
-  $('dProfile').close(); save(); render(); toast('Profile saved.');
+  $('dProfile').close(); save(); render(); toast('Profile saved');
 };
 $('meBtn').onclick = openProfile;
 
@@ -1765,7 +1865,7 @@ function startRR() {
 function drawRR() {
   const [e, n] = deck[di];
   $('rrNum').textContent = `Item ${di + 1} of 8`; $('rrScore').textContent = `Score ${good}`;
-  $('rrE').textContent = e; $('rrName').textContent = n;
+  $('rrE').innerHTML = ic(e); $('rrName').textContent = n;
   $('rrFb').textContent = 'Which bin does this go in?'; $('rrFb').style.color = 'var(--muted)';
   $('rrCard').className = 'card-item';
 }
@@ -1795,9 +1895,9 @@ let vp = {score:0, time:15, on:false, cells:Array(9).fill(''), tick:null, step:n
 function stopVamp() { vp.on = false; clearInterval(vp.tick); clearTimeout(vp.step); }
 function drawVamp() {
   $('vpGrid').innerHTML = vp.cells.map((c, i) => c === 'v'
-    ? `<button type="button" class="cell vamp" data-c="${i}"><span class="e">🔌</span>Unplug</button>`
-    : c === 's' ? `<button type="button" class="cell solar" data-c="${i}"><span class="e">☀️</span>Keep on</button>`
-    : `<button type="button" class="cell" data-c="${i}"><span class="e" style="opacity:.3">🔌</span>Off</button>`).join('');
+    ? `<button type="button" class="cell vamp" data-c="${i}">${ic('plug')}Unplug</button>`
+    : c === 's' ? `<button type="button" class="cell solar" data-c="${i}">${ic('sun')}Keep on</button>`
+    : `<button type="button" class="cell off" data-c="${i}">${ic('unplug')}Off</button>`).join('');
   $('vpScore').textContent = vp.score; $('vpTime').textContent = vp.time;
 }
 function resetVamp() {
@@ -1860,7 +1960,7 @@ function drawPipe() {
   $('lpGrid').innerHTML = bp.map(([t, , on], i) => {
     const ok = aligned(i), cls = !on ? 'aux' : fixed || ok ? 'fixed' : 'leak';
     return `<button type="button" class="cell ${cls}" data-p="${i}" ${on ? '' : 'disabled aria-label="Spare pipe"'} ${on ? `aria-label="Pipe ${i + 1}${ok ? ', connected' : ', leaking'}"` : ''}>
-      <span class="pipe" style="transform:rotate(${rot[i]}deg)">${pipeSvg(t, fixed && on)}</span>${on && !ok && !fixed ? '<span class="drip">💧</span>' : ''}</button>`;
+      <span class="pipe" style="transform:rotate(${rot[i]}deg)">${pipeSvg(t, fixed && on)}</span>${on && !ok && !fixed ? `<span class="drip">${ic('droplet')}</span>` : ''}</button>`;
   }).join('');
 }
 $('lpGrid').addEventListener('click', e => {
