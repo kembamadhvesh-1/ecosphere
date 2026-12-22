@@ -1,0 +1,729 @@
+// Opens EcoSphere in a real browser and checks that it works. See README.md in this folder.
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { createServer } from 'http';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url),
+  { chromium } = require('playwright');
+const root = path.resolve(import.meta.dirname, '..'),
+  page = path.join(root, 'index.html'),
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ecosphere-'));
+const only = process.argv[2],
+  photos = process.env.PHOTOS;
+let bad = 0;
+const ok = (c, m) => {
+  if (!c) bad++;
+  console.log((c ? 'ok   ' : 'FAIL ') + m);
+};
+// A small web server for the app. `change` can edit the page, like a new deploy would.
+const kinds = {
+  html: 'text/html',
+  js: 'text/javascript',
+  json: 'application/json',
+  webmanifest: 'application/json',
+  svg: 'image/svg+xml',
+  png: 'image/png',
+  woff2: 'font/woff2',
+};
+const serve = (change = (x) => x) =>
+  new Promise((done) => {
+    const server = createServer((req, res) => {
+      const name = decodeURIComponent(req.url.split('?')[0]),
+        file = path.join(root, name === '/' ? 'index.html' : name);
+      if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+        res.writeHead(404);
+        return res.end();
+      }
+      const body = fs.readFileSync(file);
+      res.writeHead(200, { 'content-type': kinds[path.extname(file).slice(1)] || 'text/plain', 'cache-control': 'public, max-age=0' });
+      res.end(name === '/' ? change(body.toString()) : body);
+    }).listen(0, () => done({ server, url: `http://localhost:${server.address().port}/` }));
+  });
+const main = await serve(),
+  U = main.url;
+const b = await chromium.launch();
+const day = (n = 0, at = new Date()) => {
+  const d = new Date(at);
+  d.setDate(d.getDate() - n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+async function pg(state, o = {}) {
+  const c = await b.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: o.sw ? 'allow' : 'block', acceptDownloads: true, ...o.ctx });
+  const p = await c.newPage();
+  p.on('pageerror', (e) => {
+    bad++;
+    console.log('FAIL pageerror', e.message);
+  });
+  if (o.time) await p.clock.install({ time: o.time });
+  if (state)
+    await p.addInitScript((s) => {
+      if (!sessionStorage.x) {
+        localStorage.setItem('ecosphere.v1', s);
+        sessionStorage.x = 1;
+      }
+    }, JSON.stringify(state));
+  await p.goto(U);
+  p.S = () => p.evaluate(() => JSON.parse(localStorage.getItem('ecosphere.v1')));
+  p.tx = (s) => p.locator(s).innerText();
+  return p;
+}
+const T = {
+  async habits() {
+    const p = await pg();
+    ok(await p.isVisible('#stageHint'), 'first-run hint');
+    const h = p.locator('[data-h="1"]');
+    await h.click();
+    let s = await p.S();
+    ok(s.points === 15 && s.streak === 1 && s.badges.includes('first') && s.coins === 5, 'log pays 15, badge 5 coins');
+    ok(!(await p.isVisible('#stageHint')), 'hint gone');
+    await p.getByRole('button', { name: 'Undo' }).click();
+    s = await p.S();
+    ok(
+      s.points === 0 &&
+        s.streak === 0 &&
+        s.lifetime === 0 &&
+        s.coins === 0 &&
+        !s.badges.length &&
+        !Object.values(s.log).some((l) => l.pts || Object.keys(l.h).length),
+      'undo restores all',
+    );
+    for (let i = 0; i < 4; i++) await h.click({ force: true });
+    s = await p.S();
+    ok(s.points === 45, '4th tap does not count ' + s.points);
+    ok((await h.innerText()).includes('Done') && (await h.getAttribute('aria-disabled')) === 'true', 'shows Done');
+    ok((await p.tx('#weekDay')).includes('Walked or biked ×3'), 'week line');
+    ok((await p.tx('#weekSum')).startsWith('45 points'), 'week sum');
+  },
+  async level() {
+    const p = await pg({
+      points: 95,
+      lifetime: 95,
+      level: 4,
+      coins: 0,
+      trees: ['oak'],
+      activeTree: 'birch',
+      streak: 2,
+      lastAction: day(1),
+      badges: ['first'],
+    });
+    await p.locator('[data-h="1"]').click();
+    let s = await p.S();
+    ok(s.level === 5 && s.points === 10 && s.trees.at(-1) === 'birch' && s.streak === 3, 'level saved instantly');
+    ok((await p.tx('#stageName')).includes('Full birch'), 'full tree on show');
+    await p.getByRole('button', { name: 'Undo' }).click();
+    s = await p.S();
+    ok(s.level === 4 && s.points === 95 && s.trees.length === 1 && s.streak === 2, 'undo a level-up');
+    await p.waitForTimeout(3000);
+    ok(!(await p.isVisible('#dMile')), 'no milestone after undo');
+    await p.locator('[data-h="1"]').click();
+    await p.waitForTimeout(3200);
+    ok((await p.isVisible('#dMile')) && (await p.tx('#mT')).includes('Solar Champion'), 'milestone');
+    await p.click('#dMile [data-close]');
+    await p.reload();
+    s = await p.S();
+    ok(s.level === 5 && s.points === 10, 'survives reload');
+  },
+  async old() {
+    const p = await pg({
+      points: 30,
+      lifetime: 530,
+      level: 6,
+      coins: 9,
+      trees: ['oak', 'constructor'],
+      pets: ['bee'],
+      streak: 6,
+      lastAction: day(1),
+      league: 'Lincoln High Green Team',
+      avatar: 'constructor',
+      name: '<b>x</b>',
+      id: 'eco-abc',
+    });
+    let s = await p.S();
+    ok(s.lifetime === 530 && s.trees.length === 1 && s.league === '' && s.id === 'eco-abc', 'old save loads');
+    ok((await p.tx('#meName')) === '<b>x</b>', 'name escaped');
+    await p.locator('[data-h="0"]').click();
+    s = await p.S();
+    ok(s.streak === 7 && s.lifetime === 590 && s.coins === 9 + 5 + 10, '7-day bonus + badges ' + s.coins);
+    const q = await pg({ points: 0, lifetime: 10, streak: 9, lastAction: day(4) });
+    ok((await q.tx('#streak')).startsWith('0-day'), 'broken streak shows 0');
+    await q.locator('[data-h="0"]').click();
+    ok((await q.S()).streak === 1, 'restarts at 1');
+  },
+  async midnight() {
+    const p = await pg(
+      { points: 0, lifetime: 10, streak: 3, lastAction: '2026-07-10', log: {} },
+      { time: new Date('2026-07-11T23:58:00-04:00'), ctx: { timezoneId: 'America/New_York' } },
+    );
+    const a = await p.tx('#chTitle');
+    for (let i = 0; i < 3; i++) await p.locator('[data-h="0"]').click();
+    ok((await p.tx('#streak')) === '4-day streak', 'streak 4');
+    await p.clock.runFor(5 * 60 * 1000);
+    const c = await p.tx('#chTitle');
+    ok(a !== c, 'challenge rolls over: ' + a + ' > ' + c);
+    ok(!(await p.locator('[data-h="0"]').innerText()).includes('Done'), 'limits reset');
+    await p.locator('[data-h="0"]').click();
+    ok((await p.tx('#streak')) === '5-day streak', 'streak 5');
+    await p.click('#quizBtn');
+    ok((await p.locator('.q').count()) === 5, '5 questions');
+  },
+  async quiz() {
+    const p = await pg();
+    const r = await p
+      .evaluate(() => {
+        let seen = [],
+          pos = [0, 0, 0];
+        const per = [];
+        for (let n = 20000; n < 20040; n++) {
+          const q = dailyQuizT(n);
+          per.push(q.map((x) => x.q));
+          q.forEach((x) => pos[x.a]++);
+        }
+        return { per, pos };
+      })
+      .catch(() => null);
+    await p.click('#quizBtn');
+    await p.click('#quizDone');
+    ok(await p.evaluate(() => document.querySelector('#dQuiz').contains(document.querySelector('.toast'))), 'toast sits inside dialog');
+    for (let i = 0; i < 5; i++) await p.locator('.q').nth(i).locator('button').first().click();
+    await p.click('#quizDone');
+    let s = await p.S();
+    ok(s.quizScore >= 0 && s.quizDate === day(), 'quiz scored ' + s.quizScore);
+    ok((await p.locator('.q .right').count()) === 5, 'answers marked');
+  },
+  async quizwin() {
+    const src = fs.readFileSync(page, 'utf8');
+    const pool = eval(src.match(/const quizPool = (\[[\s\S]*?\n\]);/)[1]);
+    ok(pool.length === 20 && pool.every((x) => x.o.length === 3 && new Set(x.o).size === 3), '20 questions');
+    const p = await pg();
+    await p.click('#quizBtn');
+    for (let i = 0; i < 5; i++) {
+      const t = (await p.locator('.q p').nth(i).innerText()).replace(/^\d\. /, '');
+      await p
+        .locator('.q')
+        .nth(i)
+        .getByRole('button', { name: pool.find((x) => x.q === t).o[0] })
+        .click();
+    }
+    await p.click('#quizDone');
+    const s = await p.S();
+    ok(s.quizScore === 5 && s.coins === 1 && s.stats.quiz === 1, 'perfect quiz pays');
+    const fn = new Function(
+      src.match(/const shuffle = .*/)[0] +
+        src.match(/const seeded = .*/)[0] +
+        'const quizPool=' +
+        JSON.stringify(pool) +
+        ';' +
+        src.match(/function dailyQuiz[\s\S]*?\n}/)[0].replace('n = dayNum()', 'n') +
+        'return dailyQuiz',
+    )();
+    let g = true,
+      pos = [0, 0, 0];
+    for (let n = 20000; n < 20400; n += 4) {
+      const a = [0, 1, 2, 3].flatMap((k) => fn(n + k));
+      if (new Set(a.map((x) => x.q)).size !== 20) g = false;
+      a.forEach((x) => {
+        pos[x.a]++;
+        if (pool.find((y) => y.q === x.q).o[0] !== x.o[x.a]) g = false;
+      });
+    }
+    ok(g, 'no repeats in 4 days, answers right');
+    console.log('     answer spread', pos.join('/'));
+  },
+  async focus() {
+    const p = await pg();
+    await p.focus('#quizBtn');
+    await p.keyboard.press('Enter');
+    ok((await p.evaluate(() => document.activeElement.id)) === 'qT', 'window title gets focus');
+    await p.keyboard.press('Escape');
+    ok((await p.evaluate(() => document.activeElement.id)) === 'quizBtn', 'focus returns to the button');
+    await p.click('#quizBtn');
+    await p.click('#quizJump');
+    await p.waitForTimeout(700);
+    ok(
+      await p.evaluate(() => {
+        const r = document.querySelector('#quizQs').getBoundingClientRect(),
+          d = document.querySelector('#dQuiz .db').getBoundingClientRect();
+        return Math.abs(r.top - d.top) < 40;
+      }),
+      'skip to questions',
+    );
+  },
+  async shop() {
+    const p = await pg({ coins: 30, lifetime: 200, level: 2, trees: ['oak'], badges: ['first'] });
+    await p.click('#shopBtn');
+    await p.click('[data-buy="birch"]');
+    let s = await p.S();
+    ok(s.activeTree === 'birch' && s.trees.length === 2, 'buy');
+    const c = s.coins;
+    await p.focus('[data-grow="oak"]');
+    await p.keyboard.press('Enter');
+    ok(
+      await p.evaluate(() => document.activeElement !== document.body && document.querySelector('#dShop').contains(document.activeElement)),
+      'keyboard keeps its place in the shop',
+    );
+    s = await p.S();
+    ok(s.activeTree === 'oak' && s.coins === c, 'grow owned kind free');
+    await p.click('[data-shop="pets"]');
+    await p.click('[data-buy="bee"]');
+    ok((await p.S()).pets.length === 1, 'pet');
+    await p.keyboard.press('Escape');
+    await p.locator('[data-shop]').count();
+    await p.locator('#biomeTabs button').first().focus();
+    await p.keyboard.press('ArrowRight');
+    ok((await p.locator('.toast').last().innerText()).includes('opens at level 10'), 'arrow key on tabs');
+  },
+  async backup() {
+    const p = await pg({ coins: 3, lifetime: 300, level: 3, name: 'Maya', trees: ['oak', 'birch'], points: 20 });
+    await p.click('#meBtn');
+    const [d] = await Promise.all([p.waitForEvent('download'), p.click('#bkSave')]);
+    const f = tmp + '/bk.json';
+    await d.saveAs(f);
+    const q = await pg({ lifetime: 5, name: 'Other' });
+    await q.click('#meBtn');
+    await q.setInputFiles('#bkFile', f);
+    await q.waitForSelector('#bkAsk:not([hidden])');
+    ok((await q.S())?.name !== 'Maya', 'asks first');
+    await q.click('#bkYes');
+    const s = await q.S();
+    ok(s.name === 'Maya' && s.lifetime === 300 && s.trees.length === 2, 'restored');
+    fs.writeFileSync(tmp + '/no.json', '{"a":1}');
+    await q.click('#meBtn');
+    await q.setInputFiles('#bkFile', tmp + '/no.json');
+    await q.waitForTimeout(200);
+    ok((await q.S()).name === 'Maya' && !(await q.isVisible('#bkAsk')), 'bad file refused');
+    await q.fill('#pName', 'Neo');
+    await q.fill('#pBio', 'Bike <i>daily</i>');
+    await q.click('#pSave');
+    ok((await q.tx('#pledge')).includes('Bike <i>daily</i>'), 'pledge shown, escaped');
+  },
+  async pipes() {
+    const p = await pg();
+    await p.click('[data-game="pipe"]');
+    for (let g = 0; g < 4; g++) {
+      for (let r = 0; r < 30; r++) {
+        const l = p.locator('#lpGrid .leak');
+        if (!(await l.count())) break;
+        await l.first().click();
+      }
+      const m = await p.tx('#lpMsg');
+      ok(g < 3 ? /15 pts and 1 coin/.test(m) && /best/i.test(m) : /Practice/.test(m), 'pipe ' + (g + 1) + ': ' + m + ' ' + (await p.tx('#lpMoves')));
+      await p.click('#lpNew');
+    }
+    const s = await p.S();
+    ok(s.lifetime === 45, '3 paid rounds');
+    await p.keyboard.press('Escape');
+    ok((await p.locator('[data-game="pipe"] .pay').innerText()) === 'Practice only', 'card says practice');
+  },
+  async recycle() {
+    const src = fs.readFileSync(page, 'utf8');
+    const items = eval(src.match(/const sortItems = (\[[\s\S]*?\n\]);/)[1]);
+    const p = await pg();
+    await p.click('[data-game="recycle"]');
+    for (let i = 0; i < 8; i++) {
+      const n = await p.tx('#rrName');
+      await p.click(`[data-bin="${items.find((x) => x[1] === n)[2]}"]`);
+      if (i === 3) {
+        await p.click('[data-tab="pipe"]');
+        await p.click('[data-tab="recycle"]');
+        await p.waitForTimeout(900);
+        ok((await p.tx('#rrNum')) === 'Item 1 of 8', 'no stale timer');
+        i = -1;
+        items.done = (items.done || 0) + 1;
+        if (items.done > 1) {
+          break;
+        }
+      }
+      await p.waitForTimeout(750);
+      if (items.done && i === 2) ((i = 3), (items.skip = 1));
+    }
+    for (let k = 0; k < 8 && (await p.isVisible('#rrCard')); k++) {
+      const n = await p.tx('#rrName');
+      await p.click(`[data-bin="${items.find((x) => x[1] === n)[2]}"]`);
+      await p.waitForTimeout(760);
+    }
+    ok((await p.tx('#rrEnd')).includes('+16 pts and 1 coin'), 'recycle ' + (await p.tx('#rrEnd')));
+  },
+  async vampire() {
+    const p = await pg();
+    await p.click('[data-game="vampire"]');
+    await p.click('#vpStart');
+    const t = Date.now();
+    while (Date.now() - t < 15500) {
+      const v = p.locator('#vpGrid .vamp');
+      if (await v.count())
+        await v
+          .first()
+          .click({ timeout: 300 })
+          .catch(() => {});
+      else await p.waitForTimeout(30);
+    }
+    await p.waitForTimeout(300);
+    ok(/\+25 pts and 1 coin/.test(await p.tx('#vpMsg')), await p.tx('#vpMsg'));
+  },
+  async solar() {
+    const p = await pg();
+    await p.click('[data-game="solar"]');
+    for (let i = 0; i < 5; i++) {
+      for (let k = 0; k < 20; k++) {
+        const [s, q] = await p.evaluate(() => [
+          [...document.querySelectorAll('#spSun .s')].findIndex((x) => x.classList.contains('on')),
+          [...document.querySelectorAll('#spPanels .panelw')].findIndex((x) => x.children.length),
+        ]);
+        if (s === q) {
+          await p.click('#spCatch');
+          break;
+        }
+        await p.keyboard.press(s < q ? 'ArrowLeft' : 'ArrowRight');
+      }
+      await p.waitForTimeout(550);
+    }
+    ok(/\+15 pts and 1 coin/.test(await p.tx('#spEnd')), await p.tx('#spEnd'));
+  },
+  async photo() {
+    const t = async (n, title) => {
+      const p = await pg(null, { time: undefined });
+      await p.evaluate(() => 0);
+      return p;
+    };
+    // one day per challenge
+    const cases = {};
+    for (let k = 0; k < 5; k++) {
+      const at = new Date(Date.UTC(2026, 11, 22 + k, 17));
+      const p = await pg(null, { ctx: {} });
+      await p.context().clock.install({ time: at });
+      await p.reload();
+      cases[await p.tx('#chTitle')] = p;
+    }
+    const dir = photos + '/';
+    const files = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith('.JPEG'))
+      .sort();
+    const plan = {
+      'Zero single-use plastic': [
+        [898, 1],
+        [50, 0],
+        [504, 1],
+        [737, 0],
+      ],
+      'Meatless meal': [
+        [937, 1],
+        [294, 0],
+        [933, 0],
+      ],
+      '5-minute shower': [
+        [794, 1],
+        [344, 0],
+      ],
+      'Unplug vampire power': [
+        [673, 1],
+        [277, 0],
+      ],
+      'Compost food scraps': [
+        [954, 1],
+        [386, 0],
+      ],
+    };
+    await Promise.all(
+      Object.entries(plan).map(async ([ti, l]) => {
+        const p = cases[ti];
+        if (!p) return ok(false, 'no day for ' + ti);
+        await p.clock.resume();
+        await p.click('#chBtn');
+        let warned = 0;
+        for (const [i, w] of l.sort((a, b) => a[1] - b[1])) {
+          await p.setInputFiles('#prFile', dir + files[i]);
+          await p.waitForFunction(() => !/Checking/.test(document.querySelector('#prResult').innerText), null, { timeout: 60000 });
+          const r = (await p.tx('#prResult')).replace(/\n/g, ' ');
+          const good = await p.evaluate(() => document.querySelector('#prResult').classList.contains('ok'));
+          ok(good === !!w && !/detail check/.test(r), `${ti} / ${files[i].slice(10)}: ${r}`);
+          if (!w) {
+            warned++;
+            ok((await p.isVisible('#prHonor')) === warned > 1, 'honor button after ' + warned);
+          }
+        }
+        await p.click('#prClaim');
+        const s = await p.S();
+        ok(s.stats.proofs === 1 && s.proofThumb.length > 500 && (await p.tx('#chBtn')) === 'Done today', 'claimed: ' + s.proofLabel);
+      }),
+    );
+  },
+  async wild() {
+    const p = await pg({
+      points: 95,
+      lifetime: 900,
+      level: 3,
+      trees: ['oak', 'oak', 'oak', 'birch', 'sakura'],
+      activeTree: 'azalea',
+      badges: ['first'],
+    });
+    ok((await p.tx('#wildLine')).startsWith('Wildlife here: butterfly. A robin moves in'), await p.tx('#wildLine'));
+    await p.locator('[data-h="0"]').click();
+    ok(
+      (await p.locator('.toast').allInnerTexts()).some((x) => x.includes('wild robin moved in')),
+      'robin arrives with 4th kind',
+    );
+    ok((await p.locator('#forestWild > div').count()) === 2, '2 animals shown');
+    await p.keyboard.press('Control+z');
+    ok((await p.S()).trees.length === 5 && (await p.locator('#forestWild > div').count()) === 1, 'Ctrl+Z undoes it, robin leaves');
+  },
+  async overlap() {
+    const kinds = ['oak', 'birch', 'sakura', 'spruce', 'azalea', 'dark_oak', 'pale_oak'],
+      trees = Array.from({ length: 42 }, (_, i) => kinds[i % 7]);
+    for (const pets of [
+      ['bee', 'fox'],
+      ['fox', 'wolf', 'turtle'],
+      ['bee', 'fox', 'bee', 'fox', 'fox'],
+    ])
+      for (const w of [320, 390, 820, 1180]) {
+        const p = await pg({ points: 5, lifetime: 9000, level: 43, trees, pets, activeTree: 'oak', badges: [] });
+        await p.setViewportSize({ width: w, height: 800 });
+        await p.reload();
+        await p.waitForTimeout(150);
+        const r = await p.evaluate(() => {
+          const q = (s) => [...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect()),
+            W = q('#forestWild > div'),
+            P = q('#forestPets > div'),
+            box = document.querySelector('#scene').getBoundingClientRect();
+          const hit = (a, b) =>
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 6 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 6;
+          let n = 0;
+          W.forEach((a, i) => {
+            P.forEach((b) => (n += hit(a, b)));
+            W.slice(i + 1).forEach((b) => (n += hit(a, b)));
+          });
+          return [W.length, P.length, n, W.every((a) => a.left >= box.left - 4 && a.right <= box.right + 4)];
+        });
+        ok(r[0] === 6 && r[2] <= (w === 320 && pets[0] === 'fox' ? 2 : 0) && r[3], `no overlap w${w} ${r}`);
+        await p.close();
+      }
+  },
+  async edges() {
+    const p = await pg(null, { time: new Date('2026-07-11T23:59:00-04:00'), ctx: { timezoneId: 'America/New_York' } });
+    await p.click('#quizBtn');
+    const q0 = await p.tx('.q >> nth=0');
+    for (let i = 0; i < 5; i++) await p.locator('.q').nth(i).locator('button').first().click();
+    await p.clock.runFor(120000);
+    await p.click('#quizDone');
+    ok((await p.S()).quizDate === '2026-07-11', 'late quiz counts for the day it started');
+    await p.click('#quizDone');
+    await p.waitForTimeout(100);
+    await p.click('#quizBtn');
+    ok((await p.isEnabled('.q button >> nth=0')) && (await p.tx('.q >> nth=0')) !== q0, 'new quiz after midnight');
+    fs.writeFileSync(
+      tmp + '/evil.json',
+      JSON.stringify({
+        app: 'ecosphere',
+        data: {
+          points: 1e12,
+          lifetime: '9e99',
+          level: -4,
+          coins: 'x',
+          trees: ['__proto__', 'oak'],
+          pets: {},
+          log: { '2026-01-01': null, x: 1 },
+          stats: 7,
+          badges: 'no',
+          name: '<img src=x onerror=window.pwn=1>',
+          bio: '<img src=x onerror=window.pwn=1>',
+          league: '<img src=x onerror=window.pwn=1>',
+          proofThumb: 'javascript:1',
+          activeTree: 'toString',
+        },
+      }),
+    );
+    const r = await pg();
+    await r.click('#meBtn');
+    await r.setInputFiles('#bkFile', tmp + '/evil.json');
+    await r.waitForSelector('#bkAsk:not([hidden])');
+    await r.click('#bkYes');
+    await r.waitForTimeout(300);
+    const s = await r.S();
+    ok(
+      s.points < 100 && s.level < 20 && s.trees.length < 12 && s.activeTree === 'oak' && s.coins < 200,
+      'tampered backup is cleaned: level ' + s.level,
+    );
+    await r.click('#rankBtn');
+    await r.click('#dRanks [data-lb="leagues"]');
+    ok(!(await r.evaluate(() => window.pwn)), 'no code runs from a backup');
+  },
+  async update() {
+    let extra = '';
+    const { server, url } = await serve((x) => x.replace('</body>', extra + '</body>'));
+    const c = await b.newContext({ serviceWorkers: 'allow' });
+    const p = await c.newPage();
+    await p.goto(url);
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.reload();
+    extra = '<i id="v2"></i>';
+    await p.reload();
+    ok((await p.locator('#v2').count()) === 1, 'new deploy shows on next visit');
+    await p.goto(url + 'photo-check/labels.json');
+    server.closeAllConnections();
+    server.close();
+    await p.goto(url);
+    ok((await p.locator('#habits').count()) === 1 && (await p.locator('#v2').count()) === 1, 'server down: newest saved app opens, not another file');
+  },
+  async blocked() {
+    const c = await b.newContext({ serviceWorkers: 'block' });
+    const outside = [];
+    await c.route(
+      (u) => u.origin !== new URL(U).origin,
+      (r) => {
+        outside.push(r.request().url());
+        return r.abort();
+      },
+    );
+    const p = await c.newPage();
+    await p.goto(U);
+    await p.evaluate(() => document.fonts.ready);
+    ok(!outside.length, 'needs no other site ' + outside);
+    ok((await p.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').length)) >= 2, 'own fonts load');
+  },
+  async impact() {
+    const p = await pg({
+      points: 5,
+      lifetime: 305,
+      level: 4,
+      trees: ['oak'],
+      badges: ['first'],
+      stats: { habits: { droplet: 2, 'shower-head': 1, bike: 3 } },
+    });
+    const text = (await p.tx('#impactList')).replace(/\s+/g, ' ');
+    ok(text.includes('11 gal') && text.includes('2.7 lbs'), `impact adds up: ${text}`);
+    const q = await pg();
+    ok(!(await q.isVisible('#impact')), 'no impact box before the first habit');
+  },
+  async leaderboard() {
+    const c = await b.newContext({ serviceWorkers: 'block' });
+    await c.route(U, (r) =>
+      r.fulfill({
+        contentType: 'text/html',
+        body: fs.readFileSync(page, 'utf8').replace('const FIREBASE_CONFIG = null', 'const FIREBASE_CONFIG = {x:1}'),
+      }),
+    );
+    await c.route(/firebasejs/, (r) => {
+      const u = r.request().url();
+      const js = u.includes('app.js')
+        ? 'export const initializeApp=()=>({})'
+        : u.includes('auth')
+          ? 'export const getAuth=()=>({});export const signInAnonymously=async()=>({user:{uid:"me"}})'
+          : `export const getFirestore=()=>({}),query=(...a)=>a,collection=()=>0,orderBy=()=>0,limit=()=>0,doc=(d,...p)=>p.join('/'),serverTimestamp=()=>'TS';export const setDoc=async(d,v)=>{(window.W??=[]).push(v)};export const onSnapshot=(q,f)=>setTimeout(()=>f({docs:[{id:'a',data:()=>({name:'<img src=x>',avatar:'constructor',title:'Eco Explorer',league:'TMSA',pts:500,level:5,trees:4})},{id:'me',data:()=>({name:'dup',pts:1})}]}),50)`;
+      r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: js });
+    });
+    const p = await c.newPage();
+    await p.goto(U);
+    await p.waitForFunction(() => document.querySelector('#rank').innerText.includes('#2'));
+    ok(
+      (await p.innerText('#ranksTop')).includes('<img src=x>') && !(await p.locator('#ranksTop img').count()),
+      "other players' names are shown as plain text",
+    );
+    await p.click('[data-h="1"]');
+    await p.waitForFunction(() => window.W?.at(-1)?.pts === 15);
+    ok(true, 'points are sent');
+  },
+  async access() {
+    const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+    await Promise.all(
+      ['light', 'dark'].map(async (cs) => {
+        const p = await pg(
+          { points: 40, lifetime: 400, level: 4, coins: 12, trees: ['oak', 'birch'], pets: ['bee'], stats: { habits: { bike: 3 } } },
+          { ctx: { colorScheme: cs, reducedMotion: 'reduce' } },
+        );
+        await p.evaluate(axe);
+        const run = async (n) => {
+          const v = await p.evaluate(() =>
+            axe.run(document.querySelector('dialog[open]') || document).then((r) => r.violations.map((v) => v.id + ' ' + v.nodes[0].target)),
+          );
+          ok(!v.length, `${cs} ${n}: no accessibility problems ${v}`);
+        };
+        await run('page');
+        for (const s of [
+          '#meBtn',
+          '#shopBtn',
+          '#rankBtn',
+          '#quizBtn',
+          '#chBtn',
+          '[data-game=recycle]',
+          '[data-game=vampire]',
+          '[data-game=pipe]',
+          '[data-game=solar]',
+        ]) {
+          await p.click(s);
+          await p.waitForTimeout(50);
+          await run(s);
+          await p.keyboard.press('Escape');
+        }
+      }),
+    );
+  },
+  async offline() {
+    const p = await pg(null, { sw: 1 });
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.reload();
+    await p.locator('[data-h="0"]').click();
+    await p.click('#chBtn');
+    await p.waitForFunction(() => /^The photo is checked/.test(document.querySelector('#prEngine').textContent), null, { timeout: 60000 });
+    await p.context().setOffline(true);
+    await p.reload();
+    ok((await p.tx('#xpPts')).startsWith('10 '), 'opens offline with progress');
+    await p.click('#chBtn');
+    await p.waitForTimeout(500);
+    await p.waitForFunction(() => !/Loading/.test(document.querySelector('#prEngine').textContent), null, { timeout: 40000 });
+    ok((await p.tx('#prEngine')).startsWith('The photo is checked'), 'photo model works offline');
+  },
+  async layout() {
+    const st = {
+      points: 60,
+      lifetime: 12460,
+      level: 22,
+      coins: 140,
+      streak: 12,
+      lastAction: day(),
+      badges: ['first'],
+      trees: Array(40).fill(['oak', 'birch', 'sakura', 'spruce', 'jungle']).flat().slice(0, 40),
+      pets: ['bee', 'fox', 'parrot'],
+      name: 'Maximiliana Featherstone',
+      log: Object.fromEntries(
+        [0, 1, 2, 3, 5, 6].map((n, i) => [day(n), { pts: [45, 120, 30, 85, 10, 60][i], h: { recycle: 2, bike: 1 }, g: { pipe: 1 } }]),
+      ),
+    };
+    for (const w of [320, 375, 390, 768, 834, 1180, 1440]) {
+      const p = await pg(st, { ctx: { viewport: { width: w, height: 900 } } });
+      const o = await p.evaluate(() => {
+        const W = innerWidth;
+        return document.documentElement.scrollWidth > W
+          ? [...document.querySelectorAll('main *')]
+              .filter((e) => e.getBoundingClientRect().right > W + 1 && !e.closest('.scene'))
+              .slice(0, 3)
+              .map((e) => e.className || e.tagName)
+          : 0;
+      });
+      ok(!o, 'no overflow at ' + w + ' ' + (o || ''));
+      await p.close();
+    }
+  },
+};
+// 6 tests at a time, each in its own browser window
+const queue = Object.keys(T).filter((k) => (only ? only.split(',').includes(k) : k !== 'photo' || photos));
+if (!photos && !only) console.log('skip photo (set PHOTOS to a folder of sample photos)');
+await Promise.all(
+  Array.from({ length: 6 }, async () => {
+    for (let k; (k = queue.shift()); )
+      await (async (k) => {
+        try {
+          await T[k]();
+        } catch (e) {
+          bad++;
+          console.log('FAIL', k, e.message.split('\n').slice(0, 3).join(' | '));
+        }
+      })(k);
+  }),
+);
+await b.close();
+main.server.closeAllConnections();
+main.server.close();
+fs.rmSync(tmp, { recursive: true });
+console.log(bad ? bad + ' FAILED' : 'ALL PASSED');
+process.exitCode = bad ? 1 : 0;

@@ -5,7 +5,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 ## Features
 
 - 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks
-- A 7-day points chart, 12 badges and a personal pledge
+- A 7-day points chart, 12 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
 - Daily photo challenge, checked on the device by an image model (the photo is never uploaded)
 - Eco facts with sources and a daily quiz: 5 of 20 questions, no repeats within 4 days
 - 4 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align. The first 3 rounds of each pay every day.
@@ -25,6 +25,8 @@ Progress is saved in the browser's localStorage, so it stays on one device. To m
 
 - `index.html`: the whole app. `DAILY_LIMIT` sets how often a habit or game pays each day.
 - `photo-check/`: the image model, MobileNet v1 0.50 from TensorFlow.js (Apache 2.0), with weights compressed to 16 bits
+- `fonts/`: Figtree and Pixelify Sans (SIL Open Font License), kept here so the app needs no other site
+- `tests/`: browser tests, see `tests/README.md`
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline mode and Home Screen icon
 
 ## Shared leaderboard (Firebase)

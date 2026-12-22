@@ -1,8 +1,8 @@
 // Lets EcoSphere open without internet.
 // The page itself always comes from the network first, so a new deploy shows up right away.
-// Change CACHE if a file in photo-check/ or icons/ ever changes.
+// Change CACHE if a file in photo-check/, icons/ or fonts/ ever changes.
 const CACHE = 'ecosphere-1';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
+const SHELL = ['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'fonts/figtree.woff2', 'fonts/pixelify-sans.woff2'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Icons, the photo model and fonts rarely change: use the saved copy, or fetch it once
-  const keep = here ? /\/(photo-check|icons)\/|\/manifest\.webmanifest$/.test(url.pathname) : ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(url.hostname);
+  const keep = here && /\/(photo-check|icons|fonts)\/|\/manifest\.webmanifest$/.test(url.pathname);
   if (keep) {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE), saved = await cache.match(request);

@@ -9,10 +9,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format('woff2');font-weight:400 600;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:Figtree;src:url(fonts/figtree-ext.woff2) format('woff2');font-weight:400 600;font-display:swap;unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Pixelify Sans';src:url(fonts/pixelify-sans.woff2) format('woff2');font-weight:500 600;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1812);
 --ink:light-dark(#15291c,#e4efe6);
@@ -153,6 +155,13 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 .week .d{align-self:center;color:var(--muted)}
 .week .now .d{color:var(--ink);font-weight:600}
 .week-day{margin-top:12px;min-height:48px;font-size:15px}
+.impact{margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
+.impact h3{font-size:16px}
+.impact dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0}
+.impact dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.impact dt{color:var(--muted);font-size:14px;line-height:20px}
+.impact dd{margin:0;font-size:20px;line-height:28px;font-weight:600}
+.impact p{color:var(--muted);font-size:14px;line-height:20px}
 .pledge{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
 .pledge b{color:var(--ink);font-weight:500}
 .badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;border-top:1px solid var(--line)}
@@ -169,11 +178,12 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 .forest-band{background:var(--soft)}
 .forest-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .forest-tools .tabs{flex:1 1 440px;background:light-dark(rgba(21,41,28,.06),rgba(228,239,230,.06))}
-.scene{--sky:#bfe6f7;--h1:#7cc576;--h2:#5aa857;--gr:#3f8a3c;--sunc:#ffd84a;--cloud:#fff;position:relative;height:clamp(220px,28vw,320px);border-radius:16px;overflow:hidden;background:var(--sky);transition:background-color .4s var(--ease)}
-.scene[data-b=taiga]{--sky:#dcefff;--h1:#a9bccb;--h2:#5f8f86;--gr:#eef5f8;--sunc:#fff2c2;--cloud:#f4f8fb}
-.scene[data-b=jungle]{--sky:#ffe0a0;--h1:#93c23f;--h2:#2f6b2a;--gr:#2d5a1f;--sunc:#ff9e2c;--cloud:#fff6e0}
-.scene[data-b=coast]{--sky:#a8e6f0;--h1:#f1d59a;--h2:#3aa6a0;--gr:#1f7f99;--sunc:#fff0a0;--cloud:#fff}
-.scene .sun{position:absolute;top:20px;right:28px;width:44px;height:44px;border-radius:50%;background:var(--sunc)}
+.scene{--sky:light-dark(#bfe6f7,#1c3a57);--h1:#7cc576;--h2:#5aa857;--gr:#3f8a3c;--sunc:light-dark(#ffd84a,#fdf6d8);--cloud:light-dark(#fff,#6d8599);position:relative;height:clamp(220px,28vw,320px);border-radius:16px;overflow:hidden;background:var(--sky);transition:background-color .4s var(--ease)}
+.scene[data-b=taiga]{--sky:light-dark(#dcefff,#243b5c);--h1:#a9bccb;--h2:#5f8f86;--gr:#eef5f8;--sunc:light-dark(#fff2c2,#fdf6d8);--cloud:light-dark(#f4f8fb,#7288a0)}
+.scene[data-b=jungle]{--sky:light-dark(#ffe0a0,#2f3158);--h1:#93c23f;--h2:#2f6b2a;--gr:#2d5a1f;--sunc:light-dark(#ff9e2c,#fdf6d8);--cloud:light-dark(#fff6e0,#75779a)}
+.scene[data-b=coast]{--sky:light-dark(#a8e6f0,#173f58);--h1:#f1d59a;--h2:#3aa6a0;--gr:#1f7f99;--sunc:light-dark(#fff0a0,#fdf6d8);--cloud:light-dark(#fff,#6d8c9c)}
+.scene::after{content:"";position:absolute;inset:0;background:light-dark(transparent,rgba(8,20,48,.38));pointer-events:none} /* night, in dark mode */
+.scene .sun{position:absolute;z-index:1;top:20px;right:28px;width:44px;height:44px;border-radius:50%;background:var(--sunc)}
 .scene .cl{position:absolute;height:16px;border-radius:8px;background:var(--cloud);opacity:.9}
 .scene .cl::before{content:"";position:absolute;left:22%;bottom:4px;width:45%;height:24px;border-radius:12px;background:inherit}
 @media (hover:none){html:has(dialog[open]){overflow:hidden}}
@@ -188,7 +198,7 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 .scene .trees .new svg{transform-origin:50% 92%;animation:grow .6s var(--ease)}
 .scene .pets div{position:absolute;width:44px;height:44px;translate:-50% 0}
 .scene svg{width:100%;height:100%;display:block}
-.scene .empty{position:absolute;inset:56px 24px auto;text-align:center;font-weight:500;color:#15291c;z-index:2}
+.scene .empty{position:absolute;inset:80px 24px auto;text-align:center;font-weight:500;color:var(--ink);z-index:2}
 .wild-line{margin-top:8px;font-size:15px}
 .forest-foot{display:flex;justify-content:space-between;gap:4px 24px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:14px}
 
@@ -298,7 +308,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .cell .pipe{transition:transform .18s var(--ease)}
 .cell .drip{position:absolute;top:8px;right:8px;color:#0284c7}
 .cell .drip .ic{width:16px;height:16px}
-.sky{display:grid;grid-template-rows:auto 1fr auto;height:192px;padding:12px;border-radius:12px;background:linear-gradient(var(--sky) 70%,var(--hill-b) 70%)}
+.sky{color-scheme:light;color:var(--ink);display:grid;grid-template-rows:auto 1fr auto;height:192px;padding:12px;border-radius:12px;background:linear-gradient(var(--sky) 70%,var(--hill-b) 70%)}
 .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;line-height:16px;font-weight:500}
 .slots .s{display:grid;justify-items:center;gap:8px;color:var(--muted)}
 .slots .s.on{color:var(--ink)}
@@ -343,7 +353,6 @@ dialog .toasts{top:16px;bottom:auto}
  .forest-tools .btn{flex:1}
  .tabs button{font-size:13px;line-height:16px;padding:4px}
  .tabs .ic{display:none}
- .scene .empty{top:80px}
  footer .id{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -482,6 +491,7 @@ dialog .toasts{top:16px;bottom:auto}
         <div class="head"><div><h2>Your week</h2><p id="weekSum">Points from the last 7 days</p></div></div>
         <div class="week" id="week" role="group" aria-label="Points each day, last 7 days"></div>
         <p class="week-day" id="weekDay" aria-live="polite"></p>
+        <div class="impact" id="impact" hidden><h3>Your impact so far</h3><dl id="impactList"></dl><p>Estimates from the habits you logged, counting 1 mile for each walk or ride and 1 minute for each shorter shower.</p></div>
         <p class="pledge" id="pledge"></p>
       </div>
       <div>
@@ -1817,7 +1827,15 @@ function renderWeek() {
   const games = sum(log.g); if (games) names.push(`${games} game${games === 1 ? '' : 's'}`);
   const text = `${weekPick === 6 ? 'Today' : d.toLocaleDateString('en-US', {weekday:'long'})}: ${[...names, ...log.x].join(', ') || 'nothing logged' + (weekPick === 6 ? ' yet' : '')}`;
   if ($('weekDay').textContent !== text) $('weekDay').textContent = text;
-  $('pledge').innerHTML = `My pledge: <b>${esc(S.bio)}</b>`;
+  $('pledge').hidden = !S.bio; $('pledge').innerHTML = `My pledge: <b>${esc(S.bio)}</b>`;
+  const h = id => S.stats.habits[id] || 0, few = n => (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)).toLocaleString('en-US');
+  const did = [
+    ['water saved', h('droplet') * 4 + h('shower-head') * 2.5, 'gal'],
+    ['CO₂ avoided', h('bike') * .9 + h('carrot') * 3, 'lbs'],
+    ['bags and bottles skipped', h('shopping-bag') + h('glass-water'), '']
+  ].filter(x => x[1]);
+  $('impact').hidden = !did.length;
+  $('impactList').innerHTML = did.map(([what, n, unit]) => `<div><dt>${what}</dt><dd>${few(n)} ${unit}</dd></div>`).join('');
 }
 $('week').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { weekPick = +b.dataset.d; renderWeek(); } });
 function renderBadges() {
@@ -1903,7 +1921,7 @@ function renderShop() {
     const tag = shopTab === 'trees' && on ? 'Growing now' : owned ? `Owned ×${owned}` : '';
     return `<div class="item${on ? ' on' : ''}"><div class="pic">${x.svg}</div>
       <b>${shopTab === 'pets' ? x.name : x.name + ' tree'}</b><small>${shopTab === 'pets' ? 'Lives in ' + x.home.toLowerCase() : x.desc + ' · ' + home}</small>
-      <small>Raises full-tree pay to ${Math.floor(x.cost / 5)} coin${x.cost < 10 ? '' : 's'}${tag ? ' · <strong>' + tag + '</strong>' : ''}</small>
+      <small>${[Math.floor(x.cost / 5) > coinRate() ? `Raises full-tree pay to ${Math.floor(x.cost / 5)} coins` : '', tag && `<strong>${tag}</strong>`].filter(Boolean).join(' · ')}</small>
       <button class="btn small" type="button" data-buy="${id}" ${S.coins < x.cost ? 'disabled' : ''}>${shopTab === 'pets' ? 'Adopt' : 'Buy'} <span class="coin"></span>${x.cost}</button>${shopTab === 'trees' && !on && (owned || id === 'oak') ? `<button class="btn small" type="button" data-grow="${id}">Grow this next</button>` : ''}</div>`;
   }).join(''));
 }
@@ -1994,7 +2012,7 @@ function renderRanks() {
     $('ranksTop').innerHTML = top.map((p, k) => personRow(p, k + 1)).join('') + (s.myRank > 3 ? personRow(me, s.myRank) : '');
     $('ranksAll').innerHTML = s.people.map((p, k) => personRow(p, k + 1)).join('');
     $('myRank').innerHTML = live ? `<b>You're #${s.myRank} of ${s.people.length} with ${S.lifetime} points</b>Log habits to climb.`
-      : `<b>You have ${S.lifetime} points</b>Your rank shows once the shared leaderboard is connected.`;
+      : `<b>You have ${S.lifetime.toLocaleString('en-US')} points</b>Your rank shows once the shared leaderboard is connected.`;
   } else {
     const none = emptyNote(S.league ? 'No other leagues yet.' : 'No leagues yet. Add your school or class in your profile to start one.');
     const top = s.lg.slice(0, 3);
