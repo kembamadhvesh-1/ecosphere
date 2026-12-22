@@ -857,13 +857,17 @@ const KEY = 'ecosphere.v1';
 const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,rest:null,biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,quizSet:0,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
   goal:null,log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,goals:0,best:0},badges:[],
-  share:false,listed:false,nick:'',name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
+  age:'',share:false,listed:false,nick:'',name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
 let canSave = true, warned = false;
 // The only names the shared leaderboard shows, so nobody can post a real or rude one. firestore.rules has the same lists.
 const nicks = ['Mossy Sunny Leafy Breezy Misty Mighty Quiet Swift Clever Happy Brave Gentle Curious Golden Rainy Snowy','Otter Fox Heron Beetle Turtle Robin Badger Rabbit Owl Beaver Toad Moth Deer Newt Finch Hare'].map(x => x.split(' '));
 const newNick = () => nicks.map(l => l[Math.floor(Math.random() * l.length)]).join(' ') + ' ' + (10 + Math.floor(Math.random() * 90));
 const nickOk = n => { const [a, b, c, more] = String(n).split(' '); return nicks[0].includes(a) && nicks[1].includes(b) && /^[1-9]\d$/.test(c) && more === undefined; };
 const leagueText = v => String(v).replace(/[^\p{L}\d .&'-]/gu, '').replace(/^[ .&'-]+/, '').replace(/\s+/g, ' ').slice(0, 32).trim();
+// Joining the shared leaderboard is for students 13 and older. `age` is '' until they're asked, then 'ok' or the first month they can join ('2028-05').
+// It stays in this browser: it's never sent and never goes into a backup.
+const AGE = 13;
+const ageOk = (s = S) => s.age === 'ok' || !!s.age && s.age <= dayStr().slice(0, 7);
 const LOG_DAYS = 60;
 const count = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(Number(v)) || 0));
 const tally = o => o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).slice(0, 60).map(([k, v]) => [k, count(v)])) : {};
@@ -883,7 +887,7 @@ function clean(d) {
   s.league = oldSampleLeagues.includes(d.league) ? '' : leagueText(str('league', 32));
   s.proofLabel = str('proofLabel', 80); s.proofMeta = str('proofMeta', 80);
   s.proofThumb = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(d.proofThumb) && d.proofThumb.length < 1e5 ? d.proofThumb : '';
-  s.nativeOnly = !!d.nativeOnly; s.share = d.share === true; s.listed = d.listed === true; s.nick = nickOk(d.nick) ? d.nick : newNick();
+  s.nativeOnly = !!d.nativeOnly; s.age = d.age === 'ok' || /^\d{4}-\d\d$/.test(d.age) ? d.age : ''; s.share = d.share === true && ageOk(s); s.listed = d.listed === true; s.nick = nickOk(d.nick) ? d.nick : newNick();
   // Dates can be a day ahead after flying west or fixing a wrong clock. Anything later is a mistake.
   const latest = dayStr(daysAgo(-1)), aDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && v <= latest;
   for (const k of ['lastAction','rest','quizDate','challengeDate']) if (!aDay(s[k])) s[k] = null;
@@ -1354,7 +1358,7 @@ $('printBtn').onclick = () => {
   print();
 };
 $('aboutBtn').onclick = () => {
-  $('abSaved').textContent = 'Progress stays in this browser. Photos are checked on the device and never uploaded.' + (FIREBASE_CONFIG ? ' The shared leaderboard is off for each student until they join it in their profile. It shows a made-up nickname, never the display name, and leaving deletes the entry.' : ' Nothing is sent anywhere.');
+  $('abSaved').textContent = 'Progress stays in this browser. Photos are checked on the device and never uploaded.' + (FIREBASE_CONFIG ? ' The shared leaderboard is off for each student until they join it in their profile. It asks for a birth month and year first, and only students 13 or older can join. The answer stays in this browser. The leaderboard shows a made-up nickname, never the display name, and leaving deletes the entry.' : ' Nothing is sent anywhere.');
   open('dAbout');
 };
 $('week').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { weekPick = +b.dataset.d; renderWeek(); } });
@@ -1490,6 +1494,7 @@ $('coinBtn').onclick = () => openShop();
 /* ---------- standings ---------- */
 // cloud.state: 'off' (no config), 'loading', 'on', 'error'
 const cloud = {state: FIREBASE_CONFIG && !example ? 'loading' : 'off', uid: null, F: null, db: null, board: [], timer: null, sentAt: 0, retried: false};
+const tooYoung = () => !!S.age && !ageOk();
 const GAP = 6000; // firestore.rules takes one save per player every 5 seconds
 const TOP = 300; // rows to load, and the most firestore.rules allows at once
 const FB = 'https://www.gstatic.com/firebasejs/13.5.1/';
@@ -1571,9 +1576,9 @@ function renderRanks() {
   const note = {off: "The shared leaderboard isn't connected yet, so only you are shown.",
     loading: 'Loading the shared leaderboard…',
     error: "Couldn't reach the shared leaderboard, so only you are shown.",
-    on: S.share ? `Live standings. Others see you as ${S.nick}.` : "Live standings. Only you can see your row until you join."}[cloud.state];
+    on: S.share ? `Live standings. Others see you as ${S.nick}.` : 'Live standings. Only you can see your row' + (tooYoung() ? '.' : ' until you join.')}[cloud.state];
   $('lbNote').textContent = note + (example ? '' : ' Your progress is saved in this browser.');
-  $('lbNote2').textContent = note; $('leagueEdit').textContent = live && !S.share ? 'Join' : 'Change league';
+  $('lbNote2').textContent = note; $('leagueEdit').textContent = live && !S.share && !tooYoung() ? 'Join' : 'Change league';
   $('rank').textContent = !live ? 'You and your school league' : s.myRank > TOP ? `Rank ${TOP}+` : 'Rank #' + s.myRank;
   document.querySelectorAll('[data-lb]').forEach(b => b.setAttribute('aria-selected', b.dataset.lb === lbMode));
   if (lbMode === 'people') {
@@ -1599,10 +1604,32 @@ $('leagueEdit').onclick = () => { $('dRanks').close(); openProfile(); };
 
 /* ---------- profile ---------- */
 let pickAv = S.avatar, pickNick = S.nick;
+// The leaderboard box shows one step at a time: a Join button, the birth month and year, then the tick box or a "not yet" note
+function shareStep(asking = false) {
+  $('pJoin').hidden = !!S.age || asking; $('pAge').hidden = !asking;
+  $('pShareOk').hidden = !ageOk(); $('pYoung').hidden = !tooYoung();
+  $('pShareInfo').hidden = tooYoung(); $('pLeave').hidden = !ageOk();
+}
+// The question doesn't say which age is needed, and the answer is saved right away, so nobody can go back and try an older one
+function checkAge() {
+  const m = +$('pMonth').value, y = +$('pYear').value, now = new Date();
+  const ok = m && y && (y < now.getFullYear() || m <= now.getMonth() + 1);
+  $('pAgeErr').textContent = ok ? '' : m && y ? "That month hasn't happened yet. Check the month and year." : 'Pick both a month and a year.';
+  if (!ok) { $(m && !y ? 'pYear' : 'pMonth').focus(); return false; }
+  // The day isn't asked, so the birth month has to be over
+  const joins = dayStr(new Date(y + AGE, m, 1)).slice(0, 7);
+  S.age = joins <= dayStr().slice(0, 7) ? 'ok' : joins;
+  save(); renderRanks(); shareStep();
+  $('pShare').checked = ageOk(); $(ageOk() ? 'pShare' : 'pYoung').focus();
+  return ageOk();
+}
 function openProfile() {
   pickAv = S.avatar; pickNick = S.nick; $('pNick').textContent = pickNick;
   $('avatars').innerHTML = avatars.map((a, k) => `<button type="button" data-av="${a}" aria-pressed="${a === pickAv}" aria-label="${avatarNames[k]}">${face(a)}</button>`).join('');
   $('pName').value = S.name; $('pBio').value = S.bio; $('pShare').checked = S.share; $('pShareWrap').hidden = !FIREBASE_CONFIG || example;
+  $('pMonth').innerHTML = '<option value="">Month</option>' + Array.from({length:12}, (_, k) => `<option value="${k + 1}">${new Date(2000, k, 1).toLocaleString('en-US', {month:'long'})}</option>`).join('');
+  $('pYear').innerHTML = '<option value="">Year</option>' + Array.from({length:100}, (_, k) => `<option>${new Date().getFullYear() - k}</option>`).join('');
+  $('pAgeErr').textContent = ''; shareStep();
   $('pTitle').innerHTML = titles.map(t => `<option value="${t.title}" ${S.level < t.level ? 'disabled' : ''} ${t.title === S.title ? 'selected' : ''}>${t.title}${S.level < t.level ? ` (level ${t.level})` : ''}</option>`).join('');
   const next = titles.find(t => S.level < t.level);
   $('pHint').textContent = next ? `Next: ${next.title} at level ${next.level}` : `All ${titles.length} titles unlocked`;
@@ -1621,7 +1648,8 @@ $('avatars').addEventListener('click', e => {
 });
 $('pLeague').onchange = () => { $('pCustomWrap').hidden = $('pLeague').value !== 'custom'; if (!$('pCustomWrap').hidden) $('pCustom').focus(); };
 $('pSave').onclick = () => {
-  S.avatar = pickAv; S.share = $('pShare').checked; S.nick = pickNick;
+  if (!$('pAge').hidden && ($('pMonth').value || $('pYear').value) && !checkAge()) return; // picked a date but didn't press Continue
+  S.avatar = pickAv; S.share = $('pShare').checked && ageOk(); S.nick = pickNick;
   S.name = $('pName').value.trim() || 'Eco Explorer';
   S.title = titleOk($('pTitle').value) ? $('pTitle').value : bestTitle();
   S.bio = $('pBio').value.trim() || 'Making every day Earth Day';
@@ -1629,9 +1657,11 @@ $('pSave').onclick = () => {
   $('dProfile').close(); save(); render(); toast('Profile saved');
 };
 $('pNewNick').onclick = () => { $('pNick').textContent = pickNick = newNick(); };
+$('pJoinBtn').onclick = () => { shareStep(true); $('pMonth').focus(); };
+$('pAgeGo').onclick = checkAge;
 $('meBtn').onclick = openProfile;
 $('bkSave').onclick = () => {
-  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify({app:'ecosphere', v:1, saved:new Date().toISOString(), data:S})], {type:'application/json'}));
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify({app:'ecosphere', v:1, saved:new Date().toISOString(), data:{...S, age:undefined}})], {type:'application/json'}));
   a.href = url; a.download = `ecosphere-backup-${dayStr()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
   toast('Backup downloaded');
 };
@@ -1649,7 +1679,7 @@ $('bkNo').onclick = () => { restored = null; $('bkAsk').hidden = true; };
 $('bkYes').onclick = () => {
   if (!restored) return;
   if (party) { clearTimeout(party.timer); party = null; }
-  Object.assign(S, restored, {share:S.share, listed:S.listed}); restored = null; // joining the leaderboard is up to this browser, not the backup
+  Object.assign(S, restored, {age:S.age, share:S.share, listed:S.listed}); restored = null; // the age answer and joining the leaderboard are up to this browser, not the backup
   $('dProfile').close(); levelUp(); checkBadges(); save(); render(); toast('Backup restored', true);
 };
 
