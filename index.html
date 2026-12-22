@@ -295,22 +295,24 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bins .btn{flex-direction:column;gap:8px;min-height:72px}
 #spCtl .btn{min-height:48px}
+#spSky{cursor:pointer;touch-action:manipulation}
+.game-fact a{color:inherit}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cell{height:clamp(68px,16vw,84px);border:1px solid var(--line);border-radius:12px;background:var(--soft);display:grid;place-items:center;align-content:center;gap:4px;font-size:13px;line-height:16px;font-weight:500;color:var(--muted);position:relative}
 .cell .ic{width:24px;height:24px}
 .cell.off .ic{opacity:.4}
 .cell.vamp{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
-.cell.solar{border-color:var(--leaf);background:var(--ok-soft);color:var(--leaf)}
+.cell.keep{border-color:var(--leaf);background:var(--ok-soft);color:var(--leaf)}
+.cell.hit{color:var(--leaf)}.cell.miss{color:var(--bad)}
+.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cell.leak{border-color:#d99a00;background:var(--warn-soft)}
 .cell.fixed{border-color:#0284c7;background:light-dark(#e0f2fe,#0c2a3d)}
 .cell.aux{opacity:.5;cursor:default}
 .cell .pipe svg{display:block;width:46px;height:46px}
 .cell .pipe{transition:transform .18s var(--ease)}
-.cell .drip{position:absolute;top:8px;right:8px;color:#0284c7}
-.cell .drip .ic{width:16px;height:16px}
 .sky{color-scheme:light;color:var(--ink);display:grid;grid-template-rows:auto 1fr auto;height:192px;padding:12px;border-radius:12px;background:linear-gradient(var(--sky) 70%,var(--hill-b) 70%)}
 .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;line-height:16px;font-weight:500}
-.slots .s{display:grid;justify-items:center;gap:8px;color:var(--muted)}
+.slots .s{font-size:clamp(11px,3.2vw,13px);display:grid;justify-items:center;gap:8px;color:var(--muted)}
 .slots .s.on{color:var(--ink)}
 .slots .sunb{width:32px;height:32px;border-radius:50%;background:var(--sun)}
 .slots .dim{width:32px;height:32px}
@@ -371,6 +373,8 @@ dialog .toasts{top:16px;bottom:auto}
 <symbol id="i-glass-water" viewBox="0 0 24 24"><path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z"/><path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/></symbol>
 <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/></symbol>
 <symbol id="i-unplug" viewBox="0 0 24 24"><path d="m19 5 3-3"/><path d="m2 22 3-3"/><path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z"/></symbol>
+<symbol id="i-refrigerator" viewBox="0 0 24 24"><path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 10h14"/><path d="M15 7v6"/></symbol>
+<symbol id="i-alarm-smoke" viewBox="0 0 24 24"><path d="M11 21c0-2.5 2-2.5 2-5"/><path d="M16 21c0-2.5 2-2.5 2-5"/><path d="m19 8-.8 3a1.25 1.25 0 0 1-1.2 1H7a1.25 1.25 0 0 1-1.2-1L5 8"/><path d="M21 3a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1z"/><path d="M6 21c0-2.5 2-2.5 2-5"/></symbol>
 <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/></symbol>
 <symbol id="i-carrot" viewBox="0 0 24 24"><path d="M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3"/><path d="M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7"/><path d="m8 15-2.58-2.58"/></symbol>
 <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
@@ -534,8 +538,8 @@ dialog .toasts{top:16px;bottom:auto}
         <div class="head"><div><h2>Eco arcade</h2><p>Short games. The first 3 rounds of each one pay every day.</p></div></div>
         <div class="games">
           <button class="game" type="button" data-game="recycle"><svg class="ic" aria-hidden="true"><use href="#i-recycle"/></svg><span><b>Recycle rush</b><small>Sort 8 items, coin for 7 or more</small></span><span class="pay">2 pts each</span></button>
-          <button class="game" type="button" data-game="vampire"><svg class="ic" aria-hidden="true"><use href="#i-unplug"/></svg><span><b>Vampire power</b><small>Unplug for 15 seconds, coin for 8 or more</small></span><span class="pay">Up to 25 pts</span></button>
-          <button class="game" type="button" data-game="pipe"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg><span><b>Leaky pipes</b><small>Fix the 3×3 pipe, coin for few moves</small></span><span class="pay">15 pts</span></button>
+          <button class="game" type="button" data-game="vampire"><svg class="ic" aria-hidden="true"><use href="#i-unplug"/></svg><span><b>Vampire power</b><small>Unplug for 15 seconds, coin for 12 or more</small></span><span class="pay">Up to 25 pts</span></button>
+          <button class="game" type="button" data-game="pipe"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg><span><b>Leaky pipes</b><small>Get water to the garden, coin for few moves</small></span><span class="pay">15 pts</span></button>
           <button class="game" type="button" data-game="solar"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span><b>Solar align</b><small>Catch 5 sun rays, always pays a coin</small></span><span class="pay">15 pts</span></button>
         </div>
       </div>
@@ -699,7 +703,7 @@ dialog .toasts{top:16px;bottom:auto}
 
     <div class="game-panel" data-panel="vampire" hidden>
       <div class="meta"><span>Time <span id="vpTime">15</span>s</span><span>Score <span id="vpScore">0</span></span></div>
-      <div class="row"><p class="grow" id="vpMsg" style="font-size:15px">Tap the red plugs to unplug them. Leave the solar ones on.</p><button class="btn gold" type="button" id="vpStart">Start 15s round</button></div>
+      <div class="row"><p class="grow" id="vpMsg" style="font-size:15px">Unplug what nobody is using. Leave the green ones on.</p><button class="btn gold" type="button" id="vpStart">Start 15s round</button></div>
       <div class="grid3" id="vpGrid"></div>
     </div>
 
@@ -711,9 +715,9 @@ dialog .toasts{top:16px;bottom:auto}
 
     <div class="game-panel" data-panel="solar" hidden>
       <div class="meta"><span id="spRound">Ray 1 of 5</span><span id="spBat">Battery 0%</span></div>
-      <div class="sky">
+      <div class="sky" id="spSky">
         <div class="slots" id="spSun"></div>
-        <p id="spMsg">The sun keeps moving. Get the panel under it, then catch the ray.</p>
+        <p id="spMsg">Tap the sky to move the panel under the sun, then catch the ray.</p>
         <div class="slots" id="spPanels"></div>
       </div>
       <div class="bins" id="spCtl">
@@ -723,6 +727,7 @@ dialog .toasts{top:16px;bottom:auto}
       </div>
       <div class="banner ok" id="spEnd" hidden><b>Battery full</b><span id="spEndD"></span><button class="btn go small" type="button" id="spAgain">Charge another</button></div>
     </div>
+    <p class="note game-fact" id="gameFact"></p>
   </div>
 </dialog>
 
@@ -1469,14 +1474,21 @@ function dailyQuiz(n = dayNum()) {
   const turn = Math.floor(n / 4), today = shuffle(quizPool, seeded(turn)).slice(n % 4 * 5, n % 4 * 5 + 5), rnd = seeded(n + 1e6);
   return today.map(x => { const o = shuffle(x.o, rnd); return {q:x.q, o, a:o.indexOf(x.o[0])}; });
 }
+// icon, name, bin, why, and 1 for the ones people often get wrong. Checked against EPA's recycling and home composting pages.
 const sortItems = [
-  ['package','Pizza box, scraps out','recycle'],['banana','Banana peel','compost'],['cylinder','Aluminum soda can','recycle'],['apple','Apple core','compost'],['newspaper','Old newspaper','recycle'],
-  ['popcorn','Potato chip bag','trash'],['package','Flattened cardboard','recycle'],['leaf','Dry leaves','compost'],['cup-soda','Plastic straw and wrapper','trash'],
-  ['milk','Clean glass jar','recycle'],['bean','Used coffee grounds','compost'],['coffee','Styrofoam takeout cup','trash'],['pill-bottle','Rinsed shampoo bottle','recycle'],
-  ['egg','Crushed eggshells','compost'],['candy','Shiny candy wrapper','trash'],
-  ['cylinder','Empty soup can','recycle'],['book-open','Old magazine','recycle'],['package','Cereal box','recycle'],['milk','Empty glass bottle','recycle'],
-  ['carrot','Carrot tops','compost'],['sprout','Grass clippings','compost'],['banana','Orange peel','compost'],
-  ['coffee','Broken ceramic mug','trash'],['utensils','Plastic fork','trash'],['candy','Chewed gum','trash']
+  ['package','Pizza box, scraps out','recycle','Grease is fine once the food is out.',1],['banana','Banana peel','compost','Food in a landfill gives off methane. In compost it feeds soil.'],
+  ['cylinder','Aluminum soda can','recycle','Aluminum can be recycled again and again.'],['apple','Apple core','compost','Food in a landfill gives off methane. In compost it feeds soil.'],
+  ['newspaper','Old newspaper','recycle','Paper fibers can become new paper.'],['popcorn','Potato chip bag','trash','Thin plastic films can\'t go in the home recycling bin.',1],
+  ['package','Flattened cardboard','recycle','Flat boxes leave room for more.'],['leaf','Dry leaves','compost','Leaves are the "browns" that compost needs.'],
+  ['cup-soda','Plastic straw and wrapper','trash','Too small and mixed to be sorted.',1],['milk','Clean glass jar','recycle','Glass can be recycled over and over.'],
+  ['bean','Used coffee grounds','compost','Grounds count as "greens", and the paper filter can go in too.',1],['coffee','Styrofoam takeout cup','trash','Very few towns take foam at the curb.',1],
+  ['pill-bottle','Rinsed shampoo bottle','recycle','The cap and label can stay on.',1],['egg','Crushed eggshells','compost','Shells count as "greens" in a compost pile.',1],
+  ['candy','Shiny candy wrapper','trash','Thin wrappers can\'t go in the home recycling bin.'],['cylinder','Empty soup can','recycle','Rinse it first, so food doesn\'t spoil the paper.'],
+  ['book-open','Old magazine','recycle','Shiny paper is still paper.',1],['package','Cereal box','recycle','Take the plastic bag out first.'],
+  ['milk','Empty glass bottle','recycle','Glass can be recycled over and over.'],['carrot','Carrot tops','compost','Vegetable scraps are "greens" for compost.'],
+  ['sprout','Grass clippings','compost','Fresh clippings are "greens" for compost.'],['banana','Orange peel','compost','Fruit scraps are "greens" for compost.'],
+  ['coffee','Broken ceramic mug','trash','Ceramic isn\'t glass, so it can\'t go in with bottles and jars.',1],['utensils','Plastic fork','trash','Plastic utensils can\'t be recycled.',1],
+  ['candy','Chewed gum','trash','Gum won\'t rot in compost or recycle.']
 ];
 // Avatars are saved as these characters (also on the leaderboard) and drawn as pixel art.
 const pixels = (rows, c) => `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${rows.map((l, y) => [...l].map((k, x) => c[k] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${c[k]}"/>` : '').join('')).join('')}</svg>`;
@@ -2234,11 +2246,19 @@ $('prClaim').onclick = () => {
 };
 
 /* ---------- arcade ---------- */
+const cite = (url, name) => `(<a href="${url}" target="_blank" rel="noopener">${name}</a>)`;
+const gameFacts = {
+  recycle:`Towns have different recycling rules, so check yours ${cite('https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables', 'EPA')}.`,
+  vampire:`Things on standby use about 5–10% of a home's electricity ${cite('https://standby.lbl.gov/node/7', 'Lawrence Berkeley National Laboratory')}.`,
+  pipe:`A faucet that drips once a second can waste over 3,000 gallons a year ${cite('https://www.epa.gov/watersense/fix-leak-week', 'EPA')}.`,
+  solar:`Panels work better facing the sun. In Los Angeles, ones that turn to follow it can make 21–31% more electricity ${cite('https://www.eia.gov/TodayinEnergy/detail.php?id=30912', 'EIA')}.`
+};
 let tab = 'recycle';
 function showGame(t) {
   tab = t; stopVamp(); clearTimeout(rrNext); stopSun();
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
+  $('gameFact').innerHTML = gameFacts[t];
   ({recycle:startRR, vampire:resetVamp, pipe:startPipe, solar:startSolar})[t]();
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showGame(b.dataset.tab));
@@ -2246,9 +2266,11 @@ document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => { open('
 $('dGames').addEventListener('close', () => { stopVamp(); clearTimeout(rrNext); stopSun(); });
 
 // recycle rush
-let deck = [], di = 0, good = 0, busy = false, rrNext = null;
+let deck = [], di = 0, good = 0, busy = false, rrNext = null, rrMissed = [];
 function startRR() {
-  clearTimeout(rrNext); deck = shuffle(sortItems).slice(0, 8); di = 0; good = 0; busy = false; gameStart = performance.now();
+  // Clear ones first, then the ones people often get wrong
+  const pick = (hard, n) => shuffle(sortItems.filter(x => !x[4] === !hard)).slice(0, n);
+  clearTimeout(rrNext); deck = [...pick(0, 4), ...pick(1, 4)]; di = 0; good = 0; busy = false; rrMissed = []; gameStart = performance.now();
   $('rrBins').hidden = false; $('rrCard').hidden = false; $('rrEnd').hidden = true; drawRR();
 }
 function drawRR() {
@@ -2258,60 +2280,69 @@ function drawRR() {
   $('rrFb').textContent = 'Which bin does this go in?'; $('rrFb').style.color = 'var(--muted)';
   $('rrCard').className = 'card-item';
 }
+function nextRR() {
+  clearTimeout(rrNext); busy = false;
+  if (++di < deck.length) return drawRR();
+  const pts = good * 2, coin = good >= 7 ? 1 : 0;
+  $('rrBins').hidden = true; $('rrCard').hidden = true; $('rrEnd').hidden = false;
+  $('rrEndT').textContent = good >= 7 ? 'Master sorter' : 'Round done';
+  $('rrEndD').textContent = `You sorted ${good} of 8 correctly. ` + (rrMissed.length ? `To remember: ${rrMissed.join(', ')}. ` : '') + (good === 8 ? record('recycle', took()) : 'Get all 8 to set a time. ') + gameOver('recycle', pts, coin, 'Recycle rush');
+}
+let rrAt = 0;
+$('rrCard').onclick = () => { if (busy && performance.now() - rrAt > 300) nextRR(); };
 $('rrBins').addEventListener('click', e => {
-  const b = e.target.closest('[data-bin]'); if (!b || busy) return;
-  busy = true;
-  const [, n, bin] = deck[di], ok = b.dataset.bin === bin;
-  if (ok) good++;
-  $('rrFb').textContent = ok ? `Right, ${n.toLowerCase()} goes in ${bin}.` : `Not quite. ${n} goes in ${bin}.`;
+  const b = e.target.closest('[data-bin]'); if (!b) return;
+  if (busy) return $('rrCard').onclick(); // a tap skips the explanation
+  busy = true; rrAt = performance.now();
+  const [, n, bin, why] = deck[di], ok = b.dataset.bin === bin;
+  if (ok) good++; else rrMissed.push(`${n.toLowerCase()} goes in ${bin}`);
+  $('rrFb').textContent = `${ok ? 'Right.' : `Not quite, it goes in ${bin}.`} ${why}`;
   $('rrFb').style.color = ok ? 'var(--leaf)' : 'var(--bad)';
   $('rrCard').className = 'card-item ' + (ok ? 'good' : 'bad');
   $('rrScore').textContent = `Score ${good}`;
-  rrNext = setTimeout(() => {
-    busy = false;
-    if (++di < deck.length) return drawRR();
-    const pts = good * 2, coin = good >= 7 ? 1 : 0;
-    $('rrBins').hidden = true; $('rrCard').hidden = true; $('rrEnd').hidden = false;
-    $('rrEndT').textContent = good >= 7 ? 'Master sorter' : 'Round done';
-    $('rrEndD').textContent = `You sorted ${good} of 8 correctly. ` + (good === 8 ? record('recycle', took()) : 'Get all 8 to set a time. ') + gameOver('recycle', pts, coin, 'Recycle rush');
-  }, ok ? 700 : 1600);
+  rrNext = setTimeout(nextRR, ok ? 2000 : 3500);
 });
 $('rrAgain').onclick = startRR;
 
 // vampire power
-let vp = {score:0, time:15, on:false, cells:Array(9).fill(''), tick:null, step:null};
+const idle = ['Charger','Game console','TV','Printer','Speaker','Microwave','Laptop'], needed = [['refrigerator','Fridge'],['alarm-smoke','Smoke alarm']];
+let vp = {score:0, time:15, on:false, cells:Array(9).fill(''), names:[], tick:null, step:null}; // cells: v idle, s needed, h just unplugged, m a mistake
 function stopVamp() { vp.on = false; clearInterval(vp.tick); clearTimeout(vp.step); }
 function drawVamp() {
   if (!$('vpGrid').children.length) $('vpGrid').innerHTML = vp.cells.map((_, i) => `<button type="button" data-c="${i}"></button>`).join('');
   [...$('vpGrid').children].forEach((b, i) => {
-    const [cls, icon, text] = {v:['vamp','plug','Unplug'], s:['solar','sun','Keep on']}[vp.cells[i]] || ['off','unplug','Off'];
-    if (b.className !== 'cell ' + cls) { b.className = 'cell ' + cls; b.innerHTML = ic(icon) + text; }
+    const c = vp.cells[i], n = vp.names[i];
+    const [cls, icon, text] = c === 'v' ? ['vamp', 'plug', n] : c === 's' ? ['keep', ...n] : c === 'h' ? ['off hit', 'check', '+1'] : c === 'm' ? ['off miss', 'x', '−1'] : ['off', 'unplug', 'Off'];
+    if (b.dataset.now !== cls + text) { b.dataset.now = cls + text; b.className = 'cell ' + cls; b.innerHTML = ic(icon) + text; }
   });
   $('vpScore').textContent = vp.score; $('vpTime').textContent = vp.time;
 }
 function resetVamp() {
   vp = {...vp, score:0, time:15, cells:Array(9).fill('')}; drawVamp();
   $('vpStart').disabled = false; $('vpStart').textContent = 'Start 15s round';
-  $('vpMsg').textContent = 'Tap the red plugs to unplug them. Leave the solar ones on.';
+  $('vpMsg').textContent = 'Unplug what nobody is using. Leave the green ones on.';
 }
 function spawn() {
   if (!vp.on) return;
   vp.cells.fill('');
   shuffle([...Array(9).keys()]).slice(0, Math.random() > .4 ? 2 : 3)
-    .forEach((i, k) => vp.cells[i] = k === 0 && Math.random() < .28 ? 's' : 'v');
+    .forEach((i, k) => {
+      const keep = k === 0 && Math.random() < .35, from = keep ? needed : idle;
+      vp.cells[i] = keep ? 's' : 'v'; vp.names[i] = from[Math.floor(Math.random() * from.length)];
+    });
   drawVamp();
   vp.step = setTimeout(spawn, 550 + vp.time * 30); // starts at 1 s a round and speeds up
 }
 $('vpStart').onclick = () => {
   stopVamp(); vp = {...vp, score:0, time:15, on:true};
   $('vpStart').disabled = true; $('vpStart').textContent = 'Playing…';
-  $('vpMsg').textContent = 'Unplug the red ones. Tapping solar costs a point.';
+  $('vpMsg').textContent = 'Unplug the red ones. Green ones have to stay on.';
   spawn();
   vp.tick = setInterval(() => {
     vp.time--; $('vpTime').textContent = vp.time;
     if (vp.time > 0) return;
     stopVamp(); vp.cells.fill(''); drawVamp();
-    const pts = Math.min(25, vp.score * 2), coin = vp.score >= 8 ? 1 : 0;
+    const pts = Math.min(25, vp.score * 2), coin = vp.score >= 12 ? 1 : 0;
     $('vpStart').disabled = false; $('vpStart').textContent = 'Play again';
     $('vpMsg').textContent = `You unplugged ${vp.score}. ` + record('vampire', vp.score) + gameOver('vampire', pts, coin, 'Vampire power');
   }, 1000);
@@ -2322,28 +2353,45 @@ $('vpGrid').addEventListener('click', e => { if (!e.detail) tapPlug(e); });
 function tapPlug(e) {
   const b = e.target.closest('[data-c]'); if (!b || !vp.on) return;
   const c = vp.cells[b.dataset.c];
-  if (c === 'v') vp.score++; else if (c === 's') vp.score = Math.max(0, vp.score - 1); else return;
-  vp.cells[b.dataset.c] = ''; drawVamp();
+  if (c === 'v') vp.score++;
+  else if (c === 's') { vp.score = Math.max(0, vp.score - 1); $('vpMsg').textContent = `The ${vp.names[b.dataset.c][1].toLowerCase()} has to stay on.`; }
+  else return;
+  vp.cells[b.dataset.c] = c === 'v' ? 'h' : 'm'; drawVamp();
 }
 
-// leaky pipes: L at 0deg joins top+right; I at 0deg is vertical. Water enters the top of cell 0 and leaves the bottom of cell 8.
-// Each puzzle is a random path of 7 or 9 pipes, and the coin limit is the fewest possible turns plus 4.
-function newPipes() {
-  const sides = {'-3':0, 1:1, 3:2, '-1':3}, walk = path => { // sides: 0 top, 1 right, 2 bottom, 3 left
-    const c = path.at(-1); if (c === 8) return path.length >= 7 ? path : null;
-    const next = shuffle([c - 3, c + 3, c % 3 ? c - 1 : -1, c % 3 < 2 ? c + 1 : -1].filter(n => n >= 0 && n < 9 && !path.includes(n)));
-    for (const n of next) { const p = walk([...path, n]); if (p) return p; }
+// leaky pipes: L at 0deg joins top+right; I at 0deg is vertical. Water enters the top of the first cell and leaves the bottom of the last.
+// The first puzzle is 3x3 and marks which pipes to turn. After that it's 4x4 without hints, and any route that works counts.
+let size = 3, bp = [], rot = [], moves = 0, par = 0, fixed = false;
+function newPipes(n) {
+  const last = n * n - 1, least = n === 3 ? 7 : 8, sides = {[-n]:0, 1:1, [n]:2, '-1':3}; // sides: 0 top, 1 right, 2 bottom, 3 left
+  const walk = path => {
+    const c = path.at(-1); if (c === last) return path.length >= least ? path : null;
+    const next = shuffle([c - n, c + n, c % n ? c - 1 : -1, c % n < n - 1 ? c + 1 : -1].filter(x => x >= 0 && x <= last && !path.includes(x)));
+    for (const x of next) { const p = walk([...path, x]); if (p) return p; }
     return null;
   };
-  const path = walk([0]), out = Array.from({length:9}, () => [Math.random() < .5 ? 'L' : 'I', 90 * Math.floor(Math.random() * 4), 0]);
+  const path = walk([0]), out = Array.from({length:n * n}, () => [Math.random() < .5 ? 'L' : 'I', 90 * Math.floor(Math.random() * 4), 0]);
   path.forEach((c, k) => {
     const a = k ? (sides[c - path[k - 1]] + 2) % 4 : 0, b = k < path.length - 1 ? sides[path[k + 1] - c] : 2;
     out[c] = (a + b) % 2 ? ['L', {'01':0, '12':90, '23':180, '03':270}[[a, b].sort().join('')], 1] : ['I', a % 2 * 90, 1];
   });
   return out;
 }
-let bp = newPipes(), rot = [], moves = 0, par = 0, fixed = false;
-const aligned = i => { const [t, a, on] = bp[i]; if (!on) return true; const r = ((rot[i] % 360) + 360) % 360; return t === 'I' ? r % 180 === a % 180 : r === a; };
+const aligned = i => { const [k, a, on] = bp[i], off = ((rot[i] - a) % 360 + 360) % 360; return !on || (k === 'I' ? off % 180 === 0 : off === 0); };
+// Follows the water from the top left: which pipes it reaches, and whether it gets to the garden
+function flow() {
+  const wet = [];
+  for (let i = 0, from = 0;;) {
+    const ends = (bp[i][0] === 'L' ? [0, 1] : [0, 2]).map(s => (s + rot[i] / 90) % 4);
+    if (!ends.includes(from)) return {wet, done:false};
+    wet.push(i);
+    const out = ends[0] === from ? ends[1] : ends[0], row = Math.floor(i / size), col = i % size;
+    if (i === size * size - 1 && out === 2) return {wet, done:true};
+    const next = [row ? i - size : -1, col < size - 1 ? i + 1 : -1, row < size - 1 ? i + size : -1, col ? i - 1 : -1][out];
+    if (next < 0 || wet.includes(next)) return {wet, done:false};
+    i = next; from = (out + 2) % 4;
+  }
+}
 const pipeSvg = (t, wet) => {
   const c = wet ? '#0284c7' : '#64748b', w = wet ? '#38bdf8' : '#94a3b8';
   return t === 'I'
@@ -2351,51 +2399,54 @@ const pipeSvg = (t, wet) => {
     : `<svg viewBox="0 0 64 64"><path d="M22,0 L42,0 L42,22 L64,22 L64,42 L22,42 Z" fill="${c}"/><path d="M27,0 L37,0 L37,27 L64,27 L64,37 L27,37 Z" fill="${w}"/><rect x="18" y="4" width="28" height="6" rx="2" fill="#475569"/><rect x="54" y="18" width="6" height="28" rx="2" fill="#475569"/></svg>`;
 };
 function startPipe() {
-  bp = newPipes();
-  rot = bp.map(([, a]) => (a + (1 + Math.floor(Math.random() * 3)) * 90) % 360);
-  par = 4 + bp.reduce((n, [k, a, on], i) => n + (!on ? 0 : k === 'I' ? (rot[i] - a) / 90 & 1 : ((a - rot[i]) / 90 % 4 + 4) % 4), 0);
-  moves = 0; fixed = false; $('lpGrid').innerHTML = '';
-  $('lpMoves').textContent = `Moves 0, coin within ${par}`;
-  $('lpMsg').textContent = 'Tap the yellow pipes to turn them until water flows.';
+  do {
+    bp = newPipes(size);
+    rot = bp.map(([, a]) => (a + (1 + Math.floor(Math.random() * 3)) * 90) % 360);
+  } while (flow().done);
+  par = (size === 3 ? 4 : 8) + bp.reduce((n, [k, a, on], i) => n + (!on ? 0 : k === 'I' ? (rot[i] - a) / 90 & 1 : ((a - rot[i]) / 90 % 4 + 4) % 4), 0);
+  moves = 0; fixed = false; $('lpGrid').innerHTML = ''; $('lpGrid').classList.toggle('grid4', size === 4);
+  $('lpNew').textContent = 'New puzzle';
+  $('lpMsg').textContent = size === 3 ? 'Turn the yellow pipes until water runs to the garden.' : 'Bigger one, no hints. Find any route to the garden.';
   drawPipe();
 }
 function drawPipe() {
-  const g = $('lpGrid');
-  if (!g.children.length) g.innerHTML = bp.map(([t, , on], i) => `<button type="button" data-p="${i}" ${on ? '' : 'disabled aria-label="Spare pipe"'}><span class="pipe">${pipeSvg(t, false)}</span>${on ? `<span class="drip">${ic('droplet')}</span>` : ''}</button>`).join('');
+  const g = $('lpGrid'), {wet} = flow(), hints = size === 3;
+  $('lpMoves').textContent = `Moves ${moves}, coin within ${par}`;
+  if (!g.children.length) g.innerHTML = bp.map((_, i) => `<button type="button" data-p="${i}"><span class="pipe"></span></button>`).join('');
   bp.forEach(([t, , on], i) => {
-    const ok = aligned(i), b = g.children[i];
-    b.className = 'cell ' + (!on ? 'aux' : fixed || ok ? 'fixed' : 'leak');
-    b.firstElementChild.style.transform = `rotate(${rot[i]}deg)`;
-    if (!on) return;
-    b.setAttribute('aria-label', `Pipe ${i + 1}, ${ok ? 'connected' : 'leaking'}`);
-    b.lastElementChild.hidden = ok;
-    if (fixed) b.firstElementChild.innerHTML = pipeSvg(t, true);
+    const b = g.children[i], pipe = b.firstElementChild, has = wet.includes(i), spare = hints && !on, turn = hints && !aligned(i);
+    b.className = 'cell ' + (spare ? 'aux' : turn ? 'leak' : has ? 'fixed' : '');
+    b.disabled = spare;
+    b.setAttribute('aria-label', spare ? 'Spare pipe' : `${t === 'I' ? 'Straight' : 'Corner'} pipe, row ${Math.floor(i / size) + 1} column ${i % size + 1}, ${turn ? 'needs turning' : has ? 'water running' : 'dry'}`);
+    if (pipe.dataset.wet !== String(has)) { pipe.dataset.wet = has; pipe.innerHTML = pipeSvg(t, has); }
+    pipe.style.transform = `rotate(${rot[i]}deg)`;
   });
 }
 $('lpGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-p]'); if (!b || b.disabled || fixed) return;
   if (!moves) gameStart = performance.now();
   rot[b.dataset.p] += 90; moves++;
-  $('lpMoves').textContent = `Moves ${moves}, coin within ${par}`;
-  if (bp.every((_, i) => aligned(i))) {
+  if (flow().done) {
     fixed = true;
-    $('lpMsg').textContent = `Fixed in ${moves} moves. ` + record('pipe', took()) + gameOver('pipe', 15, moves <= par ? 1 : 0, 'Leaky pipes');
-    drawPipe();
-  } else drawPipe();
+    $('lpMsg').textContent = `Water's running, in ${moves} moves. ` + (size === 4 ? record('pipe', took()) : '') + gameOver('pipe', 15, moves <= par ? 1 : 0, 'Leaky pipes');
+    $('lpNew').textContent = 'Next puzzle';
+  }
+  drawPipe();
 });
-$('lpNew').onclick = startPipe;
+$('lpNew').onclick = () => { if (fixed) size = 4; startPipe(); };
 
 // solar align
-const times = ['Dawn','Morning','Noon','Afternoon','Dusk'], tilt = [-40,-20,0,20,40];
+const times = ['Dawn','Morning','Noon','Evening','Dusk'], tilt = [-40,-20,0,20,40];
 let sun = 2, pan = 2, ray = 1, bat = 0, wait = false, sunTimer = null, hitTimer = null;
 function stopSun() { clearInterval(sunTimer); clearTimeout(hitTimer); }
-// The sun crosses the sky, one step every 1.5 seconds
-function moveSun() { clearInterval(sunTimer); sunTimer = setInterval(() => { if (!wait) { sun = (sun + 1) % 5; drawSolar(); } }, 1500); }
+// The sun crosses the sky, a little faster with every ray
+function moveSun() { clearInterval(sunTimer); sunTimer = setInterval(() => { if (!wait) { sun = (sun + 1) % 5; drawSolar(); } }, 1850 - ray * 200); }
 function nextSun() { let n = Math.floor(Math.random() * 5); if (n === sun) n = (n + 2) % 5; sun = n; }
+const solarTip = () => ray === 1 ? 'Tap the sky to move the panel under the sun, then catch the ray.' : 'The sun is moving faster now.';
 function startSolar() {
   stopSun(); ray = 1; bat = 0; pan = 2; wait = false; gameStart = performance.now(); nextSun(); moveSun();
   $('spCtl').hidden = false; $('spEnd').hidden = true;
-  $('spMsg').textContent = 'The sun keeps moving. Get the panel under it, then catch the ray.';
+  $('spMsg').textContent = solarTip();
   drawSolar();
 }
 function drawSolar() {
@@ -2403,6 +2454,7 @@ function drawSolar() {
   $('spSun').innerHTML = times.map((t, i) => `<div class="s${i === sun ? ' on' : ''}">${i === sun ? '<span class="sunb"></span>' : '<span class="dim"></span>'}${t}</div>`).join('');
   $('spPanels').innerHTML = times.map((_, i) => `<div class="panelw">${i === pan ? `<div class="panel${pan === sun ? ' hit' : ''}" style="transform:rotate(${tilt[i]}deg)"></div><div class="pole"></div>` : ''}</div>`).join('');
 }
+$('spSky').onclick = e => { const r = $('spSun').getBoundingClientRect(); if (!wait) { pan = Math.max(0, Math.min(4, Math.floor((e.clientX - r.left) / r.width * 5))); drawSolar(); } };
 $('spL').onclick = () => { if (!wait) { pan = Math.max(0, pan - 1); drawSolar(); } };
 $('spR').onclick = () => { if (!wait) { pan = Math.min(4, pan + 1); drawSolar(); } };
 $('spCatch').onclick = () => {
@@ -2411,7 +2463,7 @@ $('spCatch').onclick = () => {
   wait = true; clearInterval(sunTimer); bat += 20; $('spMsg').textContent = `Direct hit. Battery at ${bat}%.`; drawSolar();
   hitTimer = setTimeout(() => {
     if (++ray > 5) { $('spCtl').hidden = true; $('spEnd').hidden = false; $('spEndD').textContent = 'You caught all 5 rays. ' + record('solar', took()) + gameOver('solar', 15, 1, 'Solar align'); return; }
-    nextSun(); wait = false; moveSun(); $('spMsg').textContent = 'The sun keeps moving. Get the panel under it, then catch the ray.'; drawSolar();
+    nextSun(); wait = false; moveSun(); $('spMsg').textContent = solarTip(); drawSolar();
   }, 450);
 };
 $('spAgain').onclick = startSolar;

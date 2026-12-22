@@ -300,49 +300,79 @@ const T = {
   async pipes() {
     const p = await pg();
     await p.click('[data-game="pipe"]');
+    // Finds a route by trying every pipe in every direction, then taps it into place
+    const solve = () =>
+      p.evaluate(() => {
+        const cells = [...document.querySelectorAll('#lpGrid .cell')], n = Math.sqrt(cells.length);
+        const turned = (b) => Math.round(parseFloat(b.firstElementChild.style.transform.slice(7)) / 90) % 4;
+        const walk = (i, from, seen) => {
+          if (seen.has(i)) return null;
+          for (let r = 0; r < 4; r++) {
+            if (cells[i].disabled && r !== turned(cells[i])) continue;
+            const ends = (cells[i].querySelector('path') ? [0, 1] : [0, 2]).map((s) => (s + r) % 4);
+            if (!ends.includes(from)) continue;
+            const out = ends[0] === from ? ends[1] : ends[0], row = Math.floor(i / n), col = i % n;
+            if (i === n * n - 1 && out === 2) return [[i, r]];
+            const next = [row ? i - n : -1, col < n - 1 ? i + 1 : -1, row < n - 1 ? i + n : -1, col ? i - 1 : -1][out];
+            const rest = next < 0 ? null : walk(next, (out + 2) % 4, new Set([...seen, i]));
+            if (rest) return [[i, r], ...rest];
+          }
+          return null;
+        };
+        const route = walk(0, 0, new Set());
+        for (const [i, r] of route) while (!/Water's/.test(document.querySelector('#lpMsg').textContent) && turned(cells[i]) !== r) cells[i].click();
+        return [n, !!route];
+      });
+    for (let i = 0; i < 40 && (await p.locator('#lpGrid .leak').count()); i++) await p.locator('#lpGrid .leak').first().click();
+    ok(/Water's/.test(await p.tx('#lpMsg')), 'turning every yellow pipe solves the first puzzle');
+    await p.reload();
+    await p.evaluate(() => localStorage.clear());
+    await p.reload();
+    await p.click('[data-game="pipe"]');
     for (let g = 0; g < 4; g++) {
-      for (let r = 0; r < 30; r++) {
-        const l = p.locator('#lpGrid .leak');
-        if (!(await l.count())) break;
-        await l.first().click();
-      }
-      const m = await p.tx('#lpMsg');
-      ok(g < 3 ? /15 pts and 1 coin/.test(m) && /best/i.test(m) : /Practice/.test(m), 'pipe ' + (g + 1) + ': ' + m + ' ' + (await p.tx('#lpMoves')));
+      const [n] = await solve(), m = await p.tx('#lpMsg');
+      ok(n === (g ? 4 : 3), `puzzle ${g + 1} is ${n}x${n}`);
+      ok(g < 3 ? /\+15 pts/.test(m) : /Practice/.test(m), `pipe ${g + 1}: ${m} ${await p.tx('#lpMoves')}`);
+      if (g) ok((await p.evaluate(() => document.querySelectorAll('#lpGrid .fixed').length)) >= 7, 'water shows in the pipes');
       await p.click('#lpNew');
     }
-    const s = await p.S();
-    ok(s.lifetime === 45, '3 paid rounds');
+    ok((await p.S()).lifetime === 45, '3 paid rounds');
+    // The puzzle maker never hands out a solved or impossible puzzle
+    let bad = 0;
+    for (let k = 0; k < 40; k++) {
+      if (/Water's/.test(await p.tx('#lpMsg'))) bad++;
+      if (!(await solve())[1]) bad++;
+      await p.click('#lpNew');
+    }
+    ok(!bad, '40 more puzzles can all be solved');
     await p.keyboard.press('Escape');
     ok((await p.locator('[data-game="pipe"] .pay').innerText()) === 'Practice only', 'card says practice');
   },
   async recycle() {
-    const src = fs.readFileSync(page, 'utf8');
-    const items = eval(src.match(/const sortItems = (\[[\s\S]*?\n\]);/)[1]);
+    const items = eval(fs.readFileSync(page, 'utf8').match(/const sortItems = (\[[\s\S]*?\n\]);/)[1]);
+    ok(items.every((x) => x[3]) && items.filter((x) => x[4]).length >= 4, 'every item says why');
     const p = await pg();
     await p.click('[data-game="recycle"]');
-    for (let i = 0; i < 8; i++) {
-      const n = await p.tx('#rrName');
-      await p.click(`[data-bin="${items.find((x) => x[1] === n)[2]}"]`);
-      if (i === 3) {
-        await p.click('[data-tab="pipe"]');
-        await p.click('[data-tab="recycle"]');
-        await p.waitForTimeout(900);
-        ok((await p.tx('#rrNum')) === 'Item 1 of 8', 'no stale timer');
-        i = -1;
-        items.done = (items.done || 0) + 1;
-        if (items.done > 1) {
-          break;
-        }
-      }
-      await p.waitForTimeout(750);
-      if (items.done && i === 2) ((i = 3), (items.skip = 1));
+    const play = async (right) => {
+      const n = await p.tx('#rrName'), item = items.find((x) => x[1] === n);
+      await p.click(`[data-bin="${right ? item[2] : item[2] === 'trash' ? 'compost' : 'trash'}"]`);
+      ok((await p.tx('#rrFb')).includes(item[3]), `${n}: ${await p.tx('#rrFb')}`);
+      await p.waitForTimeout(350);
+      return item;
+    };
+    await play(true);
+    await p.click('[data-tab="pipe"]');
+    await p.click('[data-tab="recycle"]');
+    await p.waitForTimeout(2200);
+    ok((await p.tx('#rrNum')) === 'Item 1 of 8', 'no stale timer');
+    const hard = [];
+    for (let k = 0; k < 8; k++) {
+      hard.push((await play(k !== 7))[4] || 0);
+      await p.click('#rrCard'); // a tap skips the explanation
     }
-    for (let k = 0; k < 8 && (await p.isVisible('#rrCard')); k++) {
-      const n = await p.tx('#rrName');
-      await p.click(`[data-bin="${items.find((x) => x[1] === n)[2]}"]`);
-      await p.waitForTimeout(760);
-    }
-    ok((await p.tx('#rrEnd')).includes('+16 pts and 1 coin'), 'recycle ' + (await p.tx('#rrEnd')));
+    ok(hard.join('') === '00001111', 'clear items first, tricky ones last');
+    const end = await p.tx('#rrEnd');
+    ok(end.includes('+14 pts and 1 coin') && end.includes('To remember: '), 'recycle ' + end);
   },
   async vampire() {
     const p = await pg();
@@ -360,6 +390,10 @@ const T = {
     }
     await p.waitForTimeout(300);
     ok(/\+25 pts and 1 coin/.test(await p.tx('#vpMsg')), await p.tx('#vpMsg'));
+    ok(!(await p.locator('#vpGrid .vamp').count()), 'nothing left to tap');
+    await p.click('#vpStart');
+    await p.locator('#vpGrid .keep').first().click({ timeout: 9000 });
+    ok(/has to stay on/.test(await p.tx('#vpMsg')), await p.tx('#vpMsg'));
   },
   async solar() {
     const p = await pg();
@@ -374,7 +408,8 @@ const T = {
           await p.click('#spCatch');
           break;
         }
-        await p.keyboard.press(s < q ? 'ArrowLeft' : 'ArrowRight');
+        if (i % 2) await p.locator('#spSun .s').nth(s).click(); // tap the sky
+        else await p.keyboard.press(s < q ? 'ArrowLeft' : 'ArrowRight');
       }
       await p.waitForTimeout(550);
     }
