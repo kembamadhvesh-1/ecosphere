@@ -4,6 +4,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 
 ## Features
 
+- A 4-step tutorial on the first visit, with a Skip button. **Show tutorial** in the footer opens it again.
 - Four pages: Today (your tree and habits), Forest, Games and Progress. Each has its own address, such as `#forest`.
 - 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks (from 7 days on, one missed day a week is forgiven)
 - A weekly goal: one habit on 2 to 7 days, for 5 coins

@@ -1291,6 +1291,63 @@ function showPage() {
 }
 addEventListener('hashchange', showPage);
 
+/* ---------- tutorial ---------- */
+// Opens by itself on the first visit, until it's finished or skipped. "Show tutorial" in the footer opens it again.
+const TOUR_KEY = 'ecosphere.tour';
+const tour = [
+  {at:'#tree,.soil', short:'.soil', title:'Welcome, this is your tree', text:"Every eco habit you log gives it points. At 100 points it's fully grown.", art:() => svg1},
+  {at:'#habits>:nth-child(-n+2)', title:'Log what you really did', text:'Tap a habit each time you do it, up to 3 times a day. Tapped the wrong one? Press Undo.', art:() => svg2},
+  {at:'#nav a[href="#forest"]', title:'Fill your forest', text:'Full trees are planted here and pay coins. Spend them in the shop on new trees and pets.', art:() => svg3},
+  {at:'#nav a[href="#games"],#nav a[href="#progress"]', title:'Play and see your progress', text:'Games give extra points. Progress shows your week, your badges and the standings.', art:() => trees.oak.svg}
+];
+let tourStep = 0;
+// The smallest box around everything a step points at. Short screens have no room for the tree and the card, so there only the soil lights up.
+function tourBox() {
+  const s = tour[tourStep], all = [...document.querySelectorAll(innerHeight < 640 && s.short || s.at)].map(e => e.getBoundingClientRect()), pad = 6;
+  const side = (k, far) => Math[far ? 'max' : 'min'](...all.map(r => r[k])) + (far ? pad : -pad);
+  const x = Math.max(4, side('left')), y = Math.max(4, side('top'));
+  return {x, y, w:Math.min(innerWidth - 4, side('right', true)) - x, h:side('bottom', true) - y};
+}
+function placeTour() {
+  const W = innerWidth, H = innerHeight, gap = 12, card = $('tCard'), cw = card.offsetWidth, ch = card.offsetHeight, b = tourBox();
+  const keep = (v, max) => Math.max(gap, Math.min(v, max - gap));
+  let x = keep(b.x + b.w / 2 - cw / 2, W - cw), y;
+  if (b.y + b.h + gap + ch + gap <= H) y = b.y + b.h + gap;
+  else if (b.y - gap - ch >= gap) y = b.y - gap - ch;
+  else if (b.x + b.w + gap + cw + gap <= W) { x = b.x + b.w + gap; y = keep(b.y, H - ch); }
+  else y = H - ch - gap;
+  Object.assign(card.style, {left:x + 'px', top:y + 'px'});
+  Object.assign($('tSpot').style, {left:b.x + 'px', top:b.y + 'px', width:b.w + 'px', height:Math.min(b.h, H - 4 - b.y) + 'px'});
+}
+function showStep(n) {
+  tourStep = n;
+  const s = tour[n], last = n === tour.length - 1;
+  $('tNum').textContent = `Step ${n + 1} of ${tour.length}`; $('tT').textContent = s.title; $('tD').textContent = s.text; $('tArt').innerHTML = s.art();
+  if (!n && document.activeElement === $('tBack')) $('tNext').focus();
+  $('tBack').hidden = !n; $('tSkip').hidden = last; $('tNext').textContent = last ? 'Start growing' : 'Next';
+  // Bring the lit part into view, with room for the card under it
+  scrollTo(0, 0);
+  const b = tourBox(), need = b.h + 12 + $('tCard').offsetHeight;
+  if (b.y + b.h > innerHeight + 8) scrollBy(0, b.y - Math.max(innerHeight > 480 ? 112 : 12, (innerHeight - need) / 2));
+  placeTour();
+}
+function startTour() {
+  if (document.body.dataset.on !== 'today') { location.hash = 'today'; showPage(); }
+  open('dTour'); showStep(0);
+}
+$('tourBtn').onclick = startTour;
+$('tNext').onclick = () => { if (tourStep < tour.length - 1) showStep(tourStep + 1); else $('dTour').close(); };
+$('tBack').onclick = () => showStep(tourStep - 1);
+$('dTour').addEventListener('close', () => { scrollTo(0, 0); try { localStorage.setItem(TOUR_KEY, 'done'); } catch {} });
+for (const what of ['resize', 'scroll']) addEventListener(what, () => { if ($('dTour').open) placeTour(); });
+function firstTour() {
+  let seen = null;
+  try { seen = localStorage.getItem(TOUR_KEY); } catch {}
+  if (seen || example || S.lifetime || document.body.dataset.on !== 'today') return;
+  startTour();
+  document.fonts?.ready.then(() => { if ($('dTour').open) placeTour(); });
+}
+
 /* ---------- week + badges ---------- */
 let weekPick = 6; // 0 = six days ago, 6 = today
 const lastWeek = () => Array.from({length:7}, (_, i) => { const d = daysAgo(6 - i); return {d, log:S.log[dayStr(d)] || {pts:0, h:{}, g:{}, x:[]}}; });
@@ -2127,7 +2184,7 @@ addEventListener('storage', e => { if (e.key === KEY && !example) location.reloa
 levelUp(); checkBadges();
 if (S.lifetime) save();
 render();
-document.body.dataset.on = 'today'; showPage();
+document.body.dataset.on = 'today'; showPage(); firstTour();
 if (example) $('exampleBar').hidden = false; else initCloud();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline mode unavailable', e));
 }
