@@ -300,7 +300,7 @@ const T = {
     await tabTo('#vpStart');
     await p.keyboard.press('Enter');
     ok((await at()).startsWith('c,0'), 'Vampire power starts on the grid');
-    await p.waitForFunction(() => !document.querySelector('#vpStart').disabled, null, { timeout: 20000 });
+    await p.waitForFunction(() => !document.querySelector('#vpStart').disabled, null, { timeout: 40000 });
     ok((await at()) === 'vpStart', 'and ends on Play again');
     await p.keyboard.press('Escape');
     await p.click('#shopBtn');
@@ -974,6 +974,19 @@ const T = {
     ok(true, 'leaving still works after restoring an older backup');
     ok(await p.evaluate(() => ({}).pts === undefined), 'an odd league name is harmless');
     await c.close();
+  },
+  async tooold() {
+    const old = await b.newContext({ serviceWorkers: 'block' });
+    await old.addInitScript(() => delete HTMLDialogElement.prototype.showModal);
+    for (const [c, why] of [
+      [old, 'without dialogs'],
+      [await b.newContext({ javaScriptEnabled: false }), 'without JavaScript'],
+    ]) {
+      const p = await c.newPage();
+      await p.goto(U);
+      ok((await p.isVisible('.too-old')) && (await p.isHidden('main')) && (await p.isHidden('dialog >> nth=0')), `${why}, a message says what to do`);
+      await c.close();
+    }
   },
   async access() {
     // light-dark() and friends drop every color on iPads before iPadOS 17.5

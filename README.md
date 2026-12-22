@@ -21,7 +21,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 
 There's no build step. Put the folder on any web host, or run `python3 -m http.server` in it and open http://localhost:8000. Opening `index.html` directly also works, but without the image model and offline mode.
 
-Works in Chrome 109 (January 2023) and newer. On iPads it should work from iPadOS 15.4, but that hasn't been tried on a real one.
+Works in Chrome 88 (January 2021) and newer. On iPads it should work from iPadOS 15.4, but that hasn't been tried on a real one. Older browsers show a message instead of a broken page.
 
 Progress is saved in the browser's localStorage, so it stays on one device. To move it, open your profile and use **Download backup** and **Restore backup**. On an iPad, a Home Screen app keeps its own progress, separate from Safari, so restore a backup there after you add it.
 
