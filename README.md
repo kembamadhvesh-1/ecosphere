@@ -4,13 +4,57 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 
 ## Features
 
-- 15 habits to log, a 5-stage growing tree, levels, coins and daily streaks
-- Daily photo challenge, checked on the device (the photo is never uploaded)
-- Eco facts and a 5-question daily quiz
-- 4 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align
+- 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks (from 7 days on, one missed day a week is forgiven)
+- A weekly goal: one habit on 2 to 7 days, for 5 coins
+- A points chart for the last 7 days or 8 weeks, 21 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
+- 12 rotating daily photo challenges, checked on the device by an image model (the photo is never uploaded)
+- 30 eco facts with sources and a daily quiz: 5 of 40 questions, no repeats within 8 days
+- 4 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align. The first 3 rounds of each pay every day.
 - Shop with 12 trees and 8 pets, 4 biomes and profile titles
-- Student and school-league standings (other players are sample players)
+- 6 wild animals that move in as the forest gets bigger and more mixed
+- Personal bests in every game, and a sourced fact for each
+- A weekly report to print or save as a PDF, and a page for teachers (**About and for teachers** in the footer)
+- `?example` at the end of the address opens an example forest after 60 days. It never touches the real save.
+- Works offline, can be added to the Home Screen, and progress can be backed up to a file
+- Shared student and school-league standings (needs Firebase, see below)
 
 ## Run it
 
-Open `index.html` in a browser. There's no build step. Progress is saved in the browser's localStorage, so it stays on one device.
+There's no build step. Put the folder on any web host, or run `python3 -m http.server` in it and open http://localhost:8000. Opening `index.html` directly also works, but without the image model and offline mode.
+
+Works in Chrome 88 (January 2021) and newer. On iPads it should work from iPadOS 15.4, but that hasn't been tried on a real one. Older browsers show a message instead of a broken page.
+
+Progress is saved in the browser's localStorage, so it stays on one device. To move it, open your profile and use **Download backup** and **Restore backup**. On an iPad, a Home Screen app keeps its own progress, separate from Safari, so restore a backup there after you add it.
+
+## Try it on an iPad
+
+These are the things only a real iPad can show:
+
+1. Open the site in Safari, log a habit, then use **Share > Add to Home Screen**. The Home Screen app starts with its own empty forest, so move progress over with a backup.
+2. Open **Add photo proof**. It should offer the camera and the photo library.
+3. Turn on Airplane Mode and open the app again. It should still load.
+4. Play Solar align and Vampire power with your fingers, and turn the iPad during a round.
+5. Try dark mode, and **Print report** under Your week.
+
+## Files
+
+- `index.html`: the whole app. `DAILY_LIMIT` sets how often a habit or game pays each day, and `treePay` how many coins a full tree pays.
+- `photo-check/`: the image model, MobileNet v1 0.50 from TensorFlow.js (Apache 2.0), with weights compressed to 16 bits
+- `fonts/`: Figtree and Pixelify Sans (SIL Open Font License), kept here so the app needs no other site
+- `tests/`: browser tests, see `tests/README.md`
+- `sw.js`, `manifest.webmanifest`, `icons/`: offline mode and Home Screen icon
+
+## Shared leaderboard (Firebase)
+
+The standings use a free Firebase project. Until it's set up, the standings show only you.
+
+1. Go to https://console.firebase.google.com and create a project (Google Analytics can be off).
+2. **Build > Authentication > Get started > Sign-in method:** turn on **Anonymous**.
+3. **Build > Firestore Database > Create database:** pick a location and start in production mode.
+4. **Firestore > Rules:** paste in `firestore.rules` from this repo and publish.
+5. **Project settings > Your apps:** add a Web app, then copy its `firebaseConfig` object.
+6. In `index.html`, replace `null` in `const FIREBASE_CONFIG = null;` with that object, the part from `{` to `}`.
+
+That's all. The rules and the whole flow (sign in, save, live updates, turning sharing off) were tested against Firebase's own emulator.
+
+The web config isn't a secret; the rules decide who can write. Each browser signs in anonymously and can only edit its own row. Nobody is listed until they tick **Join the shared leaderboard** in their profile, and unticking it deletes their entry. Restoring a backup on another device doesn't join again, so untick it on the old device first if you're moving. Others see a made-up nickname such as "Mossy Otter 42", never the display name or pledge, and the rules refuse any other kind of name. A league name is typed by students, so it only shows to others once 3 of its members have joined; you can delete a bad entry under **Firestore > Data > players**. The list shows the top 300, and league totals count those 300. Points are reported by the browser, so a determined player could fake a score.

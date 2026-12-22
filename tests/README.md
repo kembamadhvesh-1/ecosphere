@@ -1,0 +1,14 @@
+# Tests
+
+These open the app in Chromium and check habits, undo, levels, old and damaged saves, midnight, time zones, fast taps, the weekly goal, coming back after a break, the quiz, daily challenges, shop, backups, wildlife, all 4 games, offline mode, updates, the leaderboard (with a stand-in for Firebase), keyboard-only play, accessibility and screen widths from 320 to 1440 px.
+
+```
+cd tests
+npm install
+npx playwright install chromium
+npm test
+```
+
+Run only some of them with their names: `node app.mjs habits,shop`.
+
+The photo check test is skipped unless `PHOTOS` points to a folder with the 1,000 images from https://github.com/EliSchwartz/imagenet-sample-images. They aren't in this repo because of their size.

@@ -1,0 +1,1176 @@
+// Opens EcoSphere in a real browser and checks that it works. See README.md in this folder.
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { createServer } from 'http';
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url),
+  { chromium } = require('playwright');
+const root = path.resolve(import.meta.dirname, '..'),
+  page = path.join(root, 'index.html'),
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ecosphere-'));
+const only = process.argv[2],
+  photos = process.env.PHOTOS;
+let bad = 0;
+const ok = (c, m) => {
+  if (!c) bad++;
+  console.log((c ? 'ok   ' : 'FAIL ') + m);
+};
+// A small web server for the app. `change` can edit the page, like a new deploy would.
+const kinds = {
+  html: 'text/html',
+  js: 'text/javascript',
+  json: 'application/json',
+  webmanifest: 'application/json',
+  svg: 'image/svg+xml',
+  png: 'image/png',
+  woff2: 'font/woff2',
+};
+const serve = (change = (x) => x, hang = () => false) =>
+  new Promise((done) => {
+    const server = createServer((req, res) => {
+      if (hang()) return;
+      const name = decodeURIComponent(req.url.split('?')[0]),
+        file = path.join(root, name === '/' ? 'index.html' : name);
+      if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+        res.writeHead(404);
+        return res.end();
+      }
+      const body = fs.readFileSync(file);
+      res.writeHead(200, { 'content-type': kinds[path.extname(file).slice(1)] || 'text/plain', 'cache-control': 'public, max-age=0' });
+      res.end(name === '/' ? change(body.toString()) : body);
+    }).listen(0, () => done({ server, url: `http://localhost:${server.address().port}/` }));
+  });
+const main = await serve(),
+  U = main.url;
+const b = await chromium.launch();
+const day = (n = 0, at = new Date()) => {
+  const d = new Date(at);
+  d.setDate(d.getDate() - n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+async function pg(state, o = {}) {
+  const c = await b.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: o.sw ? 'allow' : 'block', acceptDownloads: true, ...o.ctx });
+  const p = await c.newPage();
+  p.on('pageerror', (e) => {
+    bad++;
+    console.log('FAIL pageerror', e.message);
+  });
+  if (o.time) await p.clock.install({ time: o.time });
+  if (state)
+    await p.addInitScript((s) => {
+      if (!sessionStorage.x) {
+        localStorage.setItem('ecosphere.v1', s);
+        sessionStorage.x = 1;
+      }
+    }, JSON.stringify(state));
+  await p.goto(U);
+  p.S = () => p.evaluate(() => JSON.parse(localStorage.getItem('ecosphere.v1')));
+  p.tx = (s) => p.locator(s).innerText();
+  return p;
+}
+const T = {
+  async habits() {
+    const p = await pg();
+    ok(await p.isVisible('#stageHint'), 'first-run hint');
+    const h = p.locator('[data-h="1"]');
+    await h.click();
+    let s = await p.S();
+    ok(s.points === 15 && s.streak === 1 && s.badges.includes('first') && s.coins === 5, 'log pays 15, badge 5 coins');
+    ok(!(await p.isVisible('#stageHint')), 'hint gone');
+    await p.getByRole('button', { name: 'Undo' }).click();
+    s = await p.S();
+    ok(
+      s.points === 0 &&
+        s.streak === 0 &&
+        s.lifetime === 0 &&
+        s.coins === 0 &&
+        !s.badges.length &&
+        !Object.values(s.log).some((l) => l.pts || Object.keys(l.h).length),
+      'undo restores all',
+    );
+    for (let i = 0; i < 4; i++) await h.click({ force: true });
+    s = await p.S();
+    ok(s.points === 45, '4th tap does not count ' + s.points);
+    ok((await h.innerText()).includes('Done') && (await h.getAttribute('aria-disabled')) === 'true', 'shows Done');
+    ok((await p.tx('#weekDay')).includes('Walked or biked ×3'), 'week line');
+    ok((await p.tx('#weekSum')).startsWith('45 points'), 'week sum');
+  },
+  async level() {
+    const p = await pg({
+      points: 95,
+      lifetime: 95,
+      level: 4,
+      coins: 0,
+      trees: ['oak'],
+      activeTree: 'birch',
+      streak: 2,
+      lastAction: day(1),
+      badges: ['first'],
+    });
+    await p.locator('[data-h="1"]').click();
+    let s = await p.S();
+    ok(s.level === 5 && s.points === 10 && s.trees.at(-1) === 'birch' && s.streak === 3, 'level saved instantly');
+    ok((await p.tx('#stageName')).includes('Full birch'), 'full tree on show');
+    await p.getByRole('button', { name: 'Undo' }).click();
+    s = await p.S();
+    ok(s.level === 4 && s.points === 95 && s.trees.length === 1 && s.streak === 2, 'undo a level-up');
+    await p.waitForTimeout(3000);
+    ok(!(await p.isVisible('#dMile')), 'no milestone after undo');
+    await p.locator('[data-h="1"]').click();
+    await p.waitForTimeout(3200);
+    ok((await p.isVisible('#dMile')) && (await p.tx('#mT')).includes('Solar Champion'), 'milestone');
+    await p.click('#dMile [data-close]');
+    await p.reload();
+    s = await p.S();
+    ok(s.level === 5 && s.points === 10, 'survives reload');
+  },
+  async old() {
+    const p = await pg({
+      points: 30,
+      lifetime: 530,
+      level: 6,
+      coins: 9,
+      trees: ['oak', 'constructor'],
+      pets: ['bee'],
+      streak: 6,
+      lastAction: day(1),
+      league: 'Lincoln High Green Team',
+      avatar: 'constructor',
+      name: '<b>x</b>',
+      id: 'eco-abc',
+    });
+    let s = await p.S();
+    ok(s.lifetime === 530 && s.trees.length === 1 && s.league === '' && s.id === 'eco-abc', 'old save loads');
+    ok((await p.tx('#meName')) === '<b>x</b>', 'name escaped');
+    await p.locator('[data-h="0"]').click();
+    s = await p.S();
+    ok(s.streak === 7 && s.lifetime === 590 && s.coins === 9 + 5 + 10, '7-day bonus + badges ' + s.coins);
+    const q = await pg({ points: 0, lifetime: 10, streak: 9, lastAction: day(4) });
+    ok((await q.tx('#streak')).startsWith('0-day'), 'broken streak shows 0');
+    await q.locator('[data-h="0"]').click();
+    ok((await q.S()).streak === 1, 'restarts at 1');
+  },
+  async midnight() {
+    const p = await pg(
+      { points: 0, lifetime: 10, streak: 3, lastAction: '2026-07-10', log: {} },
+      { time: new Date('2026-07-11T23:58:00-04:00'), ctx: { timezoneId: 'America/New_York' } },
+    );
+    const a = await p.tx('#chTitle');
+    for (let i = 0; i < 3; i++) await p.locator('[data-h="0"]').click();
+    ok((await p.tx('#streak')) === '4-day streak', 'streak 4');
+    await p.clock.runFor(5 * 60 * 1000);
+    const c = await p.tx('#chTitle');
+    ok(a !== c, 'challenge rolls over: ' + a + ' > ' + c);
+    ok(!(await p.locator('[data-h="0"]').innerText()).includes('Done'), 'limits reset');
+    await p.locator('[data-h="0"]').click();
+    ok((await p.tx('#streak')) === '5-day streak', 'streak 5');
+    await p.click('#quizBtn');
+    ok((await p.locator('.q').count()) === 5, '5 questions');
+  },
+  async goal() {
+    const bike = { pts: 15, h: { bike: 1 }, g: {}, x: [] };
+    const p = await pg(
+      { lifetime: 100, coins: 0, log: { '2026-07-10': bike, '2026-07-11': bike } },
+      { time: new Date('2026-07-11T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York', viewport: { width: 390, height: 844 } } },
+    );
+    const set = async (h, n) => {
+      await p.click('#goalBtn');
+      await p.selectOption('#gHabit', h);
+      await p.selectOption('#gDays', n);
+      await p.click('#gSave');
+    };
+    const day = () => p.clock.fastForward(24 * 3600 * 1000);
+    const coins = async () => (await p.S()).coins;
+    await set('bike', '2');
+    ok(/1 of 2/.test(await p.tx('#goalBtn')), 'only days since the goal was set count');
+    await p.click('[data-h="1"]');
+    ok(/1 of 2/.test(await p.tx('#goalBtn')), 'twice in one day is still one day');
+    await day();
+    const before = await coins();
+    await p.click('[data-h="1"]');
+    ok((await coins()) - before >= 5 && /Goal reached/.test(await p.tx('#goalBtn')), 'reaching it pays 5 coins');
+    await p.click('.toast button');
+    ok((await coins()) === before && /1 of 2/.test(await p.tx('#goalBtn')), 'undo takes it back');
+    await p.click('[data-h="1"]');
+    await set('recycle', '2');
+    await p.click('[data-h="0"]');
+    await day();
+    const again = await coins();
+    await p.click('[data-h="0"]');
+    ok(/Goal reached/.test(await p.tx('#goalBtn')) && (await coins()) === again, 'a second goal in the same week pays nothing');
+    for (let i = 0; i < 5; i++) await day();
+    ok(/0 of 2/.test(await p.tx('#goalBtn')), 'a new week starts by itself');
+    await p.locator('.habit').last().scrollIntoViewIfNeeded();
+    await p.locator('#follow.on').waitFor({ timeout: 5000 });
+    ok(true, 'progress follows along by the habits');
+    await p.evaluate(() => scrollTo(0, 0));
+    await p.locator('#follow:not(.on)').waitFor({ state: 'attached', timeout: 5000 });
+    ok(true, 'and hides next to the tree');
+    await p.click('#goalBtn');
+    await p.click('#gOff');
+    ok(/Set a goal/.test(await p.tx('#goalBtn')), 'the goal can be removed');
+  },
+  async back() {
+    const log = { pts: 30, h: { recycle: 2, bike: 1 }, g: {}, x: [] };
+    const at = (st) => pg(st, { time: new Date('2026-07-20T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } });
+    const base = { lifetime: 900, points: 10, level: 9, name: 'Maya', stats: { best: 45 } };
+    let p = await at({ ...base, streak: 45, lastAction: '2026-07-18' });
+    ok(/keep your 45-day streak/.test(await p.tx('#backNote')), 'one missed day: the streak can be kept');
+    const top = () => p.locator('#habits').evaluate((x) => x.getBoundingClientRect().top + scrollY);
+    const y = await top();
+    await p.click('[data-h="0"]');
+    ok((await p.tx('#streak')) === '46-day streak' && (await p.S()).rest === '2026-07-19', 'and it goes on');
+    ok((await top()) === y, "the habits don't move after a tap");
+    await p.click('.toast button');
+    ok((await p.S()).rest === null && (await p.S()).streak === 45, 'undo gives the rest day back');
+    for (const [why, st] of [
+      ['a second miss in the same week', { streak: 45, lastAction: '2026-07-18', rest: '2026-07-15' }],
+      ['two missed days', { streak: 45, lastAction: '2026-07-17' }],
+      ['a short streak', { streak: 6, lastAction: '2026-07-18' }],
+    ]) {
+      p = await at({ ...base, ...st });
+      ok((await p.tx('#streak')) === '0-day streak', why + ' ends the streak');
+    }
+    p = await at({ ...base, streak: 6, lastAction: '2026-07-06', log: { '2026-07-06': log, '2026-07-01': log } });
+    ok(/Welcome back, Maya.*best is 45 days/.test(await p.tx('#backNote')), 'welcome back after two weeks');
+    await p.click('#spanBtn');
+    ok((await p.locator('#week button').count()) === 8 && /60 points from the last 8 weeks, 6 habits/.test(await p.tx('#weekSum')), 'last 8 weeks');
+    await p.click('#week [data-d="5"]');
+    ok(
+      /6\/30 to 7\/6: 6 habits. Most often: Recycled ×4, Walked or biked ×2/.test(await p.tx('#weekDay')),
+      'a week in words: ' + (await p.tx('#weekDay')),
+    );
+    await p.click('#spanBtn');
+    ok((await p.locator('#week button').count()) === 7, 'and back to 7 days');
+    p = await at(base);
+    ok(await p.isHidden('#spanBtn'), 'no weeks button without older days');
+  },
+  async quiz() {
+    const p = await pg();
+    const r = await p
+      .evaluate(() => {
+        let seen = [],
+          pos = [0, 0, 0];
+        const per = [];
+        for (let n = 20000; n < 20040; n++) {
+          const q = dailyQuizT(n);
+          per.push(q.map((x) => x.q));
+          q.forEach((x) => pos[x.a]++);
+        }
+        return { per, pos };
+      })
+      .catch(() => null);
+    await p.click('#quizBtn');
+    await p.click('#quizDone');
+    ok(await p.evaluate(() => document.querySelector('#dQuiz').contains(document.querySelector('.toast'))), 'toast sits inside dialog');
+    for (let i = 0; i < 5; i++) await p.locator('.q').nth(i).locator('button').first().click();
+    await p.click('#quizDone');
+    let s = await p.S();
+    ok(s.quizScore >= 0 && s.quizDate === day(), 'quiz scored ' + s.quizScore);
+    ok((await p.locator('.q .right').count()) === 5, 'answers marked');
+  },
+  async quizwin() {
+    const src = fs.readFileSync(page, 'utf8');
+    const pool = eval(src.match(/const quizPool = (\[[\s\S]*?\n\]);/)[1]);
+    ok(pool.length === 40 && pool.every((x) => x.o.length === 3 && new Set(x.o).size === 3), '40 questions');
+    const p = await pg();
+    await p.click('#quizBtn');
+    for (let i = 0; i < 5; i++) {
+      const t = (await p.locator('.q p').nth(i).innerText()).replace(/^\d\. /, '');
+      await p
+        .locator('.q')
+        .nth(i)
+        .getByRole('button', { name: pool.find((x) => x.q === t).o[0] })
+        .click();
+    }
+    await p.click('#quizDone');
+    const s = await p.S();
+    ok(s.quizScore === 5 && s.coins === 1 && s.stats.quiz === 1, 'perfect quiz pays');
+    const fn = new Function(
+      src.match(/const shuffle = .*/)[0] +
+        src.match(/const seeded = .*/)[0] +
+        'const quizPool=' +
+        JSON.stringify(pool) +
+        ';' +
+        src.match(/function dailyQuiz[\s\S]*?\n}/)[0].replace('n = dayNum()', 'n') +
+        'return dailyQuiz',
+    )();
+    let g = true,
+      pos = [0, 0, 0];
+    for (let n = 20000; n < 20400; n += 8) {
+      const a = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => fn(n + k));
+      if (new Set(a.map((x) => x.q)).size !== 40) g = false;
+      a.forEach((x) => {
+        pos[x.a]++;
+        if (pool.find((y) => y.q === x.q).o[0] !== x.o[x.a]) g = false;
+      });
+    }
+    ok(g, 'no repeats in 8 days, answers right');
+    console.log('     answer spread', pos.join('/'));
+  },
+  async focus() {
+    const p = await pg();
+    await p.focus('#quizBtn');
+    await p.keyboard.press('Enter');
+    ok((await p.evaluate(() => document.activeElement.id)) === 'qT', 'window title gets focus');
+    await p.keyboard.press('Escape');
+    ok((await p.evaluate(() => document.activeElement.id)) === 'quizBtn', 'focus returns to the button');
+    await p.click('#quizBtn');
+    await p.click('#quizJump');
+    await p.waitForTimeout(700);
+    ok(
+      await p.evaluate(() => {
+        const r = document.querySelector('#quizQs').getBoundingClientRect(),
+          d = document.querySelector('#dQuiz .db').getBoundingClientRect();
+        return Math.abs(r.top - d.top) < 40;
+      }),
+      'skip to questions',
+    );
+  },
+  // Every game from start to finish without a mouse or touch
+  async keyboard() {
+    const p = await pg();
+    const at = () =>
+      p.evaluate(() => document.activeElement.id || Object.entries(document.activeElement.dataset).join() || document.activeElement.tagName);
+    const start = async (g) => {
+      await p.focus(`[data-game=${g}]`);
+      await p.keyboard.press('Enter');
+    };
+    const tabTo = async (sel) => {
+      for (let i = 0; i < 40; i++) {
+        if (await p.evaluate((s) => document.activeElement.matches(s), sel)) return;
+        await p.keyboard.press('Tab');
+      }
+      throw new Error('cannot reach ' + sel);
+    };
+    await start('recycle');
+    await tabTo('[data-bin="recycle"]');
+    for (let i = 0; i < 40 && (await p.isHidden('#rrEnd')); i++) {
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(320);
+    }
+    ok((await at()) === 'rrAgain', 'Recycle rush ends on Play again');
+    await p.keyboard.press('Enter');
+    ok((await at()) === 'bin,recycle', 'and starts again on the bins');
+    await p.keyboard.press('Escape');
+    await start('solar');
+    await tabTo('#spCatch');
+    for (let i = 0; i < 400 && (await p.isHidden('#spEnd')); i++) {
+      const [sun, panel] = await p.evaluate(() =>
+        ['#spSun', '#spPanels'].map((s) => [...document.querySelector(s).children].findIndex((x) => x.querySelector('.sunb,.panel'))),
+      );
+      await p.keyboard.press(sun === panel ? 'Enter' : sun < panel ? 'ArrowLeft' : 'ArrowRight');
+      if (i === 0)
+        ok(/sun/i.test(await p.locator('#spSay').textContent()), 'the sun and panel are described: ' + (await p.locator('#spSay').textContent()));
+      await p.waitForTimeout(30);
+    }
+    ok((await at()) === 'spAgain', 'Solar align ends on Charge another');
+    await p.keyboard.press('Escape');
+    await start('pipe');
+    await tabTo('#lpGrid button');
+    const before = await p.evaluate(() => document.activeElement.ariaLabel);
+    await p.keyboard.press('Enter');
+    const after = await p.evaluate(() => document.activeElement.ariaLabel);
+    ok(before !== after && /opens (up|right|down|left) and/.test(after), 'a pipe says how it is turned: ' + after);
+    await p.keyboard.press('Escape');
+    await start('vampire');
+    await tabTo('#vpStart');
+    await p.keyboard.press('Enter');
+    ok((await at()).startsWith('c,0'), 'Vampire power starts on the grid');
+    await p.waitForFunction(() => !document.querySelector('#vpStart').disabled, null, { timeout: 40000, polling: 250 });
+    ok((await at()) === 'vpStart', 'and ends on Play again');
+    await p.keyboard.press('Escape');
+    await p.click('#shopBtn');
+    const names = await p.locator('[data-buy]').evaluateAll((l) => l.map((b) => b.ariaLabel));
+    ok(new Set(names).size === 12, 'every Buy button has its own name: ' + names[0]);
+  },
+  async shop() {
+    const p = await pg({ coins: 30, lifetime: 200, level: 2, trees: ['oak'], badges: ['first'] });
+    await p.click('#shopBtn');
+    await p.click('[data-buy="birch"]');
+    let s = await p.S();
+    ok(s.activeTree === 'birch' && s.trees.length === 2, 'buy');
+    const c = s.coins;
+    await p.focus('[data-grow="oak"]');
+    await p.keyboard.press('Enter');
+    ok(
+      await p.evaluate(() => document.activeElement !== document.body && document.querySelector('#dShop').contains(document.activeElement)),
+      'keyboard keeps its place in the shop',
+    );
+    s = await p.S();
+    ok(s.activeTree === 'oak' && s.coins === c, 'grow owned kind free');
+    await p.click('[data-shop="pets"]');
+    await p.click('[data-buy="bee"]');
+    ok((await p.S()).pets.length === 1, 'pet');
+    await p.keyboard.press('Escape');
+    await p.locator('[data-shop]').count();
+    await p.locator('#biomeTabs button').first().focus();
+    await p.keyboard.press('ArrowRight');
+    ok((await p.locator('.toast').last().innerText()).includes('opens at level 10'), 'arrow key on tabs');
+  },
+  async backup() {
+    const p = await pg({ coins: 3, lifetime: 300, level: 3, name: 'Maya', trees: ['oak', 'birch'], points: 20 });
+    await p.click('#meBtn');
+    const [d] = await Promise.all([p.waitForEvent('download'), p.click('#bkSave')]);
+    const f = tmp + '/bk.json';
+    await d.saveAs(f);
+    const q = await pg({ lifetime: 5, name: 'Other' });
+    await q.click('#meBtn');
+    await q.setInputFiles('#bkFile', f);
+    await q.waitForSelector('#bkAsk:not([hidden])');
+    ok((await q.S())?.name !== 'Maya', 'asks first');
+    await q.click('#bkYes');
+    const s = await q.S();
+    ok(s.name === 'Maya' && s.lifetime === 300 && s.trees.length === 2, 'restored');
+    fs.writeFileSync(tmp + '/no.json', '{"a":1}');
+    await q.click('#meBtn');
+    await q.setInputFiles('#bkFile', tmp + '/no.json');
+    await q.waitForTimeout(200);
+    ok((await q.S()).name === 'Maya' && !(await q.isVisible('#bkAsk')), 'bad file refused');
+    await q.fill('#pName', 'Neo');
+    await q.fill('#pBio', 'Bike <i>daily</i>');
+    await q.click('#pSave');
+    ok((await q.tx('#pledge')).includes('Bike <i>daily</i>'), 'pledge shown, escaped');
+  },
+  async pipes() {
+    const p = await pg();
+    await p.click('[data-game="pipe"]');
+    // Finds a route by trying every pipe in every direction, then taps it into place
+    const solve = () =>
+      p.evaluate(() => {
+        const cells = [...document.querySelectorAll('#lpGrid .cell')],
+          n = Math.sqrt(cells.length);
+        const turned = (b) => Math.round(parseFloat(b.firstElementChild.style.transform.slice(7)) / 90) % 4;
+        const walk = (i, from, seen) => {
+          if (seen.has(i)) return null;
+          for (let r = 0; r < 4; r++) {
+            if (cells[i].disabled && r !== turned(cells[i])) continue;
+            const ends = (cells[i].querySelector('path') ? [0, 1] : [0, 2]).map((s) => (s + r) % 4);
+            if (!ends.includes(from)) continue;
+            const out = ends[0] === from ? ends[1] : ends[0],
+              row = Math.floor(i / n),
+              col = i % n;
+            if (i === n * n - 1 && out === 2) return [[i, r]];
+            const next = [row ? i - n : -1, col < n - 1 ? i + 1 : -1, row < n - 1 ? i + n : -1, col ? i - 1 : -1][out];
+            const rest = next < 0 ? null : walk(next, (out + 2) % 4, new Set([...seen, i]));
+            if (rest) return [[i, r], ...rest];
+          }
+          return null;
+        };
+        const route = walk(0, 0, new Set());
+        for (const [i, r] of route) while (!/Water's/.test(document.querySelector('#lpMsg').textContent) && turned(cells[i]) !== r) cells[i].click();
+        return [n, !!route];
+      });
+    for (let i = 0; i < 40 && (await p.locator('#lpGrid .leak').count()); i++) await p.locator('#lpGrid .leak').first().click();
+    ok(/Water's/.test(await p.tx('#lpMsg')), 'turning every yellow pipe solves the first puzzle');
+    await p.reload();
+    await p.evaluate(() => localStorage.clear());
+    await p.reload();
+    await p.click('[data-game="pipe"]');
+    for (let g = 0; g < 4; g++) {
+      const [n] = await solve(),
+        m = await p.tx('#lpMsg');
+      ok(n === (g ? 4 : 3), `puzzle ${g + 1} is ${n}x${n}`);
+      ok(g < 3 ? /\+15 pts/.test(m) : /Practice/.test(m), `pipe ${g + 1}: ${m} ${await p.tx('#lpMoves')}`);
+      if (g) ok((await p.evaluate(() => document.querySelectorAll('#lpGrid .fixed').length)) >= 7, 'water shows in the pipes');
+      await p.click('#lpNew');
+    }
+    ok((await p.S()).lifetime === 45, '3 paid rounds');
+    // The puzzle maker never hands out a solved or impossible puzzle
+    let bad = 0;
+    for (let k = 0; k < 40; k++) {
+      if (/Water's/.test(await p.tx('#lpMsg'))) bad++;
+      if (!(await solve())[1]) bad++;
+      await p.click('#lpNew');
+    }
+    ok(!bad, '40 more puzzles can all be solved');
+    await p.keyboard.press('Escape');
+    ok((await p.locator('[data-game="pipe"] .pay').innerText()) === 'Practice only', 'card says practice');
+  },
+  async recycle() {
+    const items = eval(fs.readFileSync(page, 'utf8').match(/const sortItems = (\[[\s\S]*?\n\]);/)[1]);
+    ok(items.every((x) => x[3]) && items.filter((x) => x[4]).length >= 4, 'every item says why');
+    const p = await pg();
+    await p.click('[data-game="recycle"]');
+    const play = async (right) => {
+      const n = await p.tx('#rrName'),
+        item = items.find((x) => x[1] === n);
+      await p.click(`[data-bin="${right ? item[2] : item[2] === 'trash' ? 'compost' : 'trash'}"]`);
+      ok((await p.tx('#rrFb')).includes(item[3]), `${n}: ${await p.tx('#rrFb')}`);
+      await p.waitForTimeout(350);
+      return item;
+    };
+    await play(true);
+    await p.click('[data-tab="pipe"]');
+    await p.click('[data-tab="recycle"]');
+    await p.waitForTimeout(2200);
+    ok((await p.tx('#rrNum')) === 'Item 1 of 8', 'no stale timer');
+    const hard = [];
+    for (let k = 0; k < 8; k++) {
+      hard.push((await play(k !== 7))[4] || 0);
+      await p.click('#rrCard'); // a tap skips the explanation
+    }
+    ok(hard.join('') === '00001111', 'clear items first, tricky ones last');
+    const end = await p.tx('#rrEnd');
+    ok(end.includes('+14 pts and 1 coin') && end.includes('To remember: '), 'recycle ' + end);
+  },
+  async vampire() {
+    const p = await pg();
+    await p.click('[data-game="vampire"]');
+    await p.click('#vpStart');
+    const t = Date.now();
+    while (Date.now() - t < 15500) {
+      const v = p.locator('#vpGrid .vamp');
+      if (await v.count())
+        await v
+          .first()
+          .click({ timeout: 300 })
+          .catch(() => {});
+      else await p.waitForTimeout(30);
+    }
+    await p.waitForTimeout(300);
+    ok(/\+25 pts and 1 coin/.test(await p.tx('#vpMsg')), await p.tx('#vpMsg'));
+    ok(!(await p.locator('#vpGrid .vamp').count()), 'nothing left to tap');
+    await p.click('#vpStart');
+    await p.locator('#vpGrid .keep').first().click({ timeout: 9000 });
+    ok(/has to stay on/.test(await p.tx('#vpMsg')), await p.tx('#vpMsg'));
+  },
+  async solar() {
+    const p = await pg();
+    await p.click('[data-game="solar"]');
+    for (let i = 0; i < 5; i++) {
+      for (let k = 0; k < 20; k++) {
+        const [s, q] = await p.evaluate(() => [
+          [...document.querySelectorAll('#spSun .s')].findIndex((x) => x.classList.contains('on')),
+          [...document.querySelectorAll('#spPanels .panelw')].findIndex((x) => x.children.length),
+        ]);
+        if (s === q) {
+          await p.click('#spCatch');
+          break;
+        }
+        if (i % 2)
+          await p.locator('#spSun .s').nth(s).click(); // tap the sky
+        else await p.keyboard.press(s < q ? 'ArrowLeft' : 'ArrowRight');
+      }
+      await p.waitForTimeout(550);
+    }
+    ok(/\+15 pts and 1 coin/.test(await p.tx('#spEnd')), await p.tx('#spEnd'));
+  },
+  async photo() {
+    const t = async (n, title) => {
+      const p = await pg(null, { time: undefined });
+      await p.evaluate(() => 0);
+      return p;
+    };
+    // one day per challenge
+    const cases = {};
+    for (let k = 0; k < 12; k++) {
+      const at = new Date(Date.UTC(2026, 11, 22 + k, 17));
+      const p = await pg(null, { ctx: {} });
+      await p.context().clock.install({ time: at });
+      await p.reload();
+      cases[await p.tx('#chTitle')] = p;
+    }
+    const dir = photos + '/';
+    const files = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith('.JPEG'))
+      .sort();
+    const plan = {
+      'Zero single-use plastic': [
+        [898, 1],
+        [50, 0],
+        [504, 1],
+        [737, 0],
+      ],
+      'Meatless meal': [
+        [937, 1],
+        [294, 0],
+        [933, 0],
+      ],
+      '5-minute shower': [
+        [794, 1],
+        [344, 0],
+      ],
+      'Unplug vampire power': [
+        [673, 1],
+        [277, 0],
+      ],
+      'Compost food scraps': [
+        [954, 1],
+        [386, 0],
+      ],
+      'Walk, bike or ride': [
+        [671, 1],
+        [954, 0],
+      ],
+      'Fix or reuse it': [
+        [784, 1],
+        [294, 0],
+      ],
+      'Save paper': [
+        [917, 1],
+        [294, 0],
+      ],
+      'Notice nature': [
+        [323, 1],
+        [508, 0],
+      ],
+      'Wash cold, air-dry': [
+        [608, 1],
+        [954, 0],
+      ],
+      'Pick up litter': [
+        [412, 1],
+        [294, 0],
+      ],
+      'Use daylight': [
+        [846, 1],
+        [954, 0],
+      ],
+    };
+    // Four at a time, because the image model is heavy
+    const todo = Object.entries(plan);
+    const one = async ([ti, l]) => {
+      const p = cases[ti];
+      if (!p) return ok(false, 'no day for ' + ti);
+      await p.clock.resume();
+      await p.click('#chBtn');
+      let warned = 0;
+      for (const [i, w] of l.sort((a, b) => a[1] - b[1])) {
+        await p.setInputFiles('#prFile', dir + files[i]);
+        await p.waitForFunction(() => !/Checking/.test(document.querySelector('#prResult').innerText), null, { timeout: 60000 });
+        const r = (await p.tx('#prResult')).replace(/\n/g, ' ');
+        const good = await p.evaluate(() => document.querySelector('#prResult').classList.contains('ok'));
+        ok(good === !!w && !/detail check/.test(r), `${ti} / ${files[i].slice(10)}: ${r}`);
+        if (!w) {
+          warned++;
+          ok((await p.isVisible('#prHonor')) === warned > 1, 'honor button after ' + warned);
+        }
+      }
+      await p.click('#prClaim');
+      const s = await p.S();
+      ok(s.stats.proofs === 1 && s.proofThumb.length > 500 && (await p.tx('#chBtn')) === 'Done today', 'claimed: ' + s.proofLabel);
+    };
+    await Promise.all(
+      Array.from({ length: 4 }, async () => {
+        while (todo.length) await one(todo.shift());
+      }),
+    );
+  },
+  // A right photo with the item small and off to one side: a tap on it gets it accepted
+  async phototap() {
+    const p = await pg(null, { time: new Date('2026-12-22T17:00:00Z') });
+    await p.clock.resume();
+    for (let i = 0; i < 12 && (await p.tx('#chTitle')) !== 'Compost food scraps'; i++) {
+      await p.clock.setFixedTime(new Date(Date.UTC(2026, 11, 23 + i, 17)));
+      await p.reload();
+    }
+    await p.click('#chBtn');
+    const file = fs.readdirSync(photos).find((f) => /broccoli/i.test(f));
+    const make = (w, h, size, x, y) =>
+      p.evaluate(
+        async ([src, w, h, size, x, y]) => {
+          const img = new Image();
+          img.src = src;
+          await img.decode();
+          const c = document.createElement('canvas'),
+            g = c.getContext('2d');
+          c.width = w;
+          c.height = h;
+          const s = g.createLinearGradient(0, 0, w, h);
+          s.addColorStop(0, '#d8c9b0');
+          s.addColorStop(1, '#6b5a45');
+          g.fillStyle = s;
+          g.fillRect(0, 0, w, h);
+          for (let i = 0; i < 1500; i++) {
+            g.fillStyle = `rgba(${i % 2 ? '255,255,255' : '40,30,20'},.25)`;
+            g.fillRect((i * 397) % w, (i * 211) % h, 22, 5);
+          }
+          g.drawImage(img, x, y, size, (size * img.naturalHeight) / img.naturalWidth);
+          return c.toDataURL('image/png').split(',')[1];
+        },
+        ['data:image/jpeg;base64,' + fs.readFileSync(path.join(photos, file)).toString('base64'), w, h, size, x, y],
+      );
+    const pick = async (data) => {
+      await p.setInputFiles('#prFile', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(data, 'base64') });
+      await p.waitForFunction(() => !/Checking|Waiting/.test(document.querySelector('#prResult').innerText), null, { timeout: 60000 });
+    };
+    await pick(await make(1600, 900, 170, 1000, 640));
+    ok(/tap it/.test(await p.tx('#prResult')), 'a tiny item is missed, and it says what to do: ' + (await p.tx('#prResult')).split('\n')[0]);
+    const r = await p.locator('#prImg').boundingBox(),
+      k = Math.min(r.width / 1600, r.height / 900);
+    await p.mouse.click(r.x + (r.width - 1600 * k) / 2 + 1085 * k, r.y + (r.height - 900 * k) / 2 + 700 * k);
+    await p.waitForTimeout(100);
+    await p.screenshot({ path: path.join(os.tmpdir(), 'eco-tap.png') });
+    await p.waitForFunction(() => !/Looking/.test(document.querySelector('#prResult').innerText), null, { timeout: 60000 });
+    ok(/Looks right/.test(await p.tx('#prResult')), 'after a tap: ' + (await p.tx('#prResult')).replace(/\n/g, ' '));
+    await pick(await make(1600, 900, 620, 960, 200));
+    ok(await p.evaluate(() => document.querySelector('#prResult').classList.contains('ok')), 'an item on the right side is found without a tap');
+  },
+  async wild() {
+    const p = await pg({
+      points: 95,
+      lifetime: 900,
+      level: 3,
+      trees: ['oak', 'oak', 'oak', 'birch', 'sakura'],
+      activeTree: 'azalea',
+      badges: ['first'],
+    });
+    ok((await p.tx('#wildLine')).startsWith('Wildlife here: butterfly. A robin moves in'), await p.tx('#wildLine'));
+    await p.locator('[data-h="0"]').click();
+    ok(
+      (await p.locator('.toast').allInnerTexts()).some((x) => x.includes('wild robin moved in')),
+      'robin arrives with 4th kind',
+    );
+    ok((await p.locator('#forestWild > div').count()) === 2, '2 animals shown');
+    await p.keyboard.press('Control+z');
+    ok((await p.S()).trees.length === 5 && (await p.locator('#forestWild > div').count()) === 1, 'Ctrl+Z undoes it, robin leaves');
+  },
+  async overlap() {
+    const kinds = ['oak', 'birch', 'sakura', 'spruce', 'azalea', 'dark_oak', 'pale_oak'],
+      trees = Array.from({ length: 42 }, (_, i) => kinds[i % 7]);
+    for (const pets of [
+      ['bee', 'fox'],
+      ['fox', 'wolf', 'turtle'],
+      ['bee', 'fox', 'bee', 'fox', 'fox'],
+    ])
+      for (const w of [320, 390, 820, 1180]) {
+        const p = await pg({ points: 5, lifetime: 9000, level: 43, trees, pets, activeTree: 'oak', badges: [] });
+        await p.setViewportSize({ width: w, height: 800 });
+        await p.reload();
+        await p.waitForTimeout(150);
+        const r = await p.evaluate(() => {
+          const q = (s) => [...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect()),
+            W = q('#forestWild > div'),
+            P = q('#forestPets > div'),
+            box = document.querySelector('#scene').getBoundingClientRect();
+          const hit = (a, b) =>
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 6 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 6;
+          let n = 0;
+          W.forEach((a, i) => {
+            P.forEach((b) => (n += hit(a, b)));
+            W.slice(i + 1).forEach((b) => (n += hit(a, b)));
+          });
+          return [W.length, P.length, n, W.every((a) => a.left >= box.left - 4 && a.right <= box.right + 4)];
+        });
+        ok(r[0] === 6 && r[2] <= (w === 320 && pets[0] === 'fox' ? 2 : 0) && r[3], `no overlap w${w} ${r}`);
+        await p.close();
+      }
+  },
+  async edges() {
+    const p = await pg(null, { time: new Date('2026-07-11T23:59:00-04:00'), ctx: { timezoneId: 'America/New_York' } });
+    await p.click('#quizBtn');
+    const q0 = await p.tx('.q >> nth=0');
+    for (let i = 0; i < 5; i++) await p.locator('.q').nth(i).locator('button').first().click();
+    await p.clock.runFor(120000);
+    await p.click('#quizDone');
+    ok((await p.S()).quizDate === '2026-07-11', 'late quiz counts for the day it started');
+    await p.click('#quizDone');
+    await p.waitForTimeout(100);
+    await p.click('#quizBtn');
+    ok((await p.isEnabled('.q button >> nth=0')) && (await p.tx('.q >> nth=0')) !== q0, 'new quiz after midnight');
+    fs.writeFileSync(
+      tmp + '/evil.json',
+      JSON.stringify({
+        app: 'ecosphere',
+        data: {
+          points: 1e12,
+          lifetime: '9e99',
+          level: -4,
+          coins: 'x',
+          trees: ['__proto__', 'oak'],
+          pets: {},
+          log: { '2026-01-01': null, x: 1, [day()]: { pts: 5, x: ['<img src=x onerror=window.pwn=1>'] } },
+          stats: 7,
+          badges: 'no',
+          name: '<img src=x onerror=window.pwn=1>',
+          bio: '<img src=x onerror=window.pwn=1>',
+          league: '<img src=x onerror=window.pwn=1>',
+          proofThumb: 'javascript:1',
+          activeTree: 'toString',
+        },
+      }),
+    );
+    const r = await pg();
+    await r.click('#meBtn');
+    await r.setInputFiles('#bkFile', tmp + '/evil.json');
+    await r.waitForSelector('#bkAsk:not([hidden])');
+    await r.click('#bkYes');
+    await r.waitForTimeout(300);
+    const s = await r.S();
+    ok(
+      s.points < 100 && s.level < 20 && s.trees.length < 12 && s.activeTree === 'oak' && s.coins < 200,
+      'tampered backup is cleaned: level ' + s.level,
+    );
+    await r.click('#rankBtn');
+    await r.click('#dRanks [data-lb="leagues"]');
+    await r.keyboard.press('Escape');
+    await r.evaluate(() => (window.print = () => {}));
+    await r.click('#printBtn');
+    await r.waitForTimeout(200);
+    ok(!(await r.evaluate(() => window.pwn)), 'no code runs from a backup');
+  },
+  async update() {
+    let extra = '',
+      stuck = false;
+    const { server, url } = await serve(
+      (x) => x.replace('</body>', extra + '</body>'),
+      () => stuck,
+    );
+    const c = await b.newContext({ serviceWorkers: 'allow' });
+    const p = await c.newPage();
+    await p.goto(url);
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.reload();
+    extra = '<i id="v2"></i>';
+    await p.reload();
+    ok((await p.locator('#v2').count()) === 1, 'new deploy shows on next visit');
+    await p.goto(url + 'photo-check/labels.json');
+    stuck = true;
+    const t0 = Date.now();
+    await p.goto(url);
+    ok(
+      (await p.locator('#habits').count()) === 1 && Date.now() - t0 < 8000,
+      'Wi-Fi that never answers: saved app opens after ' + (Date.now() - t0) + ' ms',
+    );
+    server.closeAllConnections();
+    server.close();
+    await p.goto(url);
+    ok((await p.locator('#habits').count()) === 1 && (await p.locator('#v2').count()) === 1, 'server down: newest saved app opens, not another file');
+  },
+  // Saves that are damaged or make no sense still open, and logging still works
+  async oddsaves() {
+    const odd = [
+      '{"points":50,',
+      'null',
+      '"x"',
+      '[1,2]',
+      '{"points":"abc","trees":"oak","pets":5,"level":-3,"streak":null,"lastAction":12345,"log":[],"stats":null}',
+      '{"lastAction":"2099-01-01","streak":9,"points":40}',
+      `{"quizDate":"${day()}","quizPicks":"zz","quizScore":"9"}`,
+      '{"name":{"a":1},"avatar":[],"league":{"x":2},"title":7}',
+      '{"trees":["oak",null,5,{}],"pets":[null],"badges":{"a":1},"log":{"2026-12-21":5}}',
+    ];
+    for (const raw of odd) {
+      const p = await pg();
+      await p.evaluate((x) => localStorage.setItem('ecosphere.v1', x), raw);
+      await p.reload();
+      await p.click('[data-h="1"]');
+      await p.click('#quizBtn');
+      await p.keyboard.press('Escape');
+      const s = await p.S(),
+        text = await p.tx('body');
+      ok(s.lifetime >= 15 && s.streak >= 1 && !/NaN|undefined|\[object/.test(text), 'opens and logs with ' + raw.slice(0, 40));
+      if (raw === odd[0]) ok((await p.evaluate(() => localStorage.getItem('ecosphere.v1.damaged'))) === raw, 'keeps a copy of a damaged save');
+      await p.context().close();
+    }
+  },
+  async zones() {
+    const go = async (timezoneId, time, lastAction) => {
+      const p = await pg({ streak: 5, lastAction, lifetime: 500, points: 10, level: 5 }, { time: new Date(time), ctx: { timezoneId } });
+      const chip = await p.tx('#streak');
+      await p.click('[data-h="1"]');
+      return chip + ' > ' + (await p.S()).streak;
+    };
+    const is = (got, want, what) => ok(got === want, what + ': ' + got);
+    is(await go('America/New_York', '2026-12-22T23:00:00Z', '2026-12-23'), '5-day streak > 5', 'flying west keeps the streak');
+    is(await go('Asia/Tokyo', '2026-12-22T20:00:00Z', '2026-12-22'), '5-day streak > 6', 'flying east counts the new day');
+    is(await go('America/New_York', '2026-11-01T12:00:00Z', '2026-10-31'), '5-day streak > 6', 'clock change keeps the streak');
+    is(await go('America/New_York', '2026-12-22T23:00:00Z', '2026-12-20'), '0-day streak > 1', 'a missed day ends it');
+  },
+  async rapid() {
+    const p = await pg();
+    await p.evaluate(() => {
+      for (let k = 0; k < 30; k++) for (const h of document.querySelectorAll('[data-h]')) h.click();
+    });
+    let s = await p.S();
+    ok(s.lifetime === 435 && Object.values(s.stats.habits).every((n) => n === 3), '450 taps at once: 3 of each');
+    await p.click('[data-game="recycle"]');
+    await p.evaluate(() => {
+      for (let k = 0; k < 60; k++) document.querySelector('[data-bin="trash"]').click();
+    });
+    ok((await p.tx('#rrNum')).startsWith('Item 1 '), '60 bin taps answer one item');
+  },
+  async midgame() {
+    const p = await pg(
+      { lifetime: 10, streak: 3, lastAction: '2026-07-10' },
+      { time: new Date('2026-07-11T23:59:50-04:00'), ctx: { timezoneId: 'America/New_York' } },
+    );
+    await p.click('[data-game="vampire"]');
+    await p.click('#vpStart');
+    await p.evaluate(() => document.querySelector('#vpGrid .vamp').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await p.clock.runFor(16000);
+    let s = await p.S();
+    ok(s.log['2026-07-12']?.g.vampire === 1 && s.lastAction === '2026-07-12', 'a round that ends after midnight pays on the new day');
+    await p.keyboard.press('Escape');
+    await p.click('[data-h="0"]');
+    ok((await p.S()).log['2026-07-12'].h.recycle === 1, 'and habits go on from there');
+  },
+  async badges() {
+    const p = await pg({ lifetime: 900, level: 10, trees: Array(9).fill('oak'), badges: ['first'], stats: { habits: { recycle: 24 } } });
+    ok((await p.locator('.badges li').count()) === 6, 'shows 6 badges');
+    ok(
+      /First seed/.test(await p.tx('.badges li >> nth=0')) && /Good start|Grove/.test(await p.tx('.badges li >> nth=1')),
+      'earned first, then the closest',
+    );
+    await p.click('#allBadgesBtn');
+    ok((await p.locator('.badges li').count()) === 21 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 18');
+  },
+  async blocked() {
+    const c = await b.newContext({ serviceWorkers: 'block' });
+    const outside = [];
+    await c.route(
+      (u) => u.origin !== new URL(U).origin,
+      (r) => {
+        outside.push(r.request().url());
+        return r.abort();
+      },
+    );
+    const p = await c.newPage();
+    await p.goto(U);
+    await p.evaluate(() => document.fonts.ready);
+    ok(!outside.length, 'needs no other site ' + outside);
+    ok((await p.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').length)) >= 2, 'own fonts load');
+  },
+  async example() {
+    const p = await pg();
+    await p.click('[data-h="1"]');
+    const before = await p.evaluate(() => localStorage['ecosphere.v1']);
+    await p.goto(U + '?example');
+    ok((await p.isVisible('#exampleBar')) && (await p.locator('#forestTrees > div').count()) > 40, 'example shows a grown forest');
+    await p.click('[data-h="0"]');
+    await p.click('#shopBtn');
+    await p.locator('#shopGrid [data-buy]:not(:disabled)').first().click();
+    ok((await p.evaluate(() => localStorage['ecosphere.v1'])) === before, 'the example never changes the real save');
+    await p.goto(U);
+    ok((await p.tx('#xpPts')) === '15 / 100 pts' && !(await p.isVisible('#exampleBar')), 'own progress is back');
+  },
+  async report() {
+    const p = await pg({
+      points: 5,
+      lifetime: 305,
+      level: 4,
+      name: '<img src=x>',
+      trees: ['oak'],
+      badges: ['first'],
+      log: { [day(1)]: { pts: 25, h: { recycle: 1, bike: 1 }, g: {}, x: ['quiz'] } },
+      stats: { habits: { bike: 3 } },
+    });
+    await p.evaluate(() => (window.print = () => (window.printed = true)));
+    await p.click('#printBtn');
+    await p.emulateMedia({ media: 'print' });
+    const text = await p.tx('#report');
+    ok(
+      (await p.evaluate(() => window.printed)) && text.includes('Recycled, Walked or biked, quiz') && text.includes('<img src=x>'),
+      'report lists the week',
+    );
+    ok(!(await p.isVisible('main')) && !(await p.locator('#report img').count()), 'only the report prints, with the name as plain text');
+    await p.emulateMedia({ media: 'screen' });
+    ok(!(await p.isVisible('#report')), 'report stays hidden on screen');
+  },
+  async impact() {
+    const p = await pg({
+      points: 5,
+      lifetime: 305,
+      level: 4,
+      trees: ['oak'],
+      badges: ['first'],
+      stats: { habits: { droplet: 2, 'shower-head': 1, bike: 3 } },
+    });
+    const text = (await p.tx('#impactList')).replace(/\s+/g, ' ');
+    ok(text.includes('11 gal') && text.includes('2.7 lbs'), `impact adds up: ${text}`);
+    const q = await pg();
+    ok(!(await q.isVisible('#impact')), 'no impact box before the first habit');
+  },
+  async leaderboard() {
+    const c = await b.newContext({ serviceWorkers: 'block' });
+    await c.route(U, (r) =>
+      r.fulfill({
+        contentType: 'text/html',
+        body: fs.readFileSync(page, 'utf8').replace('const FIREBASE_CONFIG = null', 'const FIREBASE_CONFIG = {x:1}'),
+      }),
+    );
+    await c.route(/firebasejs/, (r) => {
+      const u = r.request().url();
+      const js = u.includes('app.js')
+        ? 'export const initializeApp=()=>({})'
+        : u.includes('auth')
+          ? 'export const getAuth=()=>({});export const signInAnonymously=async()=>({user:{uid:"me"}})'
+          : `export const getFirestore=()=>({}),query=(...a)=>a,collection=()=>0,orderBy=()=>0,limit=()=>0,doc=(d,...p)=>p.join('/'),serverTimestamp=()=>'TS';export const setDoc=async(d,v)=>{(window.W??=[]).push(v)};export const deleteDoc=async d=>{window.D=d};export const onSnapshot=(q,f)=>setTimeout(()=>f({docs:[{id:'a',data:()=>({name:'<img src=x>',avatar:'constructor',title:'Eco Explorer',league:'__proto__',pts:500,level:5,trees:4})},{id:'me',data:()=>({name:'dup',pts:1})}]}),50)`;
+      r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: js });
+    });
+    const p = await c.newPage();
+    await p.goto(U);
+    await p.waitForFunction(() => document.querySelector('#rank').innerText.includes('Rank #'));
+    ok(
+      (await p.innerText('#ranksTop')).includes('<img src=x>') && !(await p.locator('#ranksTop img').count()),
+      "other players' names are shown as plain text",
+    );
+    await p.click('[data-h="1"]');
+    await p.waitForTimeout(1800);
+    ok(!(await p.evaluate(() => window.W)), 'nothing is sent before joining');
+    await p.click('#allRanksBtn');
+    await p.click('#leagueEdit');
+    const nick = await p.innerText('#pNick');
+    await p.check('#pShare');
+    await p.click('#pSave');
+    await p.waitForFunction(() => window.W?.at(-1)?.pts === 15);
+    ok(/^\w+ \w+ \d\d$/.test(nick) && (await p.evaluate(() => window.W.at(-1).name)) === nick, 'joining sends points under a nickname: ' + nick);
+    await p.click('#meBtn');
+    await p.uncheck('#pShare');
+    await p.click('#pSave');
+    await p.waitForFunction(() => window.D === 'players/me');
+    ok(true, 'leaving deletes the entry');
+    // An entry can go up between a habit and its undo, or before an older backup is restored
+    const file = (data) => ({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'ecosphere', v: 1, data })) });
+    const restore = async (data) => {
+      await p.click('#meBtn');
+      await p.setInputFiles('#bkFile', file(data));
+      await p.click('#bkYes');
+    };
+    await restore({ share: true, listed: true });
+    ok(!(await p.evaluate(() => JSON.parse(localStorage['ecosphere.v1']).share)), "a backup doesn't join the leaderboard");
+    await p.click('#meBtn');
+    await p.check('#pShare');
+    await p.click('#pSave');
+    await p.evaluate(() => (window.D = window.W = null));
+    await p.click('[data-h="1"]');
+    await p.waitForFunction(() => window.W);
+    await p.click('.toast button');
+    await p.waitForFunction(() => window.D === 'players/me');
+    ok(true, 'undoing the only habit takes the entry down');
+    await p.evaluate(() => (window.D = window.W = null));
+    await p.click('[data-h="1"]');
+    await p.waitForFunction(() => window.W);
+    await restore({ lifetime: 50 });
+    await p.click('#meBtn');
+    await p.uncheck('#pShare');
+    await p.click('#pSave');
+    await p.waitForFunction(() => window.D === 'players/me');
+    ok(true, 'leaving still works after restoring an older backup');
+    ok(await p.evaluate(() => ({}).pts === undefined), 'an odd league name is harmless');
+    await c.close();
+  },
+  async tooold() {
+    const old = await b.newContext({ serviceWorkers: 'block' });
+    await old.addInitScript(() => delete HTMLDialogElement.prototype.showModal);
+    for (const [c, why] of [
+      [old, 'without dialogs'],
+      [await b.newContext({ javaScriptEnabled: false }), 'without JavaScript'],
+    ]) {
+      const p = await c.newPage();
+      await p.goto(U);
+      ok((await p.isVisible('.too-old')) && (await p.isHidden('main')) && (await p.isHidden('dialog >> nth=0')), `${why}, a message says what to do`);
+      await c.close();
+    }
+  },
+  async access() {
+    // light-dark() and friends drop every color on iPads before iPadOS 17.5
+    ok(!/light-dark\([#r]|color-mix\(|oklch\(/.test(fs.readFileSync(page, 'utf8')), 'colors work in older browsers');
+    const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+    await Promise.all(
+      ['light', 'dark'].map(async (cs) => {
+        const p = await pg(
+          { points: 40, lifetime: 400, level: 4, coins: 12, trees: ['oak', 'birch'], pets: ['bee'], stats: { habits: { bike: 3 } } },
+          { ctx: { colorScheme: cs, reducedMotion: 'reduce' } },
+        );
+        await p.evaluate(axe);
+        const run = async (n) => {
+          const v = await p.evaluate(() =>
+            axe.run(document.querySelector('dialog[open]') || document).then((r) => r.violations.map((v) => v.id + ' ' + v.nodes[0].target)),
+          );
+          ok(!v.length, `${cs} ${n}: no accessibility problems ${v}`);
+        };
+        await run('page');
+        for (const s of [
+          '#meBtn',
+          '#goalBtn',
+          '#aboutBtn',
+          '#shopBtn',
+          '#rankBtn',
+          '#quizBtn',
+          '#chBtn',
+          '[data-game=recycle]',
+          '[data-game=vampire]',
+          '[data-game=pipe]',
+          '[data-game=solar]',
+        ]) {
+          await p.click(s);
+          await p.waitForTimeout(50);
+          await run(s);
+          await p.keyboard.press('Escape');
+        }
+      }),
+    );
+  },
+  async offline() {
+    const p = await pg(null, { sw: 1 });
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.reload();
+    await p.locator('[data-h="0"]').click();
+    await p.click('#chBtn');
+    await p.waitForFunction(() => /^The photo is checked/.test(document.querySelector('#prEngine').textContent), null, { timeout: 60000 });
+    await p.context().setOffline(true);
+    await p.reload();
+    ok((await p.tx('#xpPts')).startsWith('10 '), 'opens offline with progress');
+    await p.click('#chBtn');
+    await p.waitForTimeout(500);
+    await p.waitForFunction(() => !/Loading/.test(document.querySelector('#prEngine').textContent), null, { timeout: 40000 });
+    ok((await p.tx('#prEngine')).startsWith('The photo is checked'), 'photo model works offline');
+  },
+  async layout() {
+    const st = {
+      points: 60,
+      lifetime: 12460,
+      level: 22,
+      coins: 140,
+      streak: 12,
+      lastAction: day(),
+      badges: ['first'],
+      trees: Array(40).fill(['oak', 'birch', 'sakura', 'spruce', 'jungle']).flat().slice(0, 40),
+      pets: ['bee', 'fox', 'parrot'],
+      name: 'Maximiliana Featherstone',
+      log: Object.fromEntries(
+        [0, 1, 2, 3, 5, 6].map((n, i) => [day(n), { pts: [45, 120, 30, 85, 10, 60][i], h: { recycle: 2, bike: 1 }, g: { pipe: 1 } }]),
+      ),
+    };
+    for (const w of [320, 375, 390, 768, 834, 1180, 1440]) {
+      const p = await pg(st, { ctx: { viewport: { width: w, height: 900 } } });
+      const o = await p.evaluate(() => {
+        const W = innerWidth;
+        return document.documentElement.scrollWidth > W
+          ? [...document.querySelectorAll('main *')]
+              .filter((e) => e.getBoundingClientRect().right > W + 1 && !e.closest('.scene'))
+              .slice(0, 3)
+              .map((e) => e.className || e.tagName)
+          : 0;
+      });
+      ok(!o, 'no overflow at ' + w + ' ' + (o || ''));
+      await p.close();
+    }
+  },
+};
+// 6 tests at a time, each in its own browser window
+const queue = Object.keys(T).filter((k) => (only ? only.split(',').includes(k) : !k.startsWith('photo') || photos));
+if (!photos && !only) console.log('skip photo (set PHOTOS to a folder of sample photos)');
+await Promise.all(
+  Array.from({ length: 6 }, async () => {
+    for (let k; (k = queue.shift()); )
+      await (async (k) => {
+        try {
+          await T[k]();
+        } catch (e) {
+          bad++;
+          console.log('FAIL', k, e.message.split('\n').slice(0, 3).join(' | '));
+        }
+      })(k);
+  }),
+);
+await b.close();
+main.server.closeAllConnections();
+main.server.close();
+fs.rmSync(tmp, { recursive: true });
+console.log(bad ? bad + ' FAILED' : 'ALL PASSED');
+process.exitCode = bad ? 1 : 0;
