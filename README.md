@@ -4,6 +4,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 
 ## Features
 
+- Four pages: Today (your tree and habits), Forest, Games and Progress. Each has its own address, such as `#forest`.
 - 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks (from 7 days on, one missed day a week is forgiven)
 - A weekly goal: one habit on 2 to 7 days, for 5 coins
 - A points chart for the last 7 days or 8 weeks, 21 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
@@ -34,13 +35,13 @@ These are the things only a real iPad can show:
 2. Open **Add photo proof**. It should offer the camera and the photo library.
 3. Turn on Airplane Mode and open the app again. It should still load.
 4. Play Solar align and Vampire power with your fingers, and turn the iPad during a round.
-5. Try dark mode, and **Print report** under Your week.
+5. Try dark mode, and **Print report** on the Progress page.
 
 ## Files
 
 - `index.html`: the whole app. `DAILY_LIMIT` sets how often a habit or game pays each day, and `treePay` how many coins a full tree pays.
 - `photo-check/`: the image model, MobileNet v1 0.50 from TensorFlow.js (Apache 2.0), with weights compressed to 16 bits
-- `fonts/`: Figtree and Pixelify Sans (SIL Open Font License), kept here so the app needs no other site
+- `fonts/`: Figtree and Gabarito (SIL Open Font License), kept here so the app needs no other site
 - `tests/`: browser tests, see `tests/README.md`
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline mode and Home Screen icon
 
