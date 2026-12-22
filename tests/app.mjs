@@ -49,6 +49,25 @@ const day = (n = 0, at = new Date()) => {
   d.setDate(d.getDate() - n);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+function withHelp(p) {
+  p.S = () => p.evaluate(() => JSON.parse(localStorage.getItem('ecosphere.v1')));
+  p.tx = (s) => p.locator(s).innerText();
+  p.go = async (name) => {
+    await p.locator(`#nav a[href="#${name}"]`).click();
+    await p.locator(`[data-page=${name}]:not([hidden])`).waitFor({ timeout: 3000 });
+  };
+  // Like a person would, open the page a button is on before pressing it
+  const click = p.click.bind(p);
+  p.click = async (s, opts) => {
+    const page = await p
+      .locator(s)
+      .first()
+      .evaluate((e) => e.closest('[data-page][hidden]')?.dataset.page);
+    if (page) await p.go(page);
+    return click(s, opts);
+  };
+  return p;
+}
 async function pg(state, o = {}) {
   const c = await b.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: o.sw ? 'allow' : 'block', acceptDownloads: true, ...o.ctx });
   const p = await c.newPage();
@@ -65,9 +84,7 @@ async function pg(state, o = {}) {
       }
     }, JSON.stringify(state));
   await p.goto(U);
-  p.S = () => p.evaluate(() => JSON.parse(localStorage.getItem('ecosphere.v1')));
-  p.tx = (s) => p.locator(s).innerText();
-  return p;
+  return withHelp(p);
 }
 const T = {
   async habits() {
@@ -211,6 +228,83 @@ const T = {
     await p.click('#gOff');
     ok(/Set a goal/.test(await p.tx('#goalBtn')), 'the goal can be removed');
   },
+  async nav() {
+    for (const [w, h] of [
+      [320, 640],
+      [390, 844],
+      [844, 390],
+      [768, 1024],
+      [820, 1180],
+      [1024, 768],
+      [1180, 820],
+      [1440, 900],
+    ]) {
+      const p = await pg(null, { ctx: { viewport: { width: w, height: h }, reducedMotion: 'reduce' } });
+      const now = () => p.locator('#nav [aria-current]').innerText();
+      ok((await now()) === 'Today', `${w}: starts on Today`);
+      for (const [name, id] of [
+        ['Forest', 'fH'],
+        ['Games', 'aH'],
+        ['Progress', 'weekT'],
+        ['Today', 'stageName'],
+      ]) {
+        await p.go(name.toLowerCase());
+        const seen = await p.evaluate((id) => {
+          const r = document.getElementById(id).getBoundingClientRect(),
+            nav = document.getElementById('nav').getBoundingClientRect(),
+            low = nav.width === innerWidth;
+          return r.width > 0 && r.top >= 0 && r.bottom <= (low ? nav.top : innerHeight) && document.querySelectorAll('[data-page]:not([hidden])').length === 1;
+        }, id);
+        ok(seen && (await now()) === name, `${w}: ${name} opens alone, from its top`);
+        const small = await p.evaluate(() =>
+          [...document.querySelectorAll('.top button, .top a, main button')]
+            .filter((e) => e.getClientRects().length && e.closest('.week') === null)
+            .map((e) => [e.textContent.trim().slice(0, 20), e.getBoundingClientRect()])
+            .filter(([, r]) => r.width < 43.9 || r.height < 43.9)
+            .map(([t]) => t),
+        );
+        ok(!small.length, `${w}: ${name} buttons are at least 44 px ${small}`);
+        const end = await p.evaluate(() => {
+          scrollTo(0, 1e6);
+          const nav = document.getElementById('nav').getBoundingClientRect(),
+            foot = document.querySelector('footer').getBoundingClientRect();
+          return nav.width === innerWidth ? foot.bottom <= nav.top + 1 : foot.left >= nav.right;
+        });
+        ok(end, `${w}: the bar never covers the end of ${name}`);
+      }
+      const rail = await p.evaluate(() => {
+        const all = [...document.querySelectorAll('.brand, #nav a, .chip')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+        return all.every((r) => r.top >= 0 && r.bottom <= innerHeight + 1) && all.every((r, i) => all.every((q, j) => i >= j || r.right <= q.left + 1 || q.right <= r.left + 1 || r.bottom <= q.top + 1 || q.bottom <= r.top + 1));
+      });
+      ok(w === 844 || rail, `${w}: nothing in the bar is cut off or overlaps`);
+      if (w >= 768 && h >= 600) {
+        await p.locator('.habit').last().scrollIntoViewIfNeeded();
+        ok(await p.locator('#xp').evaluate((e) => e.getBoundingClientRect().top > 0 && e.getBoundingClientRect().bottom <= innerHeight), `${w}: the tree and its points stay in view by the last habit`);
+      }
+      if (w === 390) {
+        await p.click('[data-h="0"]');
+        const gap = await p.evaluate(() => document.getElementById('nav').getBoundingClientRect().top - document.querySelector('.toast').getBoundingClientRect().bottom);
+        ok(gap >= 0, 'messages sit above the bar');
+      }
+      await p.context().close();
+    }
+    const p = await pg();
+    await p.keyboard.press('Tab');
+    ok((await p.evaluate(() => document.activeElement.className)) === 'skip', 'the first Tab offers to skip the links');
+    await p.keyboard.press('Enter');
+    ok((await p.evaluate(() => document.activeElement.id)) === 'main', 'and it does');
+    await p.go('forest');
+    await p.go('games');
+    await p.goBack();
+    ok((await p.isVisible('#fH')) && (await p.title()) === 'Forest · EcoSphere', 'the back button goes to the page before');
+    await p.reload();
+    ok(await p.isVisible('#fH'), 'a reload stays on the same page');
+    const q = await pg({ points: 95, lifetime: 95, coins: 0, trees: ['oak'], badges: ['first'] });
+    await q.click('[data-h="1"]');
+    await q.getByRole('button', { name: 'See forest' }).click();
+    await q.locator('[data-page=forest]:not([hidden])').waitFor();
+    ok((await q.isVisible('#fH')) && (await q.locator('#forestTrees > div').count()) === 2, 'a finished tree links to the forest');
+  },
   async back() {
     const log = { pts: 30, h: { recycle: 2, bike: 1 }, g: {}, x: [] };
     const at = (st) => pg(st, { time: new Date('2026-07-20T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } });
@@ -344,6 +438,9 @@ const T = {
       }
       throw new Error('cannot reach ' + sel);
     };
+    await tabTo('#nav a[href="#games"]');
+    await p.keyboard.press('Enter');
+    await p.locator('[data-page=games]:not([hidden])').waitFor();
     await start('recycle');
     await tabTo('[data-bin="recycle"]');
     for (let i = 0; i < 40 && (await p.isHidden('#rrEnd')); i++) {
@@ -804,7 +901,7 @@ const T = {
       s.points < 100 && s.level < 20 && s.trees.length < 12 && s.activeTree === 'oak' && s.coins < 200,
       'tampered backup is cleaned: level ' + s.level,
     );
-    await r.click('#rankBtn');
+    await r.click('#allRanksBtn');
     await r.click('#dRanks [data-lb="leagues"]');
     await r.keyboard.press('Escape');
     await r.evaluate(() => (window.print = () => {}));
@@ -1001,7 +1098,7 @@ const T = {
           : `export const getFirestore=()=>({}),query=(...a)=>a,collection=()=>0,orderBy=()=>0,limit=()=>0,doc=(d,...p)=>p.join('/'),serverTimestamp=()=>'TS';export const setDoc=async(d,v)=>{(window.W??=[]).push(v)};export const deleteDoc=async d=>{window.D=d};export const onSnapshot=(q,f)=>setTimeout(()=>f({docs:[{id:'a',data:()=>({name:'<img src=x>',avatar:'constructor',title:'Eco Explorer',league:'__proto__',pts:500,level:5,trees:4})},{id:'me',data:()=>({name:'dup',pts:1})}]}),50)`;
       r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: js });
     });
-    const p = await c.newPage();
+    const p = withHelp(await c.newPage());
     await p.goto(U);
     await p.waitForFunction(() => document.querySelector('#rank').innerText.includes('Rank #'));
     ok(
@@ -1083,13 +1180,16 @@ const T = {
           );
           ok(!v.length, `${cs} ${n}: no accessibility problems ${v}`);
         };
-        await run('page');
+        for (const page of ['today', 'forest', 'games', 'progress']) {
+          await p.go(page);
+          await run(page);
+        }
         for (const s of [
           '#meBtn',
           '#goalBtn',
           '#aboutBtn',
           '#shopBtn',
-          '#rankBtn',
+          '#allRanksBtn',
           '#quizBtn',
           '#chBtn',
           '[data-game=recycle]',
@@ -1138,16 +1238,19 @@ const T = {
     };
     for (const w of [320, 375, 390, 768, 834, 1180, 1440]) {
       const p = await pg(st, { ctx: { viewport: { width: w, height: 900 } } });
-      const o = await p.evaluate(() => {
-        const W = innerWidth;
-        return document.documentElement.scrollWidth > W
-          ? [...document.querySelectorAll('main *')]
-              .filter((e) => e.getBoundingClientRect().right > W + 1 && !e.closest('.scene'))
-              .slice(0, 3)
-              .map((e) => e.className || e.tagName)
-          : 0;
-      });
-      ok(!o, 'no overflow at ' + w + ' ' + (o || ''));
+      for (const page of ['today', 'forest', 'games', 'progress']) {
+        await p.go(page);
+        const o = await p.evaluate(() => {
+          const W = innerWidth;
+          return document.documentElement.scrollWidth > W
+            ? [...document.querySelectorAll('main *')]
+                .filter((e) => e.getBoundingClientRect().right > W + 1 && !e.closest('.scene'))
+                .slice(0, 3)
+                .map((e) => e.className || e.tagName)
+            : 0;
+        });
+        ok(!o, `no overflow on ${page} at ` + w + ' ' + (o || ''));
+      }
       await p.close();
     }
   },
