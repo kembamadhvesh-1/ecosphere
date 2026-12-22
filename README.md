@@ -39,11 +39,23 @@ These are the things only a real iPad can show:
 
 ## Files
 
-- `index.html`: the whole app. `DAILY_LIMIT` sets how often a habit or game pays each day, and `treePay` how many coins a full tree pays.
+- `index.html`: the pages and their styles
+- `app.js`: everything the app does. `DAILY_LIMIT` sets how often a habit or game pays each day, and `treePay` how many coins a full tree pays.
 - `photo-check/`: the image model, MobileNet v1 0.50 from TensorFlow.js (Apache 2.0), with weights compressed to 16 bits
 - `fonts/`: Figtree and Gabarito (SIL Open Font License), kept here so the app needs no other site
 - `tests/`: browser tests, see `tests/README.md`
+- `check.js`: shows a message in browsers that are too old
+- `render.yaml`: security headers for Render
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline mode and Home Screen icon
+
+## Security
+
+- **Only this site's code runs.** The Content-Security-Policy at the top of `index.html` blocks any other script. Keep scripts in files, because `<script>` code and `onclick=""` written in the page won't run. A new outside service has to be added to that list first.
+- **No secrets.** There are no passwords, API keys or accounts to steal, and photos stay on the device.
+- **Nothing typed is trusted.** `clean()` in `app.js` checks every save and backup, and `esc()` makes text safe before it's put on the page. Use `esc()` for any new text that a person typed.
+- **The leaderboard is locked down by `firestore.rules`.** Each browser can only write its own row, with allowed names and values, at most once every 5 seconds.
+- **Headers** that stop other sites from framing EcoSphere and force HTTPS are in `render.yaml`. They need a Render Blueprint linked to this repo.
+- Before turning the leaderboard on for students under 13, check your school's rules and the US children's privacy law (COPPA). It gives each browser that joins an anonymous ID.
 
 ## Shared leaderboard (Firebase)
 
@@ -54,7 +66,7 @@ The standings use a free Firebase project. Until it's set up, the standings show
 3. **Build > Firestore Database > Create database:** pick a location and start in production mode.
 4. **Firestore > Rules:** paste in `firestore.rules` from this repo and publish.
 5. **Project settings > Your apps:** add a Web app, then copy its `firebaseConfig` object.
-6. In `index.html`, replace `null` in `const FIREBASE_CONFIG = null;` with that object, the part from `{` to `}`.
+6. In `app.js`, replace `null` in `const FIREBASE_CONFIG = null;` with that object, the part from `{` to `}`.
 
 That's all. The rules and the whole flow (sign in, save, live updates, turning sharing off) were tested against Firebase's own emulator.
 

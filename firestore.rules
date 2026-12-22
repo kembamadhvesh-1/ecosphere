@@ -9,7 +9,7 @@ service cloud.firestore {
       // Each player can only write their own row, with these fields only.
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'avatar', 'title', 'league', 'pts', 'level', 'trees', 'updated'])
-        // Only nicknames, avatars and titles that index.html can make, so real or rude names can't be posted.
+        // Only nicknames, avatars and titles that app.js can make, so real or rude names can't be posted.
         && request.resource.data.name.matches('^(Mossy|Sunny|Leafy|Breezy|Misty|Mighty|Quiet|Swift|Clever|Happy|Brave|Gentle|Curious|Golden|Rainy|Snowy) (Otter|Fox|Heron|Beetle|Turtle|Robin|Badger|Rabbit|Owl|Beaver|Toad|Moth|Deer|Newt|Finch|Hare) [1-9][0-9]$')
         && request.resource.data.avatar in ['🌱', '🦊', '🐝', '🐢', '🦋', '🌻']
         && request.resource.data.title in ['Eco Explorer', 'Solar Champion', 'Zero-Waste Hero', 'Ocean Defender', 'Forest Guardian', 'Planet Protector', 'Climate Champion', 'Earth Legend']
@@ -18,7 +18,9 @@ service cloud.firestore {
         && request.resource.data.pts is int && request.resource.data.pts >= 0 && request.resource.data.pts <= 1000000
         && request.resource.data.level is int && request.resource.data.level >= 1 && request.resource.data.level <= 10000
         && request.resource.data.trees is int && request.resource.data.trees >= 0 && request.resource.data.trees <= 1000
-        && request.resource.data.updated == request.time;
+        && request.resource.data.updated == request.time
+        // One save every 5 seconds at most, so a script can't flood the database.
+        && (resource == null || request.time > resource.data.updated + duration.value(5, 's'));
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
   }
