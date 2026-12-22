@@ -1484,7 +1484,7 @@ const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'o
   name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
 let canSave = true;
 const LOG_DAYS = 60;
-const count = v => Math.max(0, Math.floor(Number(v)) || 0);
+const count = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(Number(v)) || 0));
 const tally = o => o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).slice(0, 60).map(([k, v]) => [k, count(v)])) : {};
 // Reads saved data or a backup file. Anything missing or odd falls back to a safe value.
 function clean(d) {
@@ -1495,7 +1495,8 @@ function clean(d) {
   if (!has(trees, s.activeTree)) s.activeTree = 'oak';
   if (!has(biomes, s.biome)) s.biome = 'meadow';
   for (const k of ['points','lifetime','coins','streak']) s[k] = count(d[k]);
-  s.level = Math.max(1, count(d.level));
+  s.points = Math.min(s.points, 999);
+  s.level = Math.max(1, count(d.level, 10000));
   s.name = str('name', 24); s.title = str('title', 24); s.bio = str('bio', 50); s.avatar = str('avatar', 8);
   s.id = /^eco-[a-z0-9]{1,12}$/.test(d.id) ? d.id : 'eco-' + Math.random().toString(36).slice(2, 8);
   s.league = oldSampleLeagues.includes(d.league) ? '' : str('league', 32);
@@ -1592,7 +1593,7 @@ document.querySelectorAll('dialog').forEach(d => {
   let from = null;
   d.addEventListener('pointerdown', e => { from = e.target; });
   d.addEventListener('click', e => { if ((e.target === d && from === d) || e.target.closest('[data-close]')) d.close(); });
-  d.addEventListener('close', () => { document.body.append($('toasts')); newDay(); });
+  d.addEventListener('close', () => { layer().append($('toasts')); newDay(); });
 });
 // Arrow keys move between tabs
 document.addEventListener('keydown', e => {
@@ -1898,7 +1899,7 @@ function standings() {
   for (const p of people) {
     if (!p.league) continue;
     const l = map[p.league] ||= {name:p.league,pts:0,trees:0,n:0};
-    l.pts += p.pts; l.trees += p.trees; l.n++;
+    l.pts += count(p.pts); l.trees += count(p.trees); l.n++;
   }
   const lg = Object.values(map).sort((a, b) => b.pts - a.pts || b.trees - a.trees);
   return {people, lg, myRank:people.findIndex(p => p.me) + 1, myLeague:lg.findIndex(l => l.name === S.league) + 1};
@@ -1907,13 +1908,13 @@ const nTrees = n => `${n} tree${n === 1 ? '' : 's'}`;
 function personRow(p, r) {
   return `<div class="rank${p.me ? ' me' : ''}${r === 1 ? ' first' : ''}"><span class="n">${r}</span><span class="av">${face(p.avatar)}</span>
     <span class="who"><b>${esc(p.name)}${p.me ? ' (you)' : ''}</b><small>${esc(p.title)}${p.league ? ' · ' + esc(p.league) : ''}</small></span>
-    <span class="p"><b>${p.pts}</b><small>${nTrees(p.trees)} · lv ${p.level}</small></span></div>`;
+    <span class="p"><b>${count(p.pts).toLocaleString('en-US')}</b><small>${nTrees(count(p.trees))} · lv ${count(p.level)}</small></span></div>`;
 }
 function leagueRow(l, r) {
   const mine = l.name === S.league;
   return `<div class="rank${mine ? ' me' : ''}${r === 1 ? ' first' : ''}"><span class="n">${r}</span>
     <span class="who"><b>${esc(l.name)}</b><small>${l.n} student${l.n === 1 ? '' : 's'}${mine ? ' · your league' : ''}</small></span>
-    <span class="p"><b>${l.pts}</b><small>${nTrees(l.trees)}</small></span></div>`;
+    <span class="p"><b>${l.pts.toLocaleString('en-US')}</b><small>${nTrees(l.trees)}</small></span></div>`;
 }
 const emptyNote = msg => `<p class="note" style="margin:8px 0">${msg}</p>`;
 function renderRanks() {
@@ -1997,13 +1998,13 @@ $('bkNo').onclick = () => { restored = null; $('bkAsk').hidden = true; };
 $('bkYes').onclick = () => {
   if (!restored) return;
   if (party) { clearTimeout(party.timer); party = null; }
-  Object.assign(S, restored); restored = null; $('dProfile').close(); save(); render(); toast('Backup restored', true);
+  Object.assign(S, restored); restored = null; $('dProfile').close(); levelUp(); checkBadges(); save(); render(); toast('Backup restored', true);
 };
 
 /* ---------- quiz ---------- */
 let picks = quiz.map(() => null);
 function renderQuiz() {
-  const locked = S.quizDate === dayStr();
+  const locked = S.quizDate === shownDay;
   const sel = locked ? (S.quizPicks || []) : picks;
   $('quizLock').hidden = !locked;
   if (locked) {
@@ -2025,17 +2026,17 @@ $('quizQs').addEventListener('click', e => {
   $('quizQs').querySelectorAll(`[data-q="${b.dataset.q}"]`).forEach(x => x.setAttribute('aria-pressed', x === b));
 });
 $('quizDone').onclick = () => {
-  if (S.quizDate === dayStr()) { $('dQuiz').close(); return; }
+  if (S.quizDate === shownDay) { $('dQuiz').close(); return; }
   const miss = picks.findIndex(p => p === null);
   if (miss > -1) { toast(`Answer question ${miss + 1} first`); $('quizQs').children[miss].scrollIntoView({block:'center', behavior: reduced ? 'auto' : 'smooth'}); return; }
   const score = quiz.filter((x, i) => picks[i] === x.a).length;
-  S.quizDate = dayStr(); S.quizScore = score; S.quizPicks = [...picks];
+  S.quizDate = shownDay; S.quizScore = score; S.quizPicks = [...picks];
   if (score === 5) { S.coins++; S.stats.quiz++; toast('5 of 5. You earned a coin.', true); boom(); checkBadges(); }
   else toast(`${score} of 5. You need all 5 for the coin. Try again tomorrow.`);
   save(); render(); renderQuiz();
   $('quizQs').scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
 };
-$('quizBtn').onclick = () => { if (S.quizDate !== dayStr()) picks = quiz.map(() => null); renderQuiz(); open('dQuiz'); };
+$('quizBtn').onclick = () => { if (S.quizDate !== shownDay) picks = quiz.map(() => null); renderQuiz(); open('dQuiz'); };
 
 /* ---------- photo proof ---------- */
 let photoUrl = null, photoOk = null, model = null, modelLoad = null, misses = 0;
