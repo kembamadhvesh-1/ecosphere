@@ -15,30 +15,50 @@
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format('woff2');font-weight:400 600;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:Figtree;src:url(fonts/figtree-ext.woff2) format('woff2');font-weight:400 600;font-display:swap;unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Pixelify Sans';src:url(fonts/pixelify-sans.woff2) format('woff2');font-weight:500 600;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e1812);
---ink:light-dark(#15291c,#e4efe6);
---muted:light-dark(#4b5f50,#a7baab);
---line:light-dark(rgba(21,41,28,.14),rgba(228,239,230,.14));
---soft:light-dark(#f1f6ef,#17251c);
---card:light-dark(#ffffff,#132019);
---leaf:light-dark(#2e7d32,#5cbf60);
---leaf-deep:light-dark(#1f5a23,#163d1a);
---on-leaf:light-dark(#ffffff,#0e1812);
---sky:light-dark(#bfe4f5,#11263a);
---hill-a:light-dark(#8fce8a,#1a4530);
---hill-b:light-dark(#69b466,#1c5231);
---grass:light-dark(#3f8a3c,#27652f);
---soil:light-dark(#6b4423,#3b2614);
+:root{color-scheme:light dark}
+/* Plain media queries, because light-dark() needs iPadOS 17.5 and older school iPads and Chromebooks would lose every color. The solar game's sky stays light. */
+:root,.sky{
+--bg:#ffffff;
+--ink:#15291c;
+--muted:#4b5f50;
+--line:rgba(21,41,28,.14);
+--soft:#f1f6ef;
+--card:#ffffff;
+--leaf:#2e7d32;
+--leaf-deep:#1f5a23;
+--on-leaf:#ffffff;
+--sky:#bfe4f5;
+--hill-a:#8fce8a;
+--hill-b:#69b466;
+--grass:#3f8a3c;
+--soil:#6b4423;
 --sun:#ffc93c;
 --sun-ink:#3d2a00;
---bad:light-dark(#b3261e,#ff8a80);
---bad-soft:light-dark(#fdeceb,#3a1715);
---warn-soft:light-dark(#fff4d6,#3a2e0e);
---ok-soft:light-dark(#e3f4e4,#173320);
+--bad:#b3261e;
+--bad-soft:#fdeceb;
+--warn-soft:#fff4d6;
+--ok-soft:#e3f4e4;
 --ease:cubic-bezier(.22,1,.36,1);
 --px:'Pixelify Sans','Figtree',system-ui,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media screen and (prefers-color-scheme:dark){:root{
+--bg:#0e1812;
+--ink:#e4efe6;
+--muted:#a7baab;
+--line:rgba(228,239,230,.14);
+--soft:#17251c;
+--card:#132019;
+--leaf:#5cbf60;
+--leaf-deep:#163d1a;
+--on-leaf:#0e1812;
+--sky:#11263a;
+--hill-a:#1a4530;
+--hill-b:#1c5231;
+--grass:#27652f;
+--soil:#3b2614;
+--bad:#ff8a80;
+--bad-soft:#3a1715;
+--warn-soft:#3a2e0e;
+--ok-soft:#173320}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:80px}
@@ -83,7 +103,8 @@ button:disabled{cursor:not-allowed}
 .chip{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border:0;border-radius:8px;background:none;color:#fff;font-weight:500;font-size:14px;white-space:nowrap;transition:background-color .15s var(--ease)}
 button.chip:hover{background:rgba(255,255,255,.12)}
 .chip.me{gap:8px;text-align:left;margin-right:-12px}
-.av{display:block;flex:none;width:32px;height:32px;padding:4px;background:light-dark(#fff,#e4efe6);border-radius:8px}
+.av{display:block;flex:none;width:32px;height:32px;padding:4px;background:#fff;border-radius:8px}
+@media screen and (prefers-color-scheme:dark){.av{background:#e4efe6}}
 .av svg{display:block;width:100%;height:100%}
 .chip.me small{display:block;font-weight:400;font-size:13px;line-height:16px;opacity:.85}
 .chip.me b{display:block;line-height:20px;max-width:16ch;overflow:hidden;text-overflow:ellipsis;font-weight:500}
@@ -181,12 +202,18 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 /* forest */
 .forest-band{background:var(--soft)}
 .forest-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.forest-tools .tabs{flex:1 1 440px;background:light-dark(rgba(21,41,28,.06),rgba(228,239,230,.06))}
-.scene{--sky:light-dark(#bfe6f7,#1c3a57);--h1:#7cc576;--h2:#5aa857;--gr:#3f8a3c;--sunc:light-dark(#ffd84a,#fdf6d8);--cloud:light-dark(#fff,#6d8599);position:relative;height:clamp(220px,28vw,320px);border-radius:16px;overflow:hidden;background:var(--sky);transition:background-color .4s var(--ease)}
-.scene[data-b=taiga]{--sky:light-dark(#dcefff,#243b5c);--h1:#a9bccb;--h2:#5f8f86;--gr:#eef5f8;--sunc:light-dark(#fff2c2,#fdf6d8);--cloud:light-dark(#f4f8fb,#7288a0)}
-.scene[data-b=jungle]{--sky:light-dark(#ffe0a0,#2f3158);--h1:#93c23f;--h2:#2f6b2a;--gr:#2d5a1f;--sunc:light-dark(#ff9e2c,#fdf6d8);--cloud:light-dark(#fff6e0,#75779a)}
-.scene[data-b=coast]{--sky:light-dark(#a8e6f0,#173f58);--h1:#f1d59a;--h2:#3aa6a0;--gr:#1f7f99;--sunc:light-dark(#fff0a0,#fdf6d8);--cloud:light-dark(#fff,#6d8c9c)}
-.scene::after{content:"";position:absolute;inset:0;background:light-dark(transparent,rgba(8,20,48,.38));pointer-events:none} /* night, in dark mode */
+.forest-tools .tabs{flex:1 1 440px;background:rgba(21,41,28,.06)}
+@media screen and (prefers-color-scheme:dark){.forest-tools .tabs{background:rgba(228,239,230,.06)}}
+.scene{--sky:#bfe6f7;--h1:#7cc576;--h2:#5aa857;--gr:#3f8a3c;--sunc:#ffd84a;--cloud:#fff;position:relative;height:clamp(220px,28vw,320px);border-radius:16px;overflow:hidden;background:var(--sky);transition:background-color .4s var(--ease)}
+@media screen and (prefers-color-scheme:dark){.scene{--sky:#1c3a57;--sunc:#fdf6d8;--cloud:#6d8599}}
+.scene[data-b=taiga]{--sky:#dcefff;--h1:#a9bccb;--h2:#5f8f86;--gr:#eef5f8;--sunc:#fff2c2;--cloud:#f4f8fb}
+@media screen and (prefers-color-scheme:dark){.scene[data-b=taiga]{--sky:#243b5c;--sunc:#fdf6d8;--cloud:#7288a0}}
+.scene[data-b=jungle]{--sky:#ffe0a0;--h1:#93c23f;--h2:#2f6b2a;--gr:#2d5a1f;--sunc:#ff9e2c;--cloud:#fff6e0}
+@media screen and (prefers-color-scheme:dark){.scene[data-b=jungle]{--sky:#2f3158;--sunc:#fdf6d8;--cloud:#75779a}}
+.scene[data-b=coast]{--sky:#a8e6f0;--h1:#f1d59a;--h2:#3aa6a0;--gr:#1f7f99;--sunc:#fff0a0;--cloud:#fff}
+@media screen and (prefers-color-scheme:dark){.scene[data-b=coast]{--sky:#173f58;--sunc:#fdf6d8;--cloud:#6d8c9c}}
+.scene::after{content:"";position:absolute;inset:0;background:transparent;pointer-events:none}
+@media screen and (prefers-color-scheme:dark){.scene::after{background:rgba(8,20,48,.38)}} /* night, in dark mode */
 .scene .sun{position:absolute;z-index:1;top:20px;right:28px;width:44px;height:44px;border-radius:50%;background:var(--sunc)}
 .scene .cl{position:absolute;height:16px;border-radius:8px;background:var(--cloud);opacity:.9}
 .scene .cl::before{content:"";position:absolute;left:22%;bottom:4px;width:45%;height:24px;border-radius:12px;background:inherit}
@@ -223,7 +250,8 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 .rank.me{background:var(--ok-soft);margin:0}
 .rank .n{width:24px;text-align:right;flex:none;color:var(--muted)}
 .rank.first .n{color:var(--ink);font-weight:600}
-.rank .av{background:light-dark(#fff,#e4efe6);width:36px;height:36px}
+.rank .av{background:#fff;width:36px;height:36px}
+@media screen and (prefers-color-scheme:dark){.rank .av{background:#e4efe6}}
 .rank .who{flex:1}
 .rank .who b{display:block;font-weight:500;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank .who small{display:block;color:var(--muted);font-size:13px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -243,7 +271,7 @@ footer button{border:0;background:none;color:inherit;font:inherit;font-weight:50
 footer .id{margin-left:auto;font-size:13px;opacity:.85}
 
 /* dialogs */
-dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 8px 32px rgba(0,0,0,.16)}
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 8px 32px rgba(0,0,0,.16)}
 #dShop{width:min(760px,calc(100vw - 24px))}
 dialog::backdrop{background:rgba(10,25,15,.55)}
 dialog[open]{display:flex;flex-direction:column;animation:rise .3s var(--ease)}
@@ -257,15 +285,18 @@ dialog[open]{display:flex;flex-direction:column;animation:rise .3s var(--ease)}
 .df{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;padding:12px 20px 20px;border-top:1px solid var(--line)}
 .df .btn{flex:1 1 140px}
 label.f{display:grid;gap:4px;font-weight:500;font-size:14px}
-label.f input,label.f select{min-height:44px;font-size:16px;font-weight:400;padding:8px 12px;border:1px solid light-dark(rgba(21,41,28,.5),rgba(228,239,230,.4));border-radius:8px;background:var(--card)}
+label.f input,label.f select{min-height:44px;font-size:16px;font-weight:400;padding:8px 12px;border:1px solid rgba(21,41,28,.5);border-radius:8px;background:var(--card)}
+@media screen and (prefers-color-scheme:dark){label.f input,label.f select{border:1px solid rgba(228,239,230,.4)}}
 label.check{display:flex;gap:12px;align-items:start;min-height:44px;font-weight:500;font-size:14px}
 label.check input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--leaf)}
 label.check small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .avatars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}
-.avatars button{height:56px;padding:8px;border:2px solid transparent;border-radius:12px;background:light-dark(#f1f6ef,#e4efe6)}
+.avatars button{height:56px;padding:8px;border:2px solid transparent;border-radius:12px;background:#f1f6ef}
+@media screen and (prefers-color-scheme:dark){.avatars button{background:#e4efe6}}
 .avatars button svg{display:block;width:100%;height:100%}
-.avatars button[aria-pressed=true]{border-color:var(--leaf);background:light-dark(#e3f4e4,#fff)}
+.avatars button[aria-pressed=true]{border-color:var(--leaf);background:#e3f4e4}
+@media screen and (prefers-color-scheme:dark){.avatars button[aria-pressed=true]{background:#fff}}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:12px}
 .item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:16px 12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .item.on{border-color:var(--leaf)}
@@ -329,7 +360,8 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .cell.hit{color:var(--leaf)}.cell.miss{color:var(--bad)}
 .grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cell.leak{border-color:#d99a00;background:var(--warn-soft)}
-.cell.fixed{border-color:#0284c7;background:light-dark(#e0f2fe,#0c2a3d)}
+.cell.fixed{border-color:#0284c7;background:#e0f2fe}
+@media screen and (prefers-color-scheme:dark){.cell.fixed{background:#0c2a3d}}
 .cell.aux{opacity:.5;cursor:default}
 .cell .pipe svg{display:block;width:46px;height:46px}
 .cell .pipe{transition:transform .18s var(--ease)}
@@ -1515,8 +1547,7 @@ const challenges = [
   {title:'Pick up litter',desc:'Put 3 pieces of litter in the right bin',pts:30,icon:'trash-2',hint:'Show a trash can, bucket, broom, bag or the bottles you found',
    yes:[412,440,462,463,478,569,692,728,737,898,907]}
 ];
-// Every answer is in the facts list. 5 are asked a day, and none repeats within 4 days. The first option is the right one; the order is shuffled.
-// Every fact shown before the quiz: topic, then text with its source
+// The quiz window shows the day's facts, and all of them on request: topic, then text with its source
 const facts = {
   worry:['Youth and the climate', '<strong>Eco-anxiety:</strong> in a 10-country survey of people aged 16 to 25, 84% were at least moderately worried about climate change, and over 45% said it hurt their daily lives (<a href="https://pubmed.ncbi.nlm.nih.gov/34895496/" target="_blank" rel="noopener">The Lancet Planetary Health, 2021</a>).'],
   school:['Youth and the climate', '<strong>School waste:</strong> Minnesota schools make about half a pound of waste per student a day. If every state is like that, U.S. schools make about 14,500 tons a day (<a href="https://www.waste360.com/waste-management-business/what-are-school-recycling-programs-teaching-our-kids-" target="_blank" rel="noopener">Waste360, 2015</a>).'],
@@ -1848,7 +1879,7 @@ function takeBack() {
   if (!undo) return;
   const {before} = undo;
   if (party) { clearTimeout(party.timer); party = null; }
-  Object.assign(S, clean(JSON.parse(before)));
+  Object.assign(S, clean(JSON.parse(before)), {listed:S.listed}); // an entry that was just posted still has to come down
   save(); render(); $('toasts').replaceChildren(); toast('Taken back');
 }
 addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === 'z' && undo && layer() === document.body) { e.preventDefault(); takeBack(); } });
@@ -2171,7 +2202,7 @@ $('coinBtn').onclick = () => openShop();
 
 /* ---------- standings ---------- */
 // cloud.state: 'off' (no config), 'loading', 'on', 'error'
-const cloud = {state: FIREBASE_CONFIG ? 'loading' : 'off', uid: null, F: null, db: null, board: [], timer: null};
+const cloud = {state: FIREBASE_CONFIG && !example ? 'loading' : 'off', uid: null, F: null, db: null, board: [], timer: null};
 const TOP = 300; // rows to load, and the most firestore.rules allows at once
 const FB = 'https://www.gstatic.com/firebasejs/13.5.1/';
 async function initCloud() {
@@ -2188,7 +2219,8 @@ async function initCloud() {
   }
 }
 async function push() {
-  if (!cloud.db || !S.share && !S.listed) return;
+  const show = S.share && S.lifetime > 0; // nothing to rank before the first habit
+  if (!cloud.db || !show && !S.listed) return;
   if (!cloud.uid) { // anyone can look, so only students who join get an anonymous account
     try {
       const A = await import(FB + 'firebase-auth.js');
@@ -2197,11 +2229,10 @@ async function push() {
     renderRanks();
   }
   const {F} = cloud, row = F.doc(cloud.db, 'players', cloud.uid);
-  if (!S.share) { // left: take the row down
-    F.deleteDoc(row).then(() => { S.listed = false; write(); }).catch(e => console.warn('Leaderboard delete failed', e));
+  if (!show) { // left: take the row down
+    F.deleteDoc(row).then(() => { if (!S.share || !S.lifetime) { S.listed = false; write(); } }).catch(e => console.warn('Leaderboard delete failed', e));
     return;
   }
-  if (!S.lifetime) return; // nothing to rank yet
   S.listed = true; write();
   F.setDoc(row, {
     name: S.nick, avatar: has(avatarArt, S.avatar) ? S.avatar : avatars[0], title: S.title, league: S.league,
@@ -2276,7 +2307,7 @@ let pickAv = S.avatar, pickNick = S.nick;
 function openProfile() {
   pickAv = S.avatar; pickNick = S.nick; $('pNick').textContent = pickNick;
   $('avatars').innerHTML = avatars.map((a, k) => `<button type="button" data-av="${a}" aria-pressed="${a === pickAv}" aria-label="${avatarNames[k]}">${face(a)}</button>`).join('');
-  $('pName').value = S.name; $('pBio').value = S.bio; $('pShare').checked = S.share; $('pShareWrap').hidden = !FIREBASE_CONFIG;
+  $('pName').value = S.name; $('pBio').value = S.bio; $('pShare').checked = S.share; $('pShareWrap').hidden = !FIREBASE_CONFIG || example;
   $('pTitle').innerHTML = titles.map(t => `<option value="${t.title}" ${S.level < t.level ? 'disabled' : ''} ${t.title === S.title ? 'selected' : ''}>${t.title}${S.level < t.level ? ` (level ${t.level})` : ''}</option>`).join('');
   const next = titles.find(t => S.level < t.level);
   $('pHint').textContent = next ? `Next: ${next.title} at level ${next.level}` : `All ${titles.length} titles unlocked`;
@@ -2323,7 +2354,8 @@ $('bkNo').onclick = () => { restored = null; $('bkAsk').hidden = true; };
 $('bkYes').onclick = () => {
   if (!restored) return;
   if (party) { clearTimeout(party.timer); party = null; }
-  Object.assign(S, restored); restored = null; $('dProfile').close(); levelUp(); checkBadges(); save(); render(); toast('Backup restored', true);
+  Object.assign(S, restored, {share:S.share, listed:S.listed}); restored = null; // joining the leaderboard is up to this browser, not the backup
+  $('dProfile').close(); levelUp(); checkBadges(); save(); render(); toast('Backup restored', true);
 };
 
 /* ---------- quiz ---------- */

@@ -21,6 +21,8 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 
 There's no build step. Put the folder on any web host, or run `python3 -m http.server` in it and open http://localhost:8000. Opening `index.html` directly also works, but without the image model and offline mode.
 
+Works in Chrome 109 (January 2023) and newer. On iPads it should work from iPadOS 15.4, but that hasn't been tried on a real one.
+
 Progress is saved in the browser's localStorage, so it stays on one device. To move it, open your profile and use **Download backup** and **Restore backup**. On an iPad, a Home Screen app keeps its own progress, separate from Safari, so restore a backup there after you add it.
 
 ## Try it on an iPad
@@ -54,4 +56,4 @@ The standings use a free Firebase project. Until it's set up, the standings show
 
 That's all. The rules and the whole flow (sign in, save, live updates, turning sharing off) were tested against Firebase's own emulator.
 
-The web config isn't a secret; the rules decide who can write. Each browser signs in anonymously and can only edit its own row. Nobody is listed until they tick **Join the shared leaderboard** in their profile, and unticking it deletes their entry. Others see a made-up nickname such as "Mossy Otter 42", never the display name or pledge, and the rules refuse any other kind of name. A league name is typed by students, so it only shows to others once 3 of its members have joined; you can delete a bad entry under **Firestore > Data > players**. The list shows the top 300, and league totals count those 300. Points are reported by the browser, so a determined player could fake a score.
+The web config isn't a secret; the rules decide who can write. Each browser signs in anonymously and can only edit its own row. Nobody is listed until they tick **Join the shared leaderboard** in their profile, and unticking it deletes their entry. Restoring a backup on another device doesn't join again, so untick it on the old device first if you're moving. Others see a made-up nickname such as "Mossy Otter 42", never the display name or pledge, and the rules refuse any other kind of name. A league name is typed by students, so it only shows to others once 3 of its members have joined; you can delete a bad entry under **Firestore > Data > players**. The list shows the top 300, and league totals count those 300. Points are reported by the browser, so a determined player could fake a score.

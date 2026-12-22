@@ -945,10 +945,39 @@ const T = {
     await p.click('#pSave');
     await p.waitForFunction(() => window.D === 'players/me');
     ok(true, 'leaving deletes the entry');
+    // An entry can go up between a habit and its undo, or before an older backup is restored
+    const file = (data) => ({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'ecosphere', v: 1, data })) });
+    const restore = async (data) => {
+      await p.click('#meBtn');
+      await p.setInputFiles('#bkFile', file(data));
+      await p.click('#bkYes');
+    };
+    await restore({ share: true, listed: true });
+    ok(!(await p.evaluate(() => JSON.parse(localStorage['ecosphere.v1']).share)), "a backup doesn't join the leaderboard");
+    await p.click('#meBtn');
+    await p.check('#pShare');
+    await p.click('#pSave');
+    await p.evaluate(() => (window.D = window.W = null));
+    await p.click('[data-h="1"]');
+    await p.waitForFunction(() => window.W);
+    await p.click('.toast button');
+    await p.waitForFunction(() => window.D === 'players/me');
+    ok(true, 'undoing the only habit takes the entry down');
+    await p.evaluate(() => (window.D = window.W = null));
+    await p.click('[data-h="1"]');
+    await p.waitForFunction(() => window.W);
+    await restore({ lifetime: 50 });
+    await p.click('#meBtn');
+    await p.uncheck('#pShare');
+    await p.click('#pSave');
+    await p.waitForFunction(() => window.D === 'players/me');
+    ok(true, 'leaving still works after restoring an older backup');
     ok(await p.evaluate(() => ({}).pts === undefined), 'an odd league name is harmless');
     await c.close();
   },
   async access() {
+    // light-dark() and friends drop every color on iPads before iPadOS 17.5
+    ok(!/light-dark\([#r]|color-mix\(|oklch\(/.test(fs.readFileSync(page, 'utf8')), 'colors work in older browsers');
     const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     await Promise.all(
       ['light', 'dark'].map(async (cs) => {
