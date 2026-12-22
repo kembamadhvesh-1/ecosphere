@@ -211,6 +211,41 @@ const T = {
     await p.click('#gOff');
     ok(/Set a goal/.test(await p.tx('#goalBtn')), 'the goal can be removed');
   },
+  async back() {
+    const log = { pts: 30, h: { recycle: 2, bike: 1 }, g: {}, x: [] };
+    const at = (st) => pg(st, { time: new Date('2026-07-20T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } });
+    const base = { lifetime: 900, points: 10, level: 9, name: 'Maya', stats: { best: 45 } };
+    let p = await at({ ...base, streak: 45, lastAction: '2026-07-18' });
+    ok(/keep your 45-day streak/.test(await p.tx('#backNote')), 'one missed day: the streak can be kept');
+    const top = () => p.locator('#habits').evaluate((x) => x.getBoundingClientRect().top + scrollY);
+    const y = await top();
+    await p.click('[data-h="0"]');
+    ok((await p.tx('#streak')) === '46-day streak' && (await p.S()).rest === '2026-07-19', 'and it goes on');
+    ok((await top()) === y, "the habits don't move after a tap");
+    await p.click('.toast button');
+    ok((await p.S()).rest === null && (await p.S()).streak === 45, 'undo gives the rest day back');
+    for (const [why, st] of [
+      ['a second miss in the same week', { streak: 45, lastAction: '2026-07-18', rest: '2026-07-15' }],
+      ['two missed days', { streak: 45, lastAction: '2026-07-17' }],
+      ['a short streak', { streak: 6, lastAction: '2026-07-18' }],
+    ]) {
+      p = await at({ ...base, ...st });
+      ok((await p.tx('#streak')) === '0-day streak', why + ' ends the streak');
+    }
+    p = await at({ ...base, streak: 6, lastAction: '2026-07-06', log: { '2026-07-06': log, '2026-07-01': log } });
+    ok(/Welcome back, Maya.*best is 45 days/.test(await p.tx('#backNote')), 'welcome back after two weeks');
+    await p.click('#spanBtn');
+    ok((await p.locator('#week button').count()) === 8 && /60 points from the last 8 weeks, 6 habits/.test(await p.tx('#weekSum')), 'last 8 weeks');
+    await p.click('#week [data-d="5"]');
+    ok(
+      /6\/30 to 7\/6: 6 habits. Most often: Recycled ×4, Walked or biked ×2/.test(await p.tx('#weekDay')),
+      'a week in words: ' + (await p.tx('#weekDay')),
+    );
+    await p.click('#spanBtn');
+    ok((await p.locator('#week button').count()) === 7, 'and back to 7 days');
+    p = await at(base);
+    ok(await p.isHidden('#spanBtn'), 'no weeks button without older days');
+  },
   async quiz() {
     const p = await pg();
     const r = await p
@@ -343,7 +378,7 @@ const T = {
     await tabTo('#vpStart');
     await p.keyboard.press('Enter');
     ok((await at()).startsWith('c,0'), 'Vampire power starts on the grid');
-    await p.waitForFunction(() => !document.querySelector('#vpStart').disabled, null, { timeout: 40000 });
+    await p.waitForFunction(() => !document.querySelector('#vpStart').disabled, null, { timeout: 40000, polling: 250 });
     ok((await at()) === 'vpStart', 'and ends on Play again');
     await p.keyboard.press('Escape');
     await p.click('#shopBtn');
@@ -881,7 +916,7 @@ const T = {
       'earned first, then the closest',
     );
     await p.click('#allBadgesBtn');
-    ok((await p.locator('.badges li').count()) === 18 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 18');
+    ok((await p.locator('.badges li').count()) === 21 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 18');
   },
   async blocked() {
     const c = await b.newContext({ serviceWorkers: 'block' });
