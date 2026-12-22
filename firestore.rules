@@ -4,7 +4,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /players/{uid} {
       // Anyone can see the leaderboard.
-      allow read: if true;
+      allow get: if true;
+      allow list: if request.query.limit <= 300;
       // Each player can only write their own row, with these fields only.
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'avatar', 'title', 'league', 'pts', 'level', 'trees', 'updated'])

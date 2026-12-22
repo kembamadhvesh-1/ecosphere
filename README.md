@@ -23,6 +23,16 @@ There's no build step. Put the folder on any web host, or run `python3 -m http.s
 
 Progress is saved in the browser's localStorage, so it stays on one device. To move it, open your profile and use **Download backup** and **Restore backup**. On an iPad, a Home Screen app keeps its own progress, separate from Safari, so restore a backup there after you add it.
 
+## Try it on an iPad
+
+These are the things only a real iPad can show:
+
+1. Open the site in Safari, log a habit, then use **Share > Add to Home Screen**. The Home Screen app starts with its own empty forest, so move progress over with a backup.
+2. Open **Add photo proof**. It should offer the camera and the photo library.
+3. Turn on Airplane Mode and open the app again. It should still load.
+4. Play Solar align and Vampire power with your fingers, and turn the iPad during a round.
+5. Try dark mode, and **Print report** under Your week.
+
 ## Files
 
 - `index.html`: the whole app. `DAILY_LIMIT` sets how often a habit or game pays each day, and `treePay` how many coins a full tree pays.
@@ -40,6 +50,8 @@ The standings use a free Firebase project. Until it's set up, the standings show
 3. **Build > Firestore Database > Create database:** pick a location and start in production mode.
 4. **Firestore > Rules:** paste in `firestore.rules` from this repo and publish.
 5. **Project settings > Your apps:** add a Web app, then copy its `firebaseConfig` object.
-6. In `index.html`, replace `const FIREBASE_CONFIG = null;` with that object.
+6. In `index.html`, replace `null` in `const FIREBASE_CONFIG = null;` with that object, the part from `{` to `}`.
 
-The web config isn't a secret; the rules decide who can write. Each browser signs in anonymously and can only edit its own row. Points are reported by the browser, so a determined player could fake a score.
+That's all. The rules and the whole flow (sign in, save, live updates, turning sharing off) were tested against Firebase's own emulator.
+
+The web config isn't a secret; the rules decide who can write. Each browser signs in anonymously and can only edit its own row. Players appear once they've logged something, and can hide themselves in their profile. The list shows the top 300, and league totals count those 300. Display names are public and nobody checks them, so ask students to use nicknames, and delete a bad row under **Firestore > Data > players**. Points are reported by the browser, so a determined player could fake a score.

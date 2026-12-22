@@ -241,6 +241,7 @@ footer .id{margin-left:auto;font-size:13px;opacity:.85}
 
 /* dialogs */
 dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 8px 32px rgba(0,0,0,.16)}
+#dShop{width:min(760px,calc(100vw - 24px))}
 dialog::backdrop{background:rgba(10,25,15,.55)}
 dialog[open]{display:flex;flex-direction:column;animation:rise .3s var(--ease)}
 @keyframes rise{from{transform:translateY(8px);opacity:0}}
@@ -254,6 +255,9 @@ dialog[open]{display:flex;flex-direction:column;animation:rise .3s var(--ease)}
 .df .btn{flex:1 1 140px}
 label.f{display:grid;gap:4px;font-weight:500;font-size:14px}
 label.f input,label.f select{min-height:44px;font-size:16px;font-weight:400;padding:8px 12px;border:1px solid light-dark(rgba(21,41,28,.5),rgba(228,239,230,.4));border-radius:8px;background:var(--card)}
+label.check{display:flex;gap:12px;align-items:start;min-height:44px;font-weight:500;font-size:14px}
+label.check input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--leaf)}
+label.check small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .avatars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px}
 .avatars button{height:56px;padding:8px;border:2px solid transparent;border-radius:12px;background:light-dark(#f1f6ef,#e4efe6)}
@@ -293,6 +297,9 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .drop .tag{position:absolute;left:8px;top:8px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;line-height:20px;padding:4px 8px;border-radius:4px}
 .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+
+/* for screen readers only */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* games */
 .game-panel{display:grid;gap:12px}
@@ -342,14 +349,19 @@ dialog .toasts{top:16px;bottom:auto}
 .toast.big{background:var(--sun);color:var(--sun-ink);border-color:transparent}
 .medal{width:160px;height:160px;margin:0 auto}
 
+@media (max-width:740px){.split{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:860px){
- .split{grid-template-columns:minmax(0,1fr)}
+ .split{gap:40px 32px}
  .garden{display:flex;flex-direction:column}
  .plot,.plot .wrap{display:contents}
  .stage{order:1;padding:32px clamp(16px,4vw,32px) 0;background:var(--scene);border-bottom:16px solid var(--grass)}
  .soil{order:2}
  .today{order:3;padding:16px clamp(16px,4vw,32px) 0}
  .tree{margin-bottom:-20px}
+}
+/* iPad upright */
+@media (min-width:641px) and (max-width:860px){
+ .today{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
  /* phones: habits come right after the tree, then the challenge and quiz */
@@ -499,7 +511,7 @@ dialog .toasts{top:16px;bottom:auto}
       <div class="wrap">
         <span id="xpPts">0 / 100 pts</span>
         <div class="xp" id="xp" role="progressbar" aria-label="Points toward next tree" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
-        <span>Full tree pays <span class="coin"></span><span id="rate">3</span></span>
+        <span>Full tree pays <span class="coin"></span><span id="rate">3</span><span class="sr"> coins</span></span>
       </div>
     </div>
   </section>
@@ -609,6 +621,7 @@ dialog .toasts{top:16px;bottom:auto}
     <label class="f">Personal eco pledge <small>Shown under your week</small><input id="pBio" maxlength="50" placeholder="Plant 10 trees this month"></label>
     <label class="f">School or class league<select id="pLeague"></select></label>
     <label class="f" id="pCustomWrap" hidden>League name<input id="pCustom" maxlength="32" placeholder="Your school or class"></label>
+    <label class="check" id="pShareWrap" hidden><input id="pShare" type="checkbox"><span>Show me on the shared leaderboard<small>Everyone can see your display name and league, so use a nickname.</small></span></label>
     <div class="backup">
       <h3>Back up or move progress</h3>
       <p>Progress lives in this browser only. Safari can clear it after a week without a visit, so keep a backup.</p>
@@ -629,7 +642,7 @@ dialog .toasts{top:16px;bottom:auto}
         <button type="button" role="tab" data-shop="trees" aria-selected="true">Trees (12)</button>
         <button type="button" role="tab" data-shop="pets" aria-selected="false">Pets (8)</button>
       </div>
-      <span><span class="coin"></span><span id="shopCoins">0</span></span>
+      <span><span class="coin"></span><span id="shopCoins">0</span><span class="sr"> coins</span></span>
     </div>
     <div class="shop" id="shopGrid"></div>
   </div>
@@ -692,7 +705,7 @@ dialog .toasts{top:16px;bottom:auto}
       <img id="prImg" alt="" hidden>
       <span class="tag" id="prTag" hidden>Checking…</span>
     </button>
-    <div class="banner plain" id="prResult"><b>Waiting for a photo</b>Dark, blank or unrelated photos are turned down.</div>
+    <div class="banner plain" id="prResult" role="status"><b>Waiting for a photo</b>Dark, blank or unrelated photos are turned down.</div>
     <p class="note" style="margin-top:0" id="prEngine">The photo is checked on this device and never uploaded.</p>
   </div>
   <div class="df"><button class="btn" type="button" data-close>Cancel</button><button class="btn" type="button" id="prHonor" hidden>Count it on my honor</button><button class="btn go" type="button" id="prClaim" disabled>Add a photo first</button></div>
@@ -738,32 +751,33 @@ dialog .toasts{top:16px;bottom:auto}
 
     <div class="game-panel" data-panel="recycle">
       <div class="meta"><span id="rrNum">Item 1 of 8</span><span id="rrScore">Score 0</span></div>
-      <div class="card-item" id="rrCard"><span id="rrE"></span><b id="rrName">Banana peel</b><span id="rrFb" style="color:var(--muted);font-size:15px">Which bin does this go in?</span></div>
+      <div class="card-item" id="rrCard" aria-live="polite"><span id="rrE"></span><b id="rrName">Banana peel</b><span id="rrFb" style="color:var(--muted);font-size:15px">Which bin does this go in?</span></div>
       <div class="bins" id="rrBins">
         <button class="btn" type="button" data-bin="recycle"><svg class="ic" aria-hidden="true"><use href="#i-recycle"/></svg>Recycle</button>
         <button class="btn" type="button" data-bin="compost"><svg class="ic" aria-hidden="true"><use href="#i-sprout"/></svg>Compost</button>
         <button class="btn" type="button" data-bin="trash"><svg class="ic" aria-hidden="true"><use href="#i-trash-2"/></svg>Trash</button>
       </div>
-      <div class="banner ok" id="rrEnd" hidden><b id="rrEndT">Round done</b><span id="rrEndD"></span><button class="btn go small" type="button" id="rrAgain">Play again</button></div>
+      <div class="banner ok" id="rrEnd" hidden><b id="rrEndT">Round done</b><span id="rrEndD"></span><button class="btn go small" type="button" id="rrAgain" aria-describedby="rrEndT rrEndD">Play again</button></div>
     </div>
 
     <div class="game-panel" data-panel="vampire" hidden>
       <div class="meta"><span>Time <span id="vpTime">15</span>s</span><span>Score <span id="vpScore">0</span></span></div>
-      <div class="row"><p class="grow" id="vpMsg" style="font-size:15px">Unplug what nobody is using. Leave the green ones on.</p><button class="btn gold" type="button" id="vpStart">Start 15s round</button></div>
+      <div class="row"><p class="grow" id="vpMsg" role="status" style="font-size:15px">Unplug what nobody is using. Leave the green ones on.</p><button class="btn gold" type="button" id="vpStart">Start 15s round</button></div>
       <div class="grid3" id="vpGrid"></div>
     </div>
 
     <div class="game-panel" data-panel="pipe" hidden>
       <div class="meta"><span>Water in: top left · Garden: bottom right</span><span id="lpMoves">Moves 0</span></div>
-      <div class="row"><p class="grow" id="lpMsg" style="font-size:15px">Tap the yellow pipes to turn them until water flows.</p><button class="btn small" type="button" id="lpNew">New puzzle</button></div>
+      <div class="row"><p class="grow" id="lpMsg" role="status" style="font-size:15px">Tap the yellow pipes to turn them until water flows.</p><button class="btn small" type="button" id="lpNew">New puzzle</button></div>
       <div class="grid3" id="lpGrid"></div>
     </div>
 
     <div class="game-panel" data-panel="solar" hidden>
       <div class="meta"><span id="spRound">Ray 1 of 5</span><span id="spBat">Battery 0%</span></div>
+      <p class="sr" id="spSay" role="status"></p>
       <div class="sky" id="spSky">
-        <div class="slots" id="spSun"></div>
-        <p id="spMsg">Tap the sky to move the panel under the sun, then catch the ray.</p>
+        <div class="slots" id="spSun" aria-hidden="true"></div>
+        <p id="spMsg" role="status">Tap the sky to move the panel under the sun, then catch the ray.</p>
         <div class="slots" id="spPanels"></div>
       </div>
       <div class="bins" id="spCtl">
@@ -771,7 +785,7 @@ dialog .toasts{top:16px;bottom:auto}
         <button class="btn gold" type="button" id="spCatch">Catch ray</button>
         <button class="btn" type="button" id="spR">Tilt right</button>
       </div>
-      <div class="banner ok" id="spEnd" hidden><b>Battery full</b><span id="spEndD"></span><button class="btn go small" type="button" id="spAgain">Charge another</button></div>
+      <div class="banner ok" id="spEnd" hidden><b>Battery full</b><span id="spEndD"></span><button class="btn go small" type="button" id="spAgain" aria-describedby="spEndD">Charge another</button></div>
     </div>
     <p class="note game-fact" id="gameFact"></p>
   </div>
@@ -1569,7 +1583,7 @@ const KEY = 'ecosphere.v1';
 const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
   log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,best:0},badges:[],
-  name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
+  share:true,name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
 let canSave = true, warned = false;
 const LOG_DAYS = 60;
 const count = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(Number(v)) || 0));
@@ -1589,8 +1603,8 @@ function clean(d) {
   s.id = /^eco-[a-z0-9]{1,12}$/.test(d.id) ? d.id : 'eco-' + Math.random().toString(36).slice(2, 8);
   s.league = oldSampleLeagues.includes(d.league) ? '' : str('league', 32);
   s.proofLabel = str('proofLabel', 80); s.proofMeta = str('proofMeta', 80);
-  s.proofThumb = /^data:image\/jpeg;base64,/.test(d.proofThumb) ? d.proofThumb : '';
-  s.nativeOnly = !!d.nativeOnly;
+  s.proofThumb = /^data:image\/jpeg;base64,/.test(d.proofThumb) && d.proofThumb.length < 1e5 ? d.proofThumb : '';
+  s.nativeOnly = !!d.nativeOnly; s.share = d.share !== false;
   // Dates can be a day ahead after flying west or fixing a wrong clock. Anything later is a mistake.
   const latest = dayStr(daysAgo(-1)), aDay = v => /^\d{4}-\d\d-\d\d$/.test(v) && v <= latest;
   for (const k of ['lastAction','quizDate','challengeDate']) if (!aDay(s[k])) s[k] = null;
@@ -1833,6 +1847,7 @@ function render() {
   // header
   $('streak').textContent = `${streakNow()}-day streak`;
   $('streak').title = S.lastAction >= dayStr() ? 'Safe for today' : streakNow() ? 'Log a habit today to keep it' : 'Log a habit to start a streak';
+  $('coinBtn').setAttribute('aria-label', `${S.coins} coins, open shop`);
   $('coins').textContent = $('coins2').textContent = $('shopCoins').textContent = S.coins;
   $('meAv').innerHTML = face(S.avatar); $('meName').textContent = S.name; $('meTitle').textContent = S.title; $('meTitle').hidden = S.title === S.name;
   // tree
@@ -1953,7 +1968,7 @@ $('printBtn').onclick = () => {
   print();
 };
 $('aboutBtn').onclick = () => {
-  $('abSaved').textContent = 'Progress stays in this browser. Photos are checked on the device and never uploaded.' + (FIREBASE_CONFIG ? ' The shared standings show the display name, avatar, title, league, points, level and number of trees.' : ' Nothing is sent anywhere.');
+  $('abSaved').textContent = 'Progress stays in this browser. Photos are checked on the device and never uploaded.' + (FIREBASE_CONFIG ? ' The shared standings show the display name, avatar, title, league, points, level and number of trees. Students can turn that off in their profile.' : ' Nothing is sent anywhere.');
   open('dAbout');
 };
 $('week').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { weekPick = +b.dataset.d; renderWeek(); } });
@@ -1967,7 +1982,7 @@ function renderBadges() {
   $('allBadgesBtn').textContent = allBadges ? 'Show fewer' : 'Show all';
   $('allBadgesBtn').setAttribute('aria-expanded', allBadges);
   $('badges').innerHTML = (allBadges ? badges : [...newest, ...next].slice(0, 6)).map(b =>
-    `<li class="${has(b) ? 'got' : ''}">${ic(b.icon)}<span><b>${b.name}</b><small>${b.desc}${has(b) ? ' · earned' : b.goal > 1 ? ` · ${b.now()} of ${b.goal}` : ''}</small></span></li>`).join('');
+    `<li class="${has(b) ? 'got' : ''}">${ic(b.icon)}<span><b>${b.name}</b><small>${b.desc}${has(b) ? ' · earned' : b.goal > 1 ? ` · ${b.now()}\u00a0of\u00a0${b.goal}` : ''}</small></span></li>`).join('');
 }
 $('allBadgesBtn').onclick = () => { allBadges = !allBadges; renderBadges(); };
 
@@ -2047,9 +2062,9 @@ function renderShop() {
     const home = shopTab === 'pets' ? x.home : biomes[Object.keys(biomes).find(k => biomes[k].trees.includes(id))].short + ' biome';
     const tag = shopTab === 'trees' && on ? 'Growing now' : owned ? `Owned ×${owned}` : '';
     return `<div class="item${on ? ' on' : ''}"><div class="pic">${x.svg}</div>
-      <b>${shopTab === 'pets' ? x.name : x.name + ' tree'}</b><small>${shopTab === 'pets' ? 'Lives in ' + x.home.toLowerCase() : x.desc + ' · ' + home}</small>
+      <b>${shopTab === 'pets' ? x.name : x.name + ' tree'}</b><small>${shopTab === 'pets' ? 'Lives in ' + x.home.toLowerCase() : x.desc + '<br>' + home}</small>
       <small>${[treePay(x.cost) > coinRate() ? `Raises full-tree pay to ${treePay(x.cost)} coins` : '', tag && `<strong>${tag}</strong>`].filter(Boolean).join(' · ')}</small>
-      <button class="btn small" type="button" data-buy="${id}" ${S.coins < x.cost ? 'disabled' : ''}>${shopTab === 'pets' ? 'Adopt' : 'Buy'} <span class="coin"></span>${x.cost}</button>${shopTab === 'trees' && !on && (owned || id === 'oak') ? `<button class="btn small" type="button" data-grow="${id}">Grow this next</button>` : ''}</div>`;
+      <button class="btn small" type="button" data-buy="${id}" aria-label="${shopTab === 'pets' ? 'Adopt' : 'Buy'} ${x.cost} coins, ${x.name.toLowerCase()}${shopTab === 'pets' ? '' : ' tree'}" ${S.coins < x.cost ? 'disabled' : ''}>${shopTab === 'pets' ? 'Adopt' : 'Buy'} <span class="coin"></span>${x.cost}</button>${shopTab === 'trees' && !on && (owned || id === 'oak') ? `<button class="btn small" type="button" data-grow="${id}" aria-label="Grow this next: ${x.name.toLowerCase()} tree">Grow this next</button>` : ''}</div>`;
   }).join(''));
 }
 $('shopGrid').addEventListener('click', e => {
@@ -2071,6 +2086,7 @@ $('coinBtn').onclick = () => openShop();
 /* ---------- standings ---------- */
 // cloud.state: 'off' (no config), 'loading', 'on', 'error'
 const cloud = {state: FIREBASE_CONFIG ? 'loading' : 'off', uid: null, F: null, db: null, board: [], timer: null};
+const TOP = 300; // rows to load, and the most firestore.rules allows at once
 const FB = 'https://www.gstatic.com/firebasejs/13.5.1/';
 async function initCloud() {
   if (!FIREBASE_CONFIG) return;
@@ -2079,7 +2095,7 @@ async function initCloud() {
     const app = initializeApp(FIREBASE_CONFIG);
     const {user} = await A.signInAnonymously(A.getAuth(app));
     cloud.uid = user.uid; cloud.F = F; cloud.db = F.getFirestore(app);
-    F.onSnapshot(F.query(F.collection(cloud.db, 'players'), F.orderBy('pts', 'desc'), F.limit(300)),
+    F.onSnapshot(F.query(F.collection(cloud.db, 'players'), F.orderBy('pts', 'desc'), F.limit(TOP)),
       snap => { cloud.board = snap.docs.map(d => ({id: d.id, ...d.data()})); cloud.state = 'on'; renderRanks(); },
       err => { console.warn('Leaderboard read failed', err); cloud.state = 'error'; renderRanks(); });
     push();
@@ -2089,8 +2105,10 @@ async function initCloud() {
 }
 function push() {
   if (!cloud.uid) return;
-  const {F} = cloud, cut = (v, n) => String(v || '').slice(0, n);
-  F.setDoc(F.doc(cloud.db, 'players', cloud.uid), {
+  const {F} = cloud, row = F.doc(cloud.db, 'players', cloud.uid), cut = (v, n) => String(v || '').slice(0, n).replace(/[\uD800-\uDBFF]$/, ''); // never half an emoji
+  if (!S.share) { if (cloud.board.some(p => p.id === cloud.uid)) F.deleteDoc(row).catch(e => console.warn('Leaderboard delete failed', e)); return; }
+  if (!S.lifetime) return; // visitors who haven't logged anything stay off the list
+  F.setDoc(row, {
     name: cut(S.name, 24) || 'Eco Explorer', avatar: cut(S.avatar, 8), title: cut(S.title, 24), league: cut(S.league, 32),
     pts: count(S.lifetime), level: count(S.level, 1e4), trees: count(S.trees.length, 1000), // the limits in firestore.rules
     updated: F.serverTimestamp()
@@ -2102,14 +2120,15 @@ function standings() {
   const me = {id:S.id,name:S.name,avatar:S.avatar,title:S.title,league:S.league,pts:S.lifetime,level:S.level,trees:S.trees.length,me:true};
   const others = cloud.state === 'on' ? cloud.board.filter(p => p.id !== cloud.uid) : [];
   const people = [...others, me].sort((a, b) => b.pts - a.pts || b.trees - a.trees);
-  const map = {};
+  const map = new Map(), key = n => String(n).toLowerCase(); // "TMSA" and "tmsa" are one league
   for (const p of people) {
     if (!p.league) continue;
-    const l = map[p.league] ||= {name:p.league,pts:0,trees:0,n:0};
+    const k = key(p.league), l = map.get(k) || {name:p.league,pts:0,trees:0,n:0,mine:false};
+    map.set(k, l); if (p.me) l.mine = true;
     l.pts += count(p.pts); l.trees += count(p.trees); l.n++;
   }
-  const lg = Object.values(map).sort((a, b) => b.pts - a.pts || b.trees - a.trees);
-  return {people, lg, myRank:people.findIndex(p => p.me) + 1, myLeague:lg.findIndex(l => l.name === S.league) + 1};
+  const lg = [...map.values()].sort((a, b) => b.pts - a.pts || b.trees - a.trees);
+  return {people, lg, myRank:people.findIndex(p => p.me) + 1, myLeague:lg.findIndex(l => l.mine) + 1};
 }
 const nTrees = n => `${n} tree${n === 1 ? '' : 's'}`;
 function personRow(p, r) {
@@ -2118,7 +2137,7 @@ function personRow(p, r) {
     <span class="p"><b>${count(p.pts).toLocaleString('en-US')}</b><small>${nTrees(count(p.trees))} · lv ${count(p.level)}</small></span></div>`;
 }
 function leagueRow(l, r) {
-  const mine = l.name === S.league;
+  const {mine} = l;
   return `<div class="rank${mine ? ' me' : ''}${r === 1 ? ' first' : ''}"><span class="n">${r}</span>
     <span class="who"><b>${esc(l.name)}</b><small>${l.n} student${l.n === 1 ? '' : 's'}${mine ? ' · your league' : ''}</small></span>
     <span class="p"><b>${l.pts.toLocaleString('en-US')}</b><small>${nTrees(l.trees)}</small></span></div>`;
@@ -2132,13 +2151,14 @@ function renderRanks() {
     on: 'Live standings for everyone playing EcoSphere.'}[cloud.state];
   $('lbNote').textContent = note + (example ? '' : ' Your progress is saved in this browser.');
   $('lbNote2').textContent = note;
-  $('rank').textContent = live ? 'Rank #' + s.myRank : 'Standings';
+  $('rank').textContent = !live ? 'Standings' : s.myRank > TOP ? `Rank ${TOP}+` : 'Rank #' + s.myRank;
   document.querySelectorAll('[data-lb]').forEach(b => b.setAttribute('aria-selected', b.dataset.lb === lbMode));
   if (lbMode === 'people') {
     const top = s.people.slice(0, 3); const me = s.people[s.myRank - 1];
     $('ranksTop').innerHTML = top.map((p, k) => personRow(p, k + 1)).join('') + (s.myRank > 3 ? personRow(me, s.myRank) : '');
     $('ranksAll').innerHTML = s.people.map((p, k) => personRow(p, k + 1)).join('');
-    $('myRank').innerHTML = live ? `<b>You're #${s.myRank} of ${s.people.length} with ${S.lifetime.toLocaleString('en-US')} points</b>Log habits to climb.`
+    $('myRank').innerHTML = live && s.myRank > TOP ? `<b>You have ${S.lifetime.toLocaleString('en-US')} points</b>Log habits to reach the top ${TOP}.`
+      : live ? `<b>You're #${s.myRank} of ${s.people.length} with ${S.lifetime.toLocaleString('en-US')} points</b>Log habits to climb.`
       : `<b>You have ${S.lifetime.toLocaleString('en-US')} points</b>Your rank shows once the shared leaderboard is connected.`;
   } else {
     const none = emptyNote(S.league ? 'No other leagues yet.' : 'No leagues yet. Add your school or class in your profile to start one.');
@@ -2159,11 +2179,11 @@ let pickAv = S.avatar;
 function openProfile() {
   pickAv = S.avatar;
   $('avatars').innerHTML = avatars.map((a, k) => `<button type="button" data-av="${a}" aria-pressed="${a === pickAv}" aria-label="${avatarNames[k]}">${face(a)}</button>`).join('');
-  $('pName').value = S.name; $('pBio').value = S.bio;
+  $('pName').value = S.name; $('pBio').value = S.bio; $('pShare').checked = S.share; $('pShareWrap').hidden = !FIREBASE_CONFIG;
   $('pTitle').innerHTML = titles.map(t => `<option value="${t.title}" ${S.level < t.level ? 'disabled' : ''} ${t.title === S.title ? 'selected' : ''}>${t.title}${S.level < t.level ? ` (level ${t.level})` : ''}</option>`).join('');
   const next = titles.find(t => S.level < t.level);
   $('pHint').textContent = next ? `Next: ${next.title} at level ${next.level}` : `All ${titles.length} titles unlocked`;
-  const known = standings().lg.map(l => l.name).filter(n => n !== S.league);
+  const known = standings().lg.filter(l => !l.mine).map(l => l.name);
   $('pLeague').innerHTML = `<option value="" ${S.league ? '' : 'selected'}>No league</option>`
     + [...(S.league ? [S.league] : []), ...known].map(l => `<option value="${esc(l)}" ${l === S.league ? 'selected' : ''}>${esc(l)}</option>`).join('')
     + `<option value="custom">New league (type a name)</option>`;
@@ -2178,7 +2198,7 @@ $('avatars').addEventListener('click', e => {
 });
 $('pLeague').onchange = () => { $('pCustomWrap').hidden = $('pLeague').value !== 'custom'; if (!$('pCustomWrap').hidden) $('pCustom').focus(); };
 $('pSave').onclick = () => {
-  S.avatar = pickAv;
+  S.avatar = pickAv; S.share = $('pShare').checked;
   S.name = $('pName').value.trim() || 'Eco Explorer';
   S.title = titleOk($('pTitle').value) ? $('pTitle').value : bestTitle();
   S.bio = $('pBio').value.trim() || 'Making every day Earth Day';
@@ -2195,7 +2215,7 @@ let restored = null;
 $('bkLoad').onclick = () => { $('bkFile').value = ''; $('bkFile').click(); };
 $('bkFile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  try { const j = JSON.parse(await f.text()); if (j.app !== 'ecosphere' || !j.data) throw 0; restored = clean(j.data); }
+  try { if (f.size > 2e6) throw 0; const j = JSON.parse(await f.text()); if (j.app !== 'ecosphere' || !j.data) throw 0; restored = clean(j.data); }
   catch { restored = null; $('bkAsk').hidden = true; toast("That isn't an EcoSphere backup file"); return; }
   $('bkAskT').textContent = `Replace this progress with ${restored.name}'s backup?`;
   $('bkAskD').textContent = `Backup: level ${restored.level}, ${restored.lifetime} pts, ${nTrees(restored.trees.length)}. Here now: level ${S.level}, ${S.lifetime} pts, ${nTrees(S.trees.length)}.`;
@@ -2319,9 +2339,10 @@ $('prFile').onchange = e => {
   const img = $('prImg'), mine = photoUrl;
   $('prEmpty').hidden = true; img.hidden = false;
   proofState('plain', 'Checking your photo…', 'This takes a moment.', 'Checking…');
-  img.onerror = () => proofState('bad', "That file couldn't be opened", 'Choose a JPEG or PNG photo.', 'Not a photo');
+  const unreadable = img.onerror = () => proofState('bad', "That file couldn't be opened", 'Choose a JPEG or PNG photo.', 'Not a photo');
   img.onload = async () => {
-    const t0 = performance.now(), m = measure(img);
+    const t0 = performance.now(); let m;
+    try { m = measure(img); } catch { return unreadable(); }
     if (m.mean < 18) return proofState('bad', 'Too dark to check', 'The photo looks black, like the lens was covered. Take a clear photo of the item.', 'Too dark');
     if (m.sd < 11 || m.edge < 1.8) return proofState('bad', 'Nothing to see', 'This looks like a blank wall, floor or flat surface. Take a photo of the actual item.', 'Blank surface');
     const net = await getModel();
@@ -2381,13 +2402,17 @@ document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showGame(
 document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => { open('dGames'); showGame(b.dataset.game); });
 $('dGames').addEventListener('close', () => { stopVamp(); clearTimeout(rrNext); stopSun(); });
 
+// When a round starts or ends, its buttons swap. Keyboard users keep their place.
+const swapFocus = (gone, next) => { const had = $(gone).contains(document.activeElement); return () => { if (had) next().focus({preventScroll:true}); }; };
+
 // recycle rush
 let deck = [], di = 0, good = 0, busy = false, rrNext = null, rrMissed = [];
 function startRR() {
   // Clear ones first, then the ones people often get wrong
   const pick = (hard, n) => shuffle(sortItems.filter(x => !x[4] === !hard)).slice(0, n);
   clearTimeout(rrNext); deck = [...pick(0, 4), ...pick(1, 4)]; di = 0; good = 0; busy = false; rrMissed = []; gameStart = performance.now();
-  $('rrBins').hidden = false; $('rrCard').hidden = false; $('rrEnd').hidden = true; drawRR();
+  const refocus = swapFocus('rrEnd', () => $('rrBins').firstElementChild);
+  $('rrBins').hidden = false; $('rrCard').hidden = false; $('rrEnd').hidden = true; refocus(); drawRR();
 }
 function drawRR() {
   const [e, n] = deck[di];
@@ -2400,9 +2425,11 @@ function nextRR() {
   clearTimeout(rrNext); busy = false;
   if (++di < deck.length) return drawRR();
   const pts = good * 2, coin = good >= 7 ? 1 : 0;
+  const refocus = swapFocus('rrBins', () => $('rrAgain'));
   $('rrBins').hidden = true; $('rrCard').hidden = true; $('rrEnd').hidden = false;
   $('rrEndT').textContent = good >= 7 ? 'Master sorter' : 'Round done';
   $('rrEndD').textContent = `You sorted ${good} of 8 correctly. ` + (rrMissed.length ? `To remember: ${rrMissed.join(', ')}. ` : '') + (good === 8 ? record('recycle', took()) : 'Get all 8 to set a time. ') + gameOver('recycle', pts, coin, 'Recycle rush');
+  refocus();
 }
 let rrAt = 0;
 const bins = {recycle:'recycling', compost:'compost', trash:'the trash'};
@@ -2451,8 +2478,9 @@ function spawn() {
   vp.step = setTimeout(spawn, 550 + vp.time * 30); // starts at 1 s a round and speeds up
 }
 $('vpStart').onclick = () => {
+  const refocus = swapFocus('vpStart', () => $('vpGrid').firstElementChild);
   stopVamp(); vp = {...vp, score:0, time:15, on:true};
-  $('vpStart').disabled = true; $('vpStart').textContent = 'Playing…';
+  $('vpStart').disabled = true; refocus(); $('vpStart').textContent = 'Playing…';
   $('vpMsg').textContent = 'Unplug the red ones. Green ones have to stay on.';
   spawn();
   vp.tick = setInterval(() => {
@@ -2460,7 +2488,8 @@ $('vpStart').onclick = () => {
     if (vp.time > 0) return;
     stopVamp(); vp.cells.fill(''); drawVamp();
     const pts = Math.min(25, vp.score * 2), coin = vp.score >= 12 ? 1 : 0;
-    $('vpStart').disabled = false; $('vpStart').textContent = 'Play again';
+    const refocus = swapFocus('vpGrid', () => $('vpStart'));
+    $('vpStart').disabled = false; $('vpStart').textContent = 'Play again'; refocus();
     $('vpMsg').textContent = `You unplugged ${vp.score}. ` + record('vampire', vp.score) + gameOver('vampire', pts, coin, 'Vampire power');
   }, 1000);
 };
@@ -2534,7 +2563,7 @@ function drawPipe() {
     const b = g.children[i], pipe = b.firstElementChild, has = wet.includes(i), spare = hints && !on, turn = hints && !aligned(i);
     b.className = 'cell ' + (spare ? 'aux' : turn ? 'leak' : has ? 'fixed' : '');
     b.disabled = spare;
-    b.setAttribute('aria-label', spare ? 'Spare pipe' : `${t === 'I' ? 'Straight' : 'Corner'} pipe, row ${Math.floor(i / size) + 1} column ${i % size + 1}, ${turn ? 'needs turning' : has ? 'water running' : 'dry'}`);
+    b.setAttribute('aria-label', spare ? 'Spare pipe' : `${t === 'I' ? 'Straight' : 'Corner'} pipe, row ${Math.floor(i / size) + 1} column ${i % size + 1}, opens ${(t === 'L' ? [0, 1] : [0, 2]).map(s => ['up', 'right', 'down', 'left'][(s + rot[i] / 90) % 4]).join(' and ')}, ${turn ? 'needs turning' : has ? 'water running' : 'dry'}`);
     if (pipe.dataset.wet !== String(has)) { pipe.dataset.wet = has; pipe.innerHTML = pipeSvg(t, has); }
     pipe.style.transform = `rotate(${rot[i]}deg)`;
   });
@@ -2562,12 +2591,14 @@ function nextSun() { let n = Math.floor(Math.random() * 5); if (n === sun) n = (
 const solarTip = () => ray === 1 ? 'Tap the sky to move the panel under the sun, then catch the ray.' : 'The sun is moving faster now.';
 function startSolar() {
   stopSun(); ray = 1; bat = 0; pan = 2; wait = false; gameStart = performance.now(); nextSun(); moveSun();
-  $('spCtl').hidden = false; $('spEnd').hidden = true;
+  const refocus = swapFocus('spEnd', () => $('spCatch'));
+  $('spCtl').hidden = false; $('spEnd').hidden = true; refocus();
   $('spMsg').textContent = solarTip();
   drawSolar();
 }
 function drawSolar() {
   $('spRound').textContent = `Ray ${Math.min(ray, 5)} of 5`; $('spBat').textContent = `Battery ${bat}%`;
+  if (!wait) $('spSay').textContent = pan === sun ? 'Panel faces the sun' : `Sun at ${times[sun].toLowerCase()}, panel at ${times[pan].toLowerCase()}`;
   $('spSun').innerHTML = times.map((t, i) => `<div class="s${i === sun ? ' on' : ''}">${i === sun ? '<span class="sunb"></span>' : '<span class="dim"></span>'}${t}</div>`).join('');
   $('spPanels').innerHTML = times.map((_, i) => `<div class="panelw">${i === pan ? `<div class="panel${pan === sun ? ' hit' : ''}" style="transform:rotate(${tilt[i]}deg)"></div><div class="pole"></div>` : ''}</div>`).join('');
 }
@@ -2579,7 +2610,12 @@ $('spCatch').onclick = () => {
   if (pan !== sun) { $('spMsg').textContent = `Missed. Tilt ${sun < pan ? 'left' : 'right'} toward ${times[sun].toLowerCase()}.`; return; }
   wait = true; clearInterval(sunTimer); bat += 20; $('spMsg').textContent = `Direct hit. Battery at ${bat}%.`; drawSolar();
   hitTimer = setTimeout(() => {
-    if (++ray > 5) { $('spCtl').hidden = true; $('spEnd').hidden = false; $('spEndD').textContent = 'You caught all 5 rays. ' + record('solar', took()) + gameOver('solar', 15, 1, 'Solar align'); return; }
+    if (++ray > 5) {
+      const refocus = swapFocus('spCtl', () => $('spAgain'));
+      $('spCtl').hidden = true; $('spEnd').hidden = false; $('spSay').textContent = '';
+      $('spEndD').textContent = 'You caught all 5 rays. ' + record('solar', took()) + gameOver('solar', 15, 1, 'Solar align');
+      refocus(); return;
+    }
     nextSun(); wait = false; moveSun(); $('spMsg').textContent = solarTip(); drawSolar();
   }, 450);
 };

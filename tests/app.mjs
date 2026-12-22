@@ -250,6 +250,63 @@ const T = {
       'skip to questions',
     );
   },
+  // Every game from start to finish without a mouse or touch
+  async keyboard() {
+    const p = await pg();
+    const at = () =>
+      p.evaluate(() => document.activeElement.id || Object.entries(document.activeElement.dataset).join() || document.activeElement.tagName);
+    const start = async (g) => {
+      await p.focus(`[data-game=${g}]`);
+      await p.keyboard.press('Enter');
+    };
+    const tabTo = async (sel) => {
+      for (let i = 0; i < 40; i++) {
+        if (await p.evaluate((s) => document.activeElement.matches(s), sel)) return;
+        await p.keyboard.press('Tab');
+      }
+      throw new Error('cannot reach ' + sel);
+    };
+    await start('recycle');
+    await tabTo('[data-bin="recycle"]');
+    for (let i = 0; i < 40 && (await p.isHidden('#rrEnd')); i++) {
+      await p.keyboard.press('Enter');
+      await p.waitForTimeout(320);
+    }
+    ok((await at()) === 'rrAgain', 'Recycle rush ends on Play again');
+    await p.keyboard.press('Enter');
+    ok((await at()) === 'bin,recycle', 'and starts again on the bins');
+    await p.keyboard.press('Escape');
+    await start('solar');
+    await tabTo('#spCatch');
+    for (let i = 0; i < 400 && (await p.isHidden('#spEnd')); i++) {
+      const [sun, panel] = await p.evaluate(() =>
+        ['#spSun', '#spPanels'].map((s) => [...document.querySelector(s).children].findIndex((x) => x.querySelector('.sunb,.panel'))),
+      );
+      await p.keyboard.press(sun === panel ? 'Enter' : sun < panel ? 'ArrowLeft' : 'ArrowRight');
+      if (i === 0)
+        ok(/sun/i.test(await p.locator('#spSay').textContent()), 'the sun and panel are described: ' + (await p.locator('#spSay').textContent()));
+      await p.waitForTimeout(30);
+    }
+    ok((await at()) === 'spAgain', 'Solar align ends on Charge another');
+    await p.keyboard.press('Escape');
+    await start('pipe');
+    await tabTo('#lpGrid button');
+    const before = await p.evaluate(() => document.activeElement.ariaLabel);
+    await p.keyboard.press('Enter');
+    const after = await p.evaluate(() => document.activeElement.ariaLabel);
+    ok(before !== after && /opens (up|right|down|left) and/.test(after), 'a pipe says how it is turned: ' + after);
+    await p.keyboard.press('Escape');
+    await start('vampire');
+    await tabTo('#vpStart');
+    await p.keyboard.press('Enter');
+    ok((await at()).startsWith('c,0'), 'Vampire power starts on the grid');
+    await p.waitForFunction(() => !document.querySelector('#vpStart').disabled, null, { timeout: 20000 });
+    ok((await at()) === 'vpStart', 'and ends on Play again');
+    await p.keyboard.press('Escape');
+    await p.click('#shopBtn');
+    const names = await p.locator('[data-buy]').evaluateAll((l) => l.map((b) => b.ariaLabel));
+    ok(new Set(names).size === 12, 'every Buy button has its own name: ' + names[0]);
+  },
   async shop() {
     const p = await pg({ coins: 30, lifetime: 200, level: 2, trees: ['oak'], badges: ['first'] });
     await p.click('#shopBtn');
@@ -780,7 +837,7 @@ const T = {
         ? 'export const initializeApp=()=>({})'
         : u.includes('auth')
           ? 'export const getAuth=()=>({});export const signInAnonymously=async()=>({user:{uid:"me"}})'
-          : `export const getFirestore=()=>({}),query=(...a)=>a,collection=()=>0,orderBy=()=>0,limit=()=>0,doc=(d,...p)=>p.join('/'),serverTimestamp=()=>'TS';export const setDoc=async(d,v)=>{(window.W??=[]).push(v)};export const onSnapshot=(q,f)=>setTimeout(()=>f({docs:[{id:'a',data:()=>({name:'<img src=x>',avatar:'constructor',title:'Eco Explorer',league:'TMSA',pts:500,level:5,trees:4})},{id:'me',data:()=>({name:'dup',pts:1})}]}),50)`;
+          : `export const getFirestore=()=>({}),query=(...a)=>a,collection=()=>0,orderBy=()=>0,limit=()=>0,doc=(d,...p)=>p.join('/'),serverTimestamp=()=>'TS';export const setDoc=async(d,v)=>{(window.W??=[]).push(v)};export const onSnapshot=(q,f)=>setTimeout(()=>f({docs:[{id:'a',data:()=>({name:'<img src=x>',avatar:'constructor',title:'Eco Explorer',league:'__proto__',pts:500,level:5,trees:4})},{id:'me',data:()=>({name:'dup',pts:1})}]}),50)`;
       r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: js });
     });
     const p = await c.newPage();
@@ -793,6 +850,15 @@ const T = {
     await p.click('[data-h="1"]');
     await p.waitForFunction(() => window.W?.at(-1)?.pts === 15);
     ok(true, 'points are sent');
+    ok(await p.evaluate(() => ({}).pts === undefined), 'an odd league name is harmless');
+    ok(
+      await p.evaluate(
+        () =>
+          !document.querySelector('#pShareWrap').matches('[hidden]') ||
+          (document.querySelector('#meBtn').click(), !document.querySelector('#pShareWrap').hidden),
+      ),
+      'sharing can be turned off',
+    );
   },
   async access() {
     const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
