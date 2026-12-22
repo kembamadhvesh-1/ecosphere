@@ -303,7 +303,8 @@ const T = {
     // Finds a route by trying every pipe in every direction, then taps it into place
     const solve = () =>
       p.evaluate(() => {
-        const cells = [...document.querySelectorAll('#lpGrid .cell')], n = Math.sqrt(cells.length);
+        const cells = [...document.querySelectorAll('#lpGrid .cell')],
+          n = Math.sqrt(cells.length);
         const turned = (b) => Math.round(parseFloat(b.firstElementChild.style.transform.slice(7)) / 90) % 4;
         const walk = (i, from, seen) => {
           if (seen.has(i)) return null;
@@ -311,7 +312,9 @@ const T = {
             if (cells[i].disabled && r !== turned(cells[i])) continue;
             const ends = (cells[i].querySelector('path') ? [0, 1] : [0, 2]).map((s) => (s + r) % 4);
             if (!ends.includes(from)) continue;
-            const out = ends[0] === from ? ends[1] : ends[0], row = Math.floor(i / n), col = i % n;
+            const out = ends[0] === from ? ends[1] : ends[0],
+              row = Math.floor(i / n),
+              col = i % n;
             if (i === n * n - 1 && out === 2) return [[i, r]];
             const next = [row ? i - n : -1, col < n - 1 ? i + 1 : -1, row < n - 1 ? i + n : -1, col ? i - 1 : -1][out];
             const rest = next < 0 ? null : walk(next, (out + 2) % 4, new Set([...seen, i]));
@@ -330,7 +333,8 @@ const T = {
     await p.reload();
     await p.click('[data-game="pipe"]');
     for (let g = 0; g < 4; g++) {
-      const [n] = await solve(), m = await p.tx('#lpMsg');
+      const [n] = await solve(),
+        m = await p.tx('#lpMsg');
       ok(n === (g ? 4 : 3), `puzzle ${g + 1} is ${n}x${n}`);
       ok(g < 3 ? /\+15 pts/.test(m) : /Practice/.test(m), `pipe ${g + 1}: ${m} ${await p.tx('#lpMoves')}`);
       if (g) ok((await p.evaluate(() => document.querySelectorAll('#lpGrid .fixed').length)) >= 7, 'water shows in the pipes');
@@ -354,7 +358,8 @@ const T = {
     const p = await pg();
     await p.click('[data-game="recycle"]');
     const play = async (right) => {
-      const n = await p.tx('#rrName'), item = items.find((x) => x[1] === n);
+      const n = await p.tx('#rrName'),
+        item = items.find((x) => x[1] === n);
       await p.click(`[data-bin="${right ? item[2] : item[2] === 'trash' ? 'compost' : 'trash'}"]`);
       ok((await p.tx('#rrFb')).includes(item[3]), `${n}: ${await p.tx('#rrFb')}`);
       await p.waitForTimeout(350);
@@ -408,7 +413,8 @@ const T = {
           await p.click('#spCatch');
           break;
         }
-        if (i % 2) await p.locator('#spSun .s').nth(s).click(); // tap the sky
+        if (i % 2)
+          await p.locator('#spSun .s').nth(s).click(); // tap the sky
         else await p.keyboard.press(s < q ? 'ArrowLeft' : 'ArrowRight');
       }
       await p.waitForTimeout(550);
@@ -616,6 +622,42 @@ const T = {
     ok(!outside.length, 'needs no other site ' + outside);
     ok((await p.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').length)) >= 2, 'own fonts load');
   },
+  async example() {
+    const p = await pg();
+    await p.click('[data-h="1"]');
+    const before = await p.evaluate(() => localStorage['ecosphere.v1']);
+    await p.goto(U + '?example');
+    ok((await p.isVisible('#exampleBar')) && (await p.locator('#forestTrees > div').count()) > 40, 'example shows a grown forest');
+    await p.click('[data-h="0"]');
+    await p.click('#shopBtn');
+    await p.locator('#shopGrid [data-buy]:not(:disabled)').first().click();
+    ok((await p.evaluate(() => localStorage['ecosphere.v1'])) === before, 'the example never changes the real save');
+    await p.goto(U);
+    ok((await p.tx('#xpPts')) === '15 / 100 pts' && !(await p.isVisible('#exampleBar')), 'own progress is back');
+  },
+  async report() {
+    const p = await pg({
+      points: 5,
+      lifetime: 305,
+      level: 4,
+      name: '<img src=x>',
+      trees: ['oak'],
+      badges: ['first'],
+      log: { [day(1)]: { pts: 25, h: { recycle: 1, bike: 1 }, g: {}, x: ['quiz'] } },
+      stats: { habits: { bike: 3 } },
+    });
+    await p.evaluate(() => (window.print = () => (window.printed = true)));
+    await p.click('#printBtn');
+    await p.emulateMedia({ media: 'print' });
+    const text = await p.tx('#report');
+    ok(
+      (await p.evaluate(() => window.printed)) && text.includes('Recycled, Walked or biked, quiz') && text.includes('<img src=x>'),
+      'report lists the week',
+    );
+    ok(!(await p.isVisible('main')) && !(await p.locator('#report img').count()), 'only the report prints, with the name as plain text');
+    await p.emulateMedia({ media: 'screen' });
+    ok(!(await p.isVisible('#report')), 'report stays hidden on screen');
+  },
   async impact() {
     const p = await pg({
       points: 5,
@@ -676,6 +718,7 @@ const T = {
         await run('page');
         for (const s of [
           '#meBtn',
+          '#aboutBtn',
           '#shopBtn',
           '#rankBtn',
           '#quizBtn',

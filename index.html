@@ -97,7 +97,11 @@ button.chip:hover{background:rgba(255,255,255,.12)}
 .stage-meta{margin-top:8px;font-size:18px}
 .stage-hint{margin-top:12px;max-width:44ch}
 .new-here .stage-name{font-size:clamp(32px,4vw,44px)}.new-here .tree{width:min(250px,60vw)}
-.stage-hint .btn{margin-top:16px;text-decoration:none}
+.stage-hint .btn{text-decoration:none}
+.hint-row{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:16px}
+.hint-row a:not(.btn){color:inherit;font-weight:500;text-underline-offset:3px;padding-block:10px}
+.example-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:8px 16px;background:var(--sun);color:var(--sun-ink);font-size:15px;font-weight:500}
+.example-bar a{color:inherit;padding-block:8px;text-underline-offset:3px}
 .tree{width:min(320px,72vw);aspect-ratio:1;justify-self:center;margin:0 0 -24px;position:relative}
 .tree svg{width:100%;height:100%;display:block}
 .tree.grow{transform-origin:50% 92%;animation:grow .5s var(--ease)}
@@ -223,11 +227,16 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 .rank .p{text-align:right;flex:none}
 .rank .p b{font-size:18px;display:block;line-height:20px}
 .rank .p small{display:block;font-size:13px;line-height:20px;color:var(--muted)}
+.about{display:grid;gap:16px}
+.about h4{margin:0 0 4px;font-size:16px;font-weight:600}
+.about ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.about a{color:inherit;text-underline-offset:3px}
 .note{font-size:13px;line-height:20px;color:var(--muted);margin-top:12px}
 
 footer{background:var(--soil);color:#f6ead8;padding-block:24px;font-size:14px}
 footer .wrap{display:flex;gap:8px 32px;flex-wrap:wrap;align-items:baseline}
 footer b{font-size:18px;color:#fff}
+footer button{border:0;background:none;color:inherit;font:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:10px 0}
 footer .id{margin-left:auto;font-size:13px;opacity:.85}
 
 /* dialogs */
@@ -357,6 +366,17 @@ dialog .toasts{top:16px;bottom:auto}
  .tabs .ic{display:none}
  footer .id{margin-left:0}
 }
+@media print{
+ :root{color-scheme:light}
+ body>*:not(#report){display:none!important}
+ #report{display:block!important;color:#000;font-size:12pt;line-height:1.5}
+ #report h1{font-size:24pt}
+ #report h2{font-size:15pt;margin:20pt 0 6pt}
+ #report table{width:100%;border-collapse:collapse}
+ #report th,#report td{text-align:left;vertical-align:top;padding:5pt 8pt 5pt 0;border-bottom:1px solid #999}
+ #report th:last-child,#report td:last-child{text-align:right;padding-right:0}
+ #report .line{border-bottom:1px solid #999;height:26pt}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -425,6 +445,7 @@ dialog .toasts{top:16px;bottom:auto}
   </div>
 </header>
 
+<p class="example-bar" id="exampleBar" hidden>An example after 60 days. Try anything, nothing here is saved. <a href="./">Start your own</a></p>
 <main>
   <section class="garden" aria-label="Your tree">
     <div class="plot">
@@ -432,7 +453,7 @@ dialog .toasts{top:16px;bottom:auto}
         <div class="stage">
           <h1 class="stage-name" id="stageName">Watering seeds</h1>
           <p class="stage-meta" id="stageMeta">Level 1</p>
-          <p class="stage-hint" id="stageHint" hidden>Log eco habits to earn points. 100 points grows a full tree for your forest.<br><a class="btn go" href="#hH">Log your first habit</a></p>
+          <p class="stage-hint" id="stageHint" hidden>Log eco habits to earn points. 100 points grows a full tree for your forest.<br><span class="hint-row"><a class="btn go" href="#hH">Log your first habit</a><a href="?example">See a grown forest</a></span></p>
           <div class="tree" id="tree"></div>
         </div>
 
@@ -472,7 +493,7 @@ dialog .toasts{top:16px;bottom:auto}
       <div class="wrap">
         <span id="xpPts">0 / 100 pts</span>
         <div class="xp" id="xp" role="progressbar" aria-label="Points toward next tree" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
-        <span>Full tree pays <span class="coin"></span><span id="rate">1</span></span>
+        <span>Full tree pays <span class="coin"></span><span id="rate">3</span></span>
       </div>
     </div>
   </section>
@@ -492,7 +513,7 @@ dialog .toasts{top:16px;bottom:auto}
   <section class="band week-band" aria-label="Your week and badges">
     <div class="wrap split">
       <div>
-        <div class="head"><div><h2>Your week</h2><p id="weekSum">Points from the last 7 days</p></div></div>
+        <div class="head"><div><h2>Your week</h2><p id="weekSum">Points from the last 7 days</p></div><button class="btn small" type="button" id="printBtn">Print report</button></div>
         <div class="week" id="week" role="group" aria-label="Points each day, last 7 days"></div>
         <p class="week-day" id="weekDay" aria-live="polite"></p>
         <div class="impact" id="impact" hidden><h3>Your impact so far</h3><dl id="impactList"></dl><p>Estimates from the habits you logged, counting 1 mile for each walk or ride and 1 minute for each shorter shower.</p></div>
@@ -510,7 +531,7 @@ dialog .toasts{top:16px;bottom:auto}
       <div class="head">
         <div>
           <h2 id="fH">Your forest</h2>
-          <p id="biomeLine">Each full tree is planted here. More trees, and more kinds of them, bring in wild animals. New biomes open at levels 10, 15 and 20.</p>
+          <p>Each full tree is planted here. More trees, and more kinds of them, bring in wild animals. New biomes open at levels 10, 15 and 20.</p>
         </div>
         <button class="btn gold" id="shopBtn" type="button">Open shop</button>
       </div>
@@ -564,10 +585,12 @@ dialog .toasts{top:16px;bottom:auto}
     <span>Lifetime <b id="life">0</b> pts</span>
     <span>Saved <b id="coins2">0</b> coins</span>
     <span>Trees planted <b id="treesN">0</b></span>
+    <button type="button" id="aboutBtn">About and for teachers</button>
     <span class="id" id="pid">Profile ID</span>
   </div>
 </footer>
 
+<section id="report" hidden></section>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <!-- Profile -->
@@ -667,6 +690,23 @@ dialog .toasts{top:16px;bottom:auto}
     <p class="note" style="margin-top:0" id="prEngine">The photo is checked on this device and never uploaded.</p>
   </div>
   <div class="df"><button class="btn" type="button" data-close>Cancel</button><button class="btn" type="button" id="prHonor" hidden>Count it on my honor</button><button class="btn go" type="button" id="prClaim" disabled>Add a photo first</button></div>
+</dialog>
+
+<!-- About -->
+<dialog id="dAbout" aria-labelledby="abT">
+  <div class="dh"><div><h3 id="abT" tabindex="-1" autofocus>About EcoSphere</h3><p>Real eco habits, grown into a forest</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db about">
+    <div><h4>How it works</h4><p>Log a habit you really did and your tree grows. 100 points finishes a tree, which joins your forest and pays coins for new trees and pets. More kinds of trees bring in more wild animals.</p></div>
+    <div><h4>Using it with a class</h4><ol>
+      <li>Give each student their own device or browser, because one browser keeps one forest.</li>
+      <li>Ask students to use a nickname. No account or email is needed.</li>
+      <li>Students log habits and take the 5-question quiz each day.</li>
+      <li>At the end of the week, <b>Print report</b> under Your week makes a page to hand in or save as a PDF.</li>
+      <li>Talk about it: which habit was easiest to keep, and which one saved the most?</li></ol></div>
+    <div><h4>What's saved</h4><p id="abSaved"></p></div>
+    <div><h4>Good to know</h4><p>Habits are logged on trust, and each one counts 3 times a day at most. Savings are estimates. The quiz facts link to their sources.</p></div>
+    <p><a href="?example">See a grown forest</a></p>
+  </div>
 </dialog>
 
 <!-- Milestone -->
@@ -1410,7 +1450,8 @@ const biomes = {
 };
 const titles = [
   {title:'Eco Explorer',level:1},{title:'Solar Champion',level:5},{title:'Zero-Waste Hero',level:10},
-  {title:'Ocean Defender',level:15},{title:'Forest Guardian',level:20},{title:'Planet Protector',level:30}
+  {title:'Ocean Defender',level:15},{title:'Forest Guardian',level:20},{title:'Planet Protector',level:30},
+  {title:'Climate Champion',level:45},{title:'Earth Legend',level:60}
 ];
 const stages = [
   {at:0,name:'Watering seeds',svg:svg1},{at:25,name:'Tiny sprout',svg:svg2},
@@ -1559,26 +1600,44 @@ let undo = null; // {before: saved state, toast} while the last habit can still 
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
 const badges = [
   {id:'first',name:'First seed',icon:'sprout',goal:1,desc:'Log a habit',now:() => sum(S.stats.habits)},
+  {id:'start',name:'Good start',icon:'leaf',goal:25,desc:'Log 25 habits',now:() => sum(S.stats.habits)},
   {id:'hundred',name:'Hundred habits',icon:'list-checks',goal:100,desc:'Log 100 habits',now:() => sum(S.stats.habits)},
+  {id:'fivehundred',name:'Second nature',icon:'calendar-check',goal:500,desc:'Log 500 habits',now:() => sum(S.stats.habits)},
   {id:'all',name:'All-rounder',icon:'recycle',goal:15,desc:'Try all 15 habits',now:() => habits.filter(h => S.stats.habits[h[2]]).length},
   {id:'week',name:'Week strong',icon:'flame',goal:7,desc:'7-day streak',now:() => S.stats.best},
   {id:'month',name:'Month strong',icon:'calendar-check',goal:30,desc:'30-day streak',now:() => S.stats.best},
   {id:'grove',name:'Grove',icon:'tree-pine',goal:10,desc:'Plant 10 trees',now:() => S.trees.length},
+  {id:'woodland',name:'Woodland',icon:'trees',goal:50,desc:'Plant 50 trees',now:() => S.trees.length},
+  {id:'wild',name:'Wild neighbors',icon:'paw-print',goal:6,desc:'All 6 wild animals',now:() => wildHere().length},
   {id:'species',name:'Botanist',icon:'trees',goal:12,desc:'Plant all 12 kinds',now:() => new Set(S.trees).size},
   {id:'pets',name:'Full burrow',icon:'paw-print',goal:8,desc:'Adopt all 8 pets',now:() => new Set(S.pets).size},
   {id:'quiz',name:'Fact finder',icon:'book-open',goal:5,desc:'Ace 5 daily quizzes',now:() => S.stats.quiz},
+  {id:'quiz25',name:'Fact master',icon:'book-open',goal:25,desc:'Ace 25 daily quizzes',now:() => S.stats.quiz},
   {id:'proof',name:'Proof taker',icon:'camera',goal:10,desc:'Finish 10 challenges',now:() => S.stats.proofs},
-  {id:'arcade',name:'Arcade regular',icon:'gamepad-2',goal:4,desc:'Win a coin in all 4 games',now:() => sum(Object.fromEntries(Object.entries(S.stats.games).map(([k, v]) => [k, v ? 1 : 0])))},
-  {id:'level',name:'Old growth',icon:'trophy',goal:30,desc:'Reach level 30',now:() => S.level}
+  {id:'arcade',name:'Arcade regular',icon:'gamepad-2',goal:4,desc:'Win a coin in all 4 games',now:() => Object.values(S.stats.games).filter(Boolean).length},
+  {id:'level',name:'Old growth',icon:'trophy',goal:30,desc:'Reach level 30',now:() => S.level},
+  {id:'level60',name:'Ancient forest',icon:'tree-pine',goal:60,desc:'Reach level 60',now:() => S.level}
 ];
+const forestCounts = () => ({trees:S.trees.length, kinds:new Set(S.trees).size});
+const wildHere = () => { const have = forestCounts(); return wildlife.filter(a => have[a.of] >= a.need); };
 function checkBadges() {
   const fresh = badges.filter(b => !S.badges.includes(b.id) && b.now() >= b.goal);
   for (const b of fresh) { S.badges.push(b.id); S.coins += 5; }
   if (fresh.length) toast(`${fresh.length === 1 ? 'Badge' : 'Badges'} earned: ${fresh.map(b => b.name).join(', ')} (+${fresh.length * 5} coins)`, true);
 }
-const S = clean((() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { canSave = false; return {}; } })());
+// ?example shows a forest after 60 days. It never reads or writes the real save.
+const example = new URLSearchParams(location.search).has('example');
+function exampleSave() {
+  const kinds = ['oak','birch','oak','sakura','spruce','azalea','dark_oak','birch','jungle','pale_oak'], log = {};
+  for (let i = 0; i < 60; i++) log[dayStr(daysAgo(i))] = {pts:55 + i * 37 % 60, h:{recycle:1 + i % 2, bike:1, [['droplet','carrot','glass-water','sprout','lightbulb'][i % 5]]:1}, g:{pipe:1}, x:i % 2 ? ['quiz'] : []};
+  return {points:60, lifetime:4360, level:44, coins:38, streak:23, lastAction:dayStr(), trees:Array.from({length:52}, (_, i) => kinds[i * 7 % 10]), pets:['bee','wolf','fox','parrot'], activeTree:'sakura', title:'Planet Protector',
+    name:'Example student', bio:'Bike to school twice a week', log, badges:['first','start','hundred','week','grove','woodland','wild','quiz','arcade','level','proof'],
+    stats:{habits:{recycle:88, bike:60, droplet:31, carrot:14, 'glass-water':27, 'shopping-bag':16, 'shower-head':12, sprout:12, lightbulb:12}, games:{recycle:9, vampire:6, pipe:12, solar:7}, quiz:18, proofs:14, best:23, tops:{pipe:214, vampire:27, solar:148}}};
+}
+const S = clean(example ? exampleSave() : (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { canSave = false; return {}; } })());
 const save = () => {
   if (undo) { undo.toast.remove(); undo = null; }
+  if (example) return;
   pushSoon();
   try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; }
   catch { if (canSave) toast("Progress can't be saved in this browser. It will reset when you leave."); canSave = false; }
@@ -1591,11 +1650,13 @@ let challenge = pickChallenge(), quiz = dailyQuiz();
 /* ---------- helpers ---------- */
 const titleOk = (t, lv = S.level) => { const f = titles.find(x => x.title === t); return !!f && lv >= f.level; };
 const bestTitle = () => titles.filter(t => S.level >= t.level).pop().title;
+// Coins a full tree pays: 3 with only oaks, up to 14 once you own something that costs 60
+const treePay = cost => 2 + Math.floor(cost / 5);
 const coinRate = () => {
   let max = Math.max(trees.oak.cost, trees[S.activeTree].cost);
   for (const t of S.trees) max = Math.max(max, trees[t].cost);
   for (const p of S.pets) max = Math.max(max, pets[p].cost);
-  return Math.max(1, Math.floor(max / 5));
+  return treePay(max);
 };
 const biomeOpen = id => preview || S.level >= biomes[id].level;
 // Leaf confetti
@@ -1824,8 +1885,23 @@ let canPersist = false;
 
 /* ---------- week + badges ---------- */
 let weekPick = 6; // 0 = six days ago, 6 = today
+const lastWeek = () => Array.from({length:7}, (_, i) => { const d = daysAgo(6 - i); return {d, log:S.log[dayStr(d)] || {pts:0, h:{}, g:{}, x:[]}}; });
+function impact() {
+  const h = id => S.stats.habits[id] || 0, few = n => (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)).toLocaleString('en-US');
+  return [
+    ['water saved', h('droplet') * 4 + h('shower-head') * 2.5, 'gal'],
+    ['CO₂ avoided', h('bike') * .9 + h('carrot') * 3, 'lbs'],
+    ['bags and bottles skipped', h('shopping-bag') + h('glass-water'), '']
+  ].filter(x => x[1]).map(([what, n, unit]) => [what, `${few(n)} ${unit}`.trim()]);
+}
+// What happened on a day, in words
+function didOn(log) {
+  const names = habits.filter(h => log.h[h[2]]).map(h => h[0] + (log.h[h[2]] > 1 ? ` ×${log.h[h[2]]}` : '')), games = sum(log.g);
+  if (games) names.push(`${games} game${games === 1 ? '' : 's'}`);
+  return [...names, ...log.x].join(', ');
+}
 function renderWeek() {
-  const days = Array.from({length:7}, (_, i) => { const d = daysAgo(6 - i); return {d, log:S.log[dayStr(d)] || {pts:0, h:{}, g:{}, x:[]}}; });
+  const days = lastWeek();
   const top = Math.max(50, ...days.map(x => x.log.pts)), total = days.reduce((a, x) => a + x.log.pts, 0), n = days.reduce((a, x) => a + sum(x.log.h), 0);
   $('weekSum').textContent = total ? `${total} points from the last 7 days, ${n} habit${n === 1 ? '' : 's'} logged` : 'Your points for the last 7 days show up here';
   if (!$('week').children.length) $('week').innerHTML = days.map((_, i) => `<button type="button" data-d="${i}"><span class="v"></span><i></i><span class="d"></span></button>`).join('');
@@ -1835,23 +1911,33 @@ function renderWeek() {
     v.textContent = log.pts || ''; bar.style.height = log.pts ? Math.max(4, Math.round(log.pts / top * 116)) + 'px' : '0'; l.textContent = i === 6 ? 'Today' : d.toLocaleDateString('en-US', {weekday:'short'});
     b.setAttribute('aria-label', `${v.textContent} ${l.textContent}, ${log.pts ? 'points' : 'no points'}`.trim());
   });
-  const {d, log} = days[weekPick], names = habits.filter(h => log.h[h[2]]).map(h => h[0] + (log.h[h[2]] > 1 ? ` ×${log.h[h[2]]}` : ''));
-  const games = sum(log.g); if (games) names.push(`${games} game${games === 1 ? '' : 's'}`);
-  const text = `${weekPick === 6 ? 'Today' : d.toLocaleDateString('en-US', {weekday:'long'})}: ${[...names, ...log.x].join(', ') || 'nothing logged' + (weekPick === 6 ? ' yet' : '')}`;
+  const {d, log} = days[weekPick];
+  const text = `${weekPick === 6 ? 'Today' : d.toLocaleDateString('en-US', {weekday:'long'})}: ${didOn(log) || 'nothing logged' + (weekPick === 6 ? ' yet' : '')}`;
   if ($('weekDay').textContent !== text) $('weekDay').textContent = text;
   $('pledge').hidden = !S.bio; $('pledge').innerHTML = `My pledge: <b>${esc(S.bio)}</b>`;
-  const h = id => S.stats.habits[id] || 0, few = n => (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)).toLocaleString('en-US');
-  const did = [
-    ['water saved', h('droplet') * 4 + h('shower-head') * 2.5, 'gal'],
-    ['CO₂ avoided', h('bike') * .9 + h('carrot') * 3, 'lbs'],
-    ['bags and bottles skipped', h('shopping-bag') + h('glass-water'), '']
-  ].filter(x => x[1]);
+  const did = impact();
   $('impact').hidden = !did.length;
-  $('impactList').innerHTML = did.map(([what, n, unit]) => `<div><dt>${what}</dt><dd>${few(n)} ${unit}</dd></div>`).join('');
+  $('impactList').innerHTML = did.map(([what, n]) => `<div><dt>${what}</dt><dd>${n}</dd></div>`).join('');
 }
+$('printBtn').onclick = () => {
+  const days = lastWeek(), date = d => d.toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'}), total = days.reduce((a, x) => a + x.log.pts, 0);
+  $('report').innerHTML = `<h1>EcoSphere weekly report</h1>
+    <p><b>${esc(S.name)}</b>${S.league ? `, ${esc(S.league)}` : ''}<br>${date(days[0].d)} to ${date(days[6].d)}</p>
+    <table><tr><th>Day</th><th>What I did</th><th>Points</th></tr>${days.map(({d, log}) => `<tr><td>${date(d)}</td><td>${didOn(log) || 'Nothing logged'}</td><td>${log.pts}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td><b>${total}</b></td></tr></table>
+    <h2>Since I started</h2><p>${[`${sum(S.stats.habits)} habits logged`, `${S.trees.length} trees`, `best streak ${S.stats.best} days`, `${S.badges.length} badges`, ...impact().map(([what, n]) => `${n} ${what}`)].join(', ')}</p>
+    ${S.bio ? `<h2>My pledge</h2><p>${esc(S.bio)}</p>` : ''}
+    <h2>What was easy, what was hard, and what I'll try next week</h2><div class="line"></div><div class="line"></div><div class="line"></div>
+    <p>Habits are logged by the student. Savings are estimates.</p>`;
+  print();
+};
+$('aboutBtn').onclick = () => {
+  $('abSaved').textContent = 'Progress stays in this browser. Photos are checked on the device and never uploaded.' + (FIREBASE_CONFIG ? ' The shared standings show the display name, avatar, title, league, points, level and number of trees.' : ' Nothing is sent anywhere.');
+  open('dAbout');
+};
 $('week').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { weekPick = +b.dataset.d; renderWeek(); } });
 function renderBadges() {
-  $('badgeSum').textContent = `${S.badges.length} of ${badges.length} earned. Each one pays 5 coins.`;
+  const near = badges.filter(b => !S.badges.includes(b.id) && b.now()).sort((a, b) => b.now() / b.goal - a.now() / a.goal)[0];
+  $('badgeSum').textContent = `${S.badges.length} of ${badges.length} earned, 5 coins each.` + (near ? ` Closest: ${near.name}, ${near.now()} of ${near.goal}.` : '');
   $('badges').innerHTML = badges.map(b => { const got = S.badges.includes(b.id);
     return `<li class="${got ? 'got' : ''}">${ic(b.icon)}<span><b>${b.name}</b><small>${b.desc}${got ? ' · earned' : b.goal > 1 ? ` · ${Math.min(b.now(), b.goal)} of ${b.goal}` : ''}</small></span></li>`; }).join('');
 }
@@ -1883,7 +1969,7 @@ function renderForest() {
     $('forestPets').innerHTML = ps.slice(-24).map(({p, k}) =>
       `<div style="left:${petX(k).toFixed(1)}%;bottom:${pets[p].fly ? 64 + k % 3 * 20 : 2 + k % 2 * 4}px">${pets[p].svg}</div>`).join('');
   }
-  const have = {trees:S.trees.length, kinds:new Set(S.trees).size}, here = wildlife.filter(a => have[a.of] >= a.need);
+  const have = forestCounts(), here = wildHere();
   const next = wildlife.filter(a => have[a.of] < a.need).sort((a, b) => (a.need - have[a.of]) - (b.need - have[b.of]))[0];
   const wildSig = here.length + '|' + w + '|' + ps.map(x => x.k);
   if (wildSig !== wildShown) {
@@ -1933,7 +2019,7 @@ function renderShop() {
     const tag = shopTab === 'trees' && on ? 'Growing now' : owned ? `Owned ×${owned}` : '';
     return `<div class="item${on ? ' on' : ''}"><div class="pic">${x.svg}</div>
       <b>${shopTab === 'pets' ? x.name : x.name + ' tree'}</b><small>${shopTab === 'pets' ? 'Lives in ' + x.home.toLowerCase() : x.desc + ' · ' + home}</small>
-      <small>${[Math.floor(x.cost / 5) > coinRate() ? `Raises full-tree pay to ${Math.floor(x.cost / 5)} coins` : '', tag && `<strong>${tag}</strong>`].filter(Boolean).join(' · ')}</small>
+      <small>${[treePay(x.cost) > coinRate() ? `Raises full-tree pay to ${treePay(x.cost)} coins` : '', tag && `<strong>${tag}</strong>`].filter(Boolean).join(' · ')}</small>
       <button class="btn small" type="button" data-buy="${id}" ${S.coins < x.cost ? 'disabled' : ''}>${shopTab === 'pets' ? 'Adopt' : 'Buy'} <span class="coin"></span>${x.cost}</button>${shopTab === 'trees' && !on && (owned || id === 'oak') ? `<button class="btn small" type="button" data-grow="${id}">Grow this next</button>` : ''}</div>`;
   }).join(''));
 }
@@ -2015,7 +2101,7 @@ function renderRanks() {
     loading: 'Loading the shared leaderboard…',
     error: "Couldn't reach the shared leaderboard, so only you are shown.",
     on: 'Live standings for everyone playing EcoSphere.'}[cloud.state];
-  $('lbNote').textContent = note + ' Your progress is saved in this browser.';
+  $('lbNote').textContent = note + (example ? '' : ' Your progress is saved in this browser.');
   $('lbNote2').textContent = note;
   $('rank').textContent = live ? 'Rank #' + s.myRank : 'Standings';
   document.querySelectorAll('[data-lb]').forEach(b => b.setAttribute('aria-selected', b.dataset.lb === lbMode));
@@ -2047,7 +2133,7 @@ function openProfile() {
   $('pName').value = S.name; $('pBio').value = S.bio;
   $('pTitle').innerHTML = titles.map(t => `<option value="${t.title}" ${S.level < t.level ? 'disabled' : ''} ${t.title === S.title ? 'selected' : ''}>${t.title}${S.level < t.level ? ` (level ${t.level})` : ''}</option>`).join('');
   const next = titles.find(t => S.level < t.level);
-  $('pHint').textContent = next ? `Next: ${next.title} at level ${next.level}` : 'All 6 titles unlocked';
+  $('pHint').textContent = next ? `Next: ${next.title} at level ${next.level}` : `All ${titles.length} titles unlocked`;
   const known = standings().lg.map(l => l.name).filter(n => n !== S.league);
   $('pLeague').innerHTML = `<option value="" ${S.league ? '' : 'selected'}>No league</option>`
     + [...(S.league ? [S.league] : []), ...known].map(l => `<option value="${esc(l)}" ${l === S.league ? 'selected' : ''}>${esc(l)}</option>`).join('')
@@ -2472,11 +2558,11 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') $('spL').click(); else if (e.key === 'ArrowRight') $('spR').click();
 });
 
-addEventListener('storage', e => { if (e.key === KEY) location.reload(); });
+addEventListener('storage', e => { if (e.key === KEY && !example) location.reload(); });
 levelUp(); checkBadges();
 if (S.lifetime) save();
 render();
-initCloud();
+if (example) $('exampleBar').hidden = false; else initCloud();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline mode unavailable', e));
 }
 </script>
