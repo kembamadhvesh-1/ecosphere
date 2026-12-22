@@ -4,17 +4,26 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 
 ## Features
 
-- 15 habits to log, a 5-stage growing tree, levels, coins and daily streaks
-- Daily photo challenge, checked on the device (the photo is never uploaded)
-- Eco facts and a 5-question daily quiz
-- 4 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align
+- 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks
+- A 7-day points chart, 12 badges and a personal pledge
+- Daily photo challenge, checked on the device by an image model (the photo is never uploaded)
+- Eco facts with sources and a daily quiz: 5 of 20 questions, no repeats within 4 days
+- 4 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align. The first 3 rounds of each pay every day.
 - Shop with 12 trees and 8 pets, 4 biomes and profile titles
+- Works offline, can be added to the Home Screen, and progress can be backed up to a file
 - Shared student and school-league standings (needs Firebase, see below)
 
 ## Run it
 
-Open `index.html` in a browser. There's no build step. Progress is saved in the browser's localStorage, so it stays on one device.
+There's no build step. Put the folder on any web host, or run `python3 -m http.server` in it and open http://localhost:8000. Opening `index.html` directly also works, but without the image model and offline mode.
 
+Progress is saved in the browser's localStorage, so it stays on one device. To move it, open your profile and use **Download backup** and **Restore backup**. On an iPad, a Home Screen app keeps its own progress, separate from Safari, so restore a backup there after you add it.
+
+## Files
+
+- `index.html`: the whole app. `DAILY_LIMIT` sets how often a habit or game pays each day.
+- `photo-check/`: the image model, MobileNet v1 0.50 from TensorFlow.js (Apache 2.0), with weights compressed to 16 bits
+- `sw.js`, `manifest.webmanifest`, `icons/`: offline mode and Home Screen icon
 
 ## Shared leaderboard (Firebase)
 
