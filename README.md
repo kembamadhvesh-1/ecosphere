@@ -10,6 +10,8 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - Eco facts with sources and a daily quiz: 5 of 20 questions, no repeats within 4 days
 - 4 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align. The first 3 rounds of each pay every day.
 - Shop with 12 trees and 8 pets, 4 biomes and profile titles
+- 6 wild animals that move in as the forest gets bigger and more mixed
+- Personal bests in every game
 - Works offline, can be added to the Home Screen, and progress can be backed up to a file
 - Shared student and school-league standings (needs Firebase, see below)
 

@@ -94,7 +94,8 @@ button.chip:hover{background:rgba(255,255,255,.12)}
 .stage-name{font-size:clamp(36px,5vw,56px);line-height:1.05}
 .stage-meta{margin-top:8px;font-size:18px}
 .stage-hint{margin-top:12px;max-width:44ch}
-.stage-hint a{color:inherit;font-weight:600;text-underline-offset:3px;white-space:nowrap}
+.new-here .stage-name{font-size:clamp(32px,4vw,44px)}.new-here .tree{width:min(250px,60vw)}
+.stage-hint .btn{margin-top:16px;text-decoration:none}
 .tree{width:min(320px,72vw);aspect-ratio:1;justify-self:center;margin:0 0 -24px;position:relative}
 .tree svg{width:100%;height:100%;display:block}
 .tree.grow{transform-origin:50% 92%;animation:grow .5s var(--ease)}
@@ -188,6 +189,7 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 .scene .pets div{position:absolute;width:44px;height:44px;translate:-50% 0}
 .scene svg{width:100%;height:100%;display:block}
 .scene .empty{position:absolute;inset:56px 24px auto;text-align:center;font-weight:500;color:#15291c;z-index:2}
+.wild-line{margin-top:8px;font-size:15px}
 .forest-foot{display:flex;justify-content:space-between;gap:4px 24px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:14px}
 
 /* arcade + standings */
@@ -224,6 +226,7 @@ dialog::backdrop{background:rgba(10,25,15,.55)}
 dialog[open]{display:flex;flex-direction:column;animation:rise .3s var(--ease)}
 @keyframes rise{from{transform:translateY(8px);opacity:0}}
 .dh{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:20px 20px 16px;border-bottom:1px solid var(--line)}
+.dh h3,#mT{outline:none}
 .dh p{color:var(--muted);font-size:15px;margin-top:4px}
 .x{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-8px -8px 0 0;border:0;border-radius:8px;background:none;color:var(--muted)}
 .x:hover{background:var(--soft);color:var(--ink)}
@@ -308,6 +311,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 
 /* toasts */
 .toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100;display:grid;gap:8px;width:min(440px,calc(100vw - 24px));pointer-events:none}
+dialog .toasts{top:16px;bottom:auto}
 .toast{padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:rise .3s var(--ease)}
 .toast{display:flex;align-items:center;gap:12px}.toast span{flex:1}
 .toast button{pointer-events:auto;flex:none;min-height:44px;margin:-8px -8px -8px 0;padding:4px 12px;border:0;border-radius:8px;background:none;font-weight:600;color:var(--leaf)}
@@ -390,6 +394,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></symbol>
 <symbol id="i-gamepad-2" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></symbol>
 <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></symbol>
+<symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
 </svg>
 
@@ -413,7 +418,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
         <div class="stage">
           <h1 class="stage-name" id="stageName">Watering seeds</h1>
           <p class="stage-meta" id="stageMeta">Level 1</p>
-          <p class="stage-hint" id="stageHint" hidden>Log eco habits to earn points. 100 points grows a full tree for your forest. <a href="#hH">Log your first habit</a></p>
+          <p class="stage-hint" id="stageHint" hidden>Log eco habits to earn points. 100 points grows a full tree for your forest.<br><a class="btn go" href="#hH">Log your first habit</a></p>
           <div class="tree" id="tree"></div>
         </div>
 
@@ -490,7 +495,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
       <div class="head">
         <div>
           <h2 id="fH">Your forest</h2>
-          <p id="biomeLine">Each full tree is planted here. New biomes open at levels 10, 15 and 20.</p>
+          <p id="biomeLine">Each full tree is planted here. More trees, and more kinds of them, bring in wild animals. New biomes open at levels 10, 15 and 20.</p>
         </div>
         <button class="btn gold" id="shopBtn" type="button">Open shop</button>
       </div>
@@ -504,10 +509,11 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
         <div class="cl" style="left:30%;top:52px;width:50px"></div>
         <div class="hill h1"></div><div class="hill h2"></div><div class="field" id="field"></div><div class="gr"></div>
         <div class="trees" id="forestTrees"></div>
-        <div class="pets" id="forestPets"></div>
+        <div class="pets" id="forestPets"></div><div class="pets" id="forestWild"></div>
         <div class="empty" id="forestEmpty"><span>Reach 100 points to plant your first tree</span></div>
       </div>
       <div class="forest-foot"><span id="forestCount">0 trees · 0 pets</span><span id="forestSpecies"></span></div>
+      <p class="wild-line" id="wildLine"></p>
     </div>
   </section>
 
@@ -551,7 +557,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 
 <!-- Profile -->
 <dialog id="dProfile" aria-labelledby="pT">
-  <div class="dh"><div><h3 id="pT">Edit profile</h3><p>Shown on the standings</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dh"><div><h3 id="pT" tabindex="-1" autofocus>Edit profile</h3><p>Shown on the standings</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <div><span class="label">Avatar</span><div class="avatars" id="avatars"></div></div>
     <label class="f">Display name<input id="pName" maxlength="24" autocomplete="nickname"></label>
@@ -572,7 +578,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 
 <!-- Shop -->
 <dialog id="dShop" aria-labelledby="sT">
-  <div class="dh"><div><h3 id="sT">Shop</h3><p>Buying a tree plants it now and makes it the tree you grow next. Pricier trees and pets raise the coins each full tree pays.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dh"><div><h3 id="sT" tabindex="-1" autofocus>Shop</h3><p>Buying a tree plants it now and makes it the tree you grow next. Pricier trees and pets raise the coins each full tree pays.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <div class="row" style="justify-content:space-between">
       <div class="tabs" style="flex:1 1 240px" role="tablist" aria-label="Shop sections">
@@ -587,7 +593,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 
 <!-- Standings -->
 <dialog id="dRanks" aria-labelledby="rT">
-  <div class="dh"><div><h3 id="rT">Standings</h3><p>Ranked by lifetime points, then trees</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dh"><div><h3 id="rT" tabindex="-1" autofocus>Standings</h3><p>Ranked by lifetime points, then trees</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <div class="tabs" role="tablist" aria-label="Standings view">
       <button type="button" role="tab" data-lb="people" aria-selected="true">Students</button>
@@ -601,8 +607,9 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 
 <!-- Quiz -->
 <dialog id="dQuiz" aria-labelledby="qT">
-  <div class="dh"><div><h3 id="qT">Eco facts and daily quiz</h3><p>Read the facts, then answer all 5. One try a day, and 5 of 5 earns a coin.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dh"><div><h3 id="qT" tabindex="-1" autofocus>Eco facts and daily quiz</h3><p>Read the facts, then answer all 5. One try a day, and 5 of 5 earns a coin.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
+    <button class="btn small" type="button" id="quizJump" style="justify-self:start">Skip to the questions</button>
     <div class="facts">
       <div><h3>Youth and the climate</h3><ul>
         <li><strong>Eco-anxiety:</strong> in a 10-country survey of people aged 16 to 25, 84% were at least moderately worried about climate change, and over 45% said it hurt their daily lives (The Lancet Planetary Health, 2021).</li>
@@ -632,7 +639,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 
 <!-- Photo proof -->
 <dialog id="dProof" aria-labelledby="prT">
-  <div class="dh"><div><h3 id="prT">Photo proof</h3><p id="prDesc">Take or choose a photo that shows the challenge.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dh"><div><h3 id="prT" tabindex="-1" autofocus>Photo proof</h3><p id="prDesc">Take or choose a photo that shows the challenge.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <input id="prFile" type="file" accept="image/*" hidden>
     <canvas id="prCanvas" width="224" height="224" hidden></canvas>
@@ -651,7 +658,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 <dialog id="dMile" aria-labelledby="mT" style="text-align:center">
   <div class="db" style="padding-top:24px">
     <div class="medal" id="mArt"></div>
-    <h3 id="mT" style="font-size:24px;line-height:32px">New title: Solar Champion</h3>
+    <h3 id="mT" tabindex="-1" autofocus style="font-size:24px;line-height:32px">New title: Solar Champion</h3>
     <p id="mSub" style="color:var(--muted)">It's now on your profile.</p>
   </div>
   <div class="df"><button class="btn go" type="button" data-close>Keep going</button></div>
@@ -659,7 +666,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 
 <!-- Arcade -->
 <dialog id="dGames" aria-labelledby="gT">
-  <div class="dh"><div><h3 id="gT">Eco arcade</h3><p>Rewards go straight to your tree and coins</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dh"><div><h3 id="gT" tabindex="-1" autofocus>Eco arcade</h3><p>Rewards go straight to your tree and coins</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <div class="tabs" role="tablist" aria-label="Games">
       <button type="button" role="tab" data-tab="recycle">Recycle</button>
@@ -1455,7 +1462,10 @@ const sortItems = [
   ['package','Pizza box, scraps out','recycle'],['banana','Banana peel','compost'],['cylinder','Aluminum soda can','recycle'],['apple','Apple core','compost'],['newspaper','Old newspaper','recycle'],
   ['popcorn','Potato chip bag','trash'],['package','Flattened cardboard','recycle'],['leaf','Dry leaves','compost'],['cup-soda','Plastic straw and wrapper','trash'],
   ['milk','Clean glass jar','recycle'],['bean','Used coffee grounds','compost'],['coffee','Styrofoam takeout cup','trash'],['pill-bottle','Rinsed shampoo bottle','recycle'],
-  ['egg','Crushed eggshells','compost'],['candy','Shiny candy wrapper','trash']
+  ['egg','Crushed eggshells','compost'],['candy','Shiny candy wrapper','trash'],
+  ['cylinder','Empty soup can','recycle'],['book-open','Old magazine','recycle'],['package','Cereal box','recycle'],['milk','Empty glass bottle','recycle'],
+  ['carrot','Carrot tops','compost'],['sprout','Grass clippings','compost'],['banana','Orange peel','compost'],
+  ['coffee','Broken ceramic mug','trash'],['utensils','Plastic fork','trash'],['candy','Chewed gum','trash']
 ];
 // Avatars are saved as these characters (also on the leaderboard) and drawn as pixel art.
 const pixels = (rows, c) => `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${rows.map((l, y) => [...l].map((k, x) => c[k] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${c[k]}"/>` : '').join('')).join('')}</svg>`;
@@ -1466,6 +1476,15 @@ const avatarArt = {
   '🦋':pixels(['............','.oo......oo.','oooo.kk.oooo','oyyookkooyyo','oyyyokkoyyyo','.ooookkoooo.','..oookkooo..','..oyokkoyo..','.ooyokkoyoo.','..oo.kk.oo..','.....kk.....','............'],{o:'#f39c12',y:'#ffd54f',k:'#3e2723'}),
   '🌻':pixels(['....yyyy....','..yyyyyyyy..','..yybbbbyy..','.yybbbbbbyy.','.yybbbbbbyy.','..yybbbbyy..','..yyyyyyyy..','....yyyy....','.gg..dd..gg.','..ggddddgg..','.....dd.....','.....dd.....'],{y:'#fbc02d',b:'#6d4c41',g:'#7cb342',d:'#558b2f'})
 };
+// Wild animals show up on their own as the forest gets bigger and more mixed
+const wildlife = [
+  {name:'butterfly',need:2,of:'kinds',x:33,y:92,s:30,svg:avatarArt['🦋']},
+  {name:'robin',need:4,of:'kinds',x:58,y:118,s:32,svg:pixels(['............','....bbbb....','...bbbbbb...','..ybbkbbbb..','.yybbbbbbbb.','...rrrbbbbb.','...rrrrbbbbb','...rrrrbbb.b','....rrrww...','.....www....','.....y.y....','.....y.y....'],{b:'#6d5a4b',k:'#1b1b1b',y:'#e0a030',r:'#e2572b',w:'#f3ead9'})},
+  {name:'rabbit',need:10,of:'trees',x:46,y:3,s:36,svg:pixels(['...bb.bb....','...bp.bp....','...bp.bp....','...bbbbb....','..bbkbbbb...','..pbbbbbb...','...bbbbbbbb.','....bbbbbbbw','...bbbbbbbbw','...bbbbbbbb.','..bbb..bbbb.','............'],{b:'#a58a6f',p:'#e8b8a8',k:'#1b1b1b',w:'#fff'})},
+  {name:'squirrel',need:7,of:'kinds',x:71,y:3,s:36,svg:pixels(['........ooo.','..o....ooooo','..oo...oodoo','.oooo..oodoo','okooo...oddo','.oooo...ooo.','..oooo.ooo..','.nowwooooo..','.nowwoooo...','..owwoooo...','..ooooooo...','............'],{o:'#c0672b',d:'#8f4617',k:'#1b1b1b',w:'#f6e3cc',n:'#7a4a22'})},
+  {name:'owl',need:20,of:'trees',x:21,y:104,s:34,svg:pixels(['..b......b..','..bbbbbbbb..','..bwwbbwwb..','..bwkbbkwb..','..bwwyywwb..','..bbbyybbb..','.dbccccccbd.','.dbcbccbcbd.','.dbccccccbd.','..bcbccbcb..','...bbbbbb...','....y..y....'],{b:'#7a5a3c',d:'#5a3f28',w:'#fff4dc',k:'#1b1b1b',y:'#eaa52a',c:'#c9a578'})},
+  {name:'deer',need:40,of:'trees',x:88,y:2,s:52,svg:pixels(['.a.a........','.aaa........','..bb........','bkbbb.......','bbbbb.......','...bb.......','...bbbbbbbw.','...bbwbwbbw.','...bbbbbbbb.','...bbccccbb.','...b.b..b.b.','...b.b..b.b.'],{a:'#8d6e4f',b:'#b5793f',c:'#e8cfa8',k:'#1b1b1b',w:'#f6e8d2'})}
+];
 const avatars = Object.keys(avatarArt), avatarNames = ['Sprout','Fox','Bee','Turtle','Butterfly','Sunflower'];
 const face = a => has(avatarArt, a) ? avatarArt[a] : avatarArt['🌱'];
 const oldSampleLeagues = ['Lincoln High Green Team','Room 204 Eco-Warriors','Oakridge STEM Academy','Raleigh Youth Climate Club','Pinecrest Middle Sprouts'];
@@ -1480,7 +1499,7 @@ const FIREBASE_CONFIG = null;
 const KEY = 'ecosphere.v1';
 const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
-  log:{},stats:{habits:{},games:{},quiz:0,proofs:0,best:0},badges:[],
+  log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,best:0},badges:[],
   name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
 let canSave = true;
 const LOG_DAYS = 60;
@@ -1508,7 +1527,7 @@ function clean(d) {
   if (d.log && typeof d.log === 'object') for (const [k, v] of Object.entries(d.log))
     if (/^\d{4}-\d\d-\d\d$/.test(k) && k > cutoff && v) s.log[k] = {pts:count(v.pts), h:tally(v.h), g:tally(v.g), x:Array.isArray(v.x) ? v.x.slice(0, 4).map(String) : []};
   const st = d.stats || {};
-  s.stats = {habits:tally(st.habits), games:tally(st.games), quiz:count(st.quiz), proofs:count(st.proofs), best:Math.max(count(st.best), s.streak)};
+  s.stats = {habits:tally(st.habits), games:tally(st.games), tops:tally(st.tops), quiz:count(st.quiz), proofs:count(st.proofs), best:Math.max(count(st.best), s.streak)};
   s.badges = Array.isArray(d.badges) ? d.badges.filter(b => badges.some(x => x.id === b)) : [];
   return s;
 }
@@ -1575,6 +1594,12 @@ function boom() {
     if (age < 2400) requestAnimationFrame(step); else c.remove();
   });
 }
+// Redraws a list without losing the keyboard's place in it
+function redraw(box, html) {
+  const a = document.activeElement, key = box.contains(a) && Object.keys(a.dataset)[0], val = key && a.dataset[key];
+  box.innerHTML = html;
+  if (key) (box.querySelector(`[data-${key}="${val}"]:not(:disabled)`) || box.closest('dialog')?.querySelector('[autofocus]'))?.focus({preventScroll:true});
+}
 // Messages go inside an open dialog, because anything outside it is dimmed and can't be tapped
 const layer = () => [...document.querySelectorAll('dialog[open]')].pop() || document.body;
 function toast(msg, big = false, action = null) {
@@ -1634,8 +1659,9 @@ function takeBack() {
   const {before} = undo;
   if (party) { clearTimeout(party.timer); party = null; }
   Object.assign(S, clean(JSON.parse(before)));
-  save(); render(); toast('Taken back');
+  save(); render(); $('toasts').replaceChildren(); toast('Taken back');
 }
+addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === 'z' && undo && layer() === document.body) { e.preventDefault(); takeBack(); } });
 // The new level is saved right away. The finished tree just stays on screen for a moment.
 function levelUp() {
   while (S.points >= 100) {
@@ -1661,6 +1687,15 @@ function reward(pts, coins, label) {
   if (coins) S.coins += coins;
   if (pts > 0) gain(pts, label); else { checkBadges(); save(); render(); }
 }
+// Personal bests: most plugs in Vampire power, fastest time (kept in tenths of a second) in the others
+let gameStart = 0;
+const topText = g => { const v = S.stats.tops[g]; return !v ? '' : g === 'vampire' ? `${v} unplugged` : `${(v / 10).toFixed(1)} s`; };
+function record(g, value) {
+  const old = S.stats.tops[g], better = value > 0 && (!old || (g === 'vampire' ? value > old : value < old));
+  if (better) { S.stats.tops[g] = value; save(); render(); }
+  return better ? `New best: ${topText(g)}. ` : old ? `Your best is ${topText(g)}. ` : '';
+}
+const took = () => Math.max(1, Math.round((performance.now() - gameStart) / 100));
 // Games: only the first rounds of the day pay, so a game can't replace real habits
 const paidLeft = g => Math.max(0, DAILY_LIMIT - (S.log[dayStr()]?.g[g] || 0));
 function gameOver(g, pts, coin, label) {
@@ -1679,7 +1714,11 @@ function newDay() {
   shownDay = dayStr(); challenge = pickChallenge(); quiz = dailyQuiz(); picks = quiz.map(() => null); weekPick = 6; render();
 }
 setInterval(newDay, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) newDay(); });
+// A Home Screen app can stay open for days, so coming back on a new day reloads it, which also picks up new versions
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || shownDay === dayStr() || document.querySelector('dialog[open]')) return;
+  if (location.protocol.startsWith('http')) location.reload(); else newDay();
+});
 
 /* ---------- render ---------- */
 function render() {
@@ -1706,7 +1745,11 @@ function render() {
   $('xp').setAttribute('aria-valuenow', points);
   $('xpPts').textContent = `${points} / 100 pts`;
   $('rate').textContent = coinRate();
-  $('stageHint').hidden = S.lifetime > 0;
+  // first visit: say what this is, and make logging a habit the one big button
+  const isNew = !S.lifetime && !party;
+  $('stageHint').hidden = !isNew;
+  if (isNew) { $('stageName').textContent = 'Grow a forest with real eco habits'; $('stageMeta').textContent = ''; }
+  $('stageMeta').hidden = isNew; document.querySelector('.garden').classList.toggle('new-here', isNew); $('chBtn').classList.toggle('go', !isNew);
   // challenge
   const done = S.challengeDate === dayStr();
   $('chIcon').innerHTML = ic(challenge.icon); $('chTitle').textContent = challenge.title; $('chDesc').textContent = challenge.desc;
@@ -1724,7 +1767,8 @@ function render() {
   $('quizBadge').className = 'pay' + (!qd || S.quizScore === 5 ? '' : ' plain');
   // the rest
   renderHabits(); renderWeek(); renderBadges();
-  document.querySelectorAll('[data-game]').forEach(b => { const p = b.querySelector('.pay'); p.dataset.full ||= p.textContent; const on = paidLeft(b.dataset.game); p.textContent = on ? p.dataset.full : 'Practice only'; p.classList.toggle('plain', !on); });
+  document.querySelectorAll('[data-game]').forEach(b => { const p = b.querySelector('.pay'); p.dataset.full ||= p.textContent; const on = paidLeft(b.dataset.game); p.textContent = on ? p.dataset.full : 'Practice only'; p.classList.toggle('plain', !on);
+    const s = b.querySelector('small'); s.dataset.full ||= s.textContent; s.textContent = s.dataset.full + (topText(b.dataset.game) ? `. Best: ${topText(b.dataset.game)}` : ''); });
   renderForest(); renderRanks();
   $('life').textContent = S.lifetime.toLocaleString('en-US'); $('treesN').textContent = S.trees.length;
   $('pid').textContent = `Profile ID ${S.id}` + (canSave ? '' : ' · not saving');
@@ -1782,13 +1826,13 @@ function renderBadges() {
 }
 
 /* ---------- forest ---------- */
-let forestSig = null, forestSize = 0;
+let forestSig = null, forestSize = 0, wildShown = '', wildNames = [];
 function renderForest() {
   const b = biomes[S.biome];
-  $('biomeTabs').innerHTML = Object.entries(biomes).map(([id, x]) => {
+  redraw($('biomeTabs'), Object.entries(biomes).map(([id, x]) => {
     const ok = biomeOpen(id);
     return `<button type="button" role="tab" data-biome="${id}" aria-selected="${id === S.biome}">${ok ? x.short : `${ic('lock')}<span>${x.short}, lv ${x.level}</span>`}</button>`;
-  }).join('');
+  }).join(''));
   $('scene').dataset.b = S.biome;
   const ts = S.trees.map((t, k) => ({t, k})).filter(x => !S.nativeOnly || b.trees.includes(x.t));
   const ps = S.pets.map((p, k) => ({p, k})).filter(x => !S.nativeOnly || b.pets.includes(x.p));
@@ -1808,6 +1852,15 @@ function renderForest() {
     $('forestPets').innerHTML = ps.slice(-24).map(({p, k}) =>
       `<div style="left:${(6 + 88 * part(k * .618 + .15)).toFixed(1)}%;bottom:${pets[p].fly ? 64 + k % 3 * 20 : 2 + k % 2 * 4}px">${pets[p].svg}</div>`).join('');
   }
+  const have = {trees:S.trees.length, kinds:new Set(S.trees).size}, here = wildlife.filter(a => have[a.of] >= a.need);
+  const next = wildlife.filter(a => have[a.of] < a.need).sort((a, b) => (a.need - have[a.of]) - (b.need - have[b.of]))[0];
+  const wildSig = here.length + '|' + w;
+  if (wildSig !== wildShown) {
+    if (wildShown && here.length > wildShown.split('|')[0]) toast(`A wild ${here.find(a => !wildNames.includes(a.name)).name} moved into your forest`, true);
+    wildShown = wildSig; wildNames = here.map(a => a.name);
+    $('forestWild').innerHTML = here.map(a => `<div title="Wild ${a.name}" style="left:${a.x}%;bottom:${a.y > 20 ? Math.round(a.y / 320 * box.clientHeight) : a.y}px;width:${a.s}px;height:${a.s}px">${a.svg}</div>`).join('');
+  }
+  $('wildLine').textContent = (here.length ? `Wildlife here: ${wildNames.join(', ')}. ` : '') + (next ? `${next.name === 'owl' ? 'An' : 'A'} ${next.name} moves in ${next.of === 'trees' ? `at ${next.need} trees` : `once you have ${next.need} kinds of trees`} (${have[next.of]} so far).` : 'All 6 wild animals live here.');
   const hidden = ts.length - shown.length;
   box.setAttribute('aria-label', `${b.name} with ${nTrees(ts.length)} and ${ps.length} pet${ps.length === 1 ? '' : 's'}`);
   const empty = !ts.length && !ps.length;
@@ -1834,7 +1887,7 @@ $('previewBtn').onclick = () => { preview = !preview; toast(preview ? 'Previewin
 function renderShop() {
   document.querySelectorAll('[data-shop]').forEach(b => b.setAttribute('aria-selected', b.dataset.shop === shopTab));
   const list = shopTab === 'pets' ? pets : trees;
-  $('shopGrid').innerHTML = Object.entries(list).map(([id, x]) => {
+  redraw($('shopGrid'), Object.entries(list).map(([id, x]) => {
     const owned = shopTab === 'pets' ? S.pets.filter(p => p === id).length : S.trees.filter(t => t === id).length;
     const on = shopTab === 'trees' ? S.activeTree === id : owned > 0;
     const home = shopTab === 'pets' ? x.home : biomes[Object.keys(biomes).find(k => biomes[k].trees.includes(id))].short + ' biome';
@@ -1843,7 +1896,7 @@ function renderShop() {
       <b>${shopTab === 'pets' ? x.name : x.name + ' tree'}</b><small>${shopTab === 'pets' ? 'Lives in ' + x.home.toLowerCase() : x.desc + ' · ' + home}</small>
       <small>Raises full-tree pay to ${Math.floor(x.cost / 5)} coin${x.cost < 10 ? '' : 's'}${tag ? ' · <strong>' + tag + '</strong>' : ''}</small>
       <button class="btn small" type="button" data-buy="${id}" ${S.coins < x.cost ? 'disabled' : ''}>${shopTab === 'pets' ? 'Adopt' : 'Buy'} <span class="coin"></span>${x.cost}</button>${shopTab === 'trees' && !on && (owned || id === 'oak') ? `<button class="btn small" type="button" data-grow="${id}">Grow this next</button>` : ''}</div>`;
-  }).join('');
+  }).join(''));
 }
 $('shopGrid').addEventListener('click', e => {
   const g = e.target.closest('[data-grow]');
@@ -2018,6 +2071,7 @@ function renderQuiz() {
     if (locked) c = oi === x.a ? 'right' : sel[qi] === oi ? 'wrong' : '';
     return `<button type="button" data-q="${qi}" data-o="${oi}" class="${c}" aria-pressed="${sel[qi] === oi}" ${locked ? 'disabled' : ''}><strong>${'ABC'[oi]}</strong><span>${o}</span></button>`;
   }).join('')}</div>`).join('');
+  $('quizJump').textContent = locked ? 'Skip to my answers' : 'Skip to the questions';
   $('quizDone').textContent = locked ? 'Close' : 'Submit answers';
 }
 $('quizQs').addEventListener('click', e => {
@@ -2034,8 +2088,9 @@ $('quizDone').onclick = () => {
   if (score === 5) { S.coins++; S.stats.quiz++; toast('5 of 5. You earned a coin.', true); boom(); checkBadges(); }
   else toast(`${score} of 5. You need all 5 for the coin. Try again tomorrow.`);
   save(); render(); renderQuiz();
-  $('quizQs').scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
+  $('quizLock').scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
 };
+$('quizJump').onclick = () => $(S.quizDate === shownDay ? 'quizLock' : 'quizQs').scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
 $('quizBtn').onclick = () => { if (S.quizDate !== shownDay) picks = quiz.map(() => null); renderQuiz(); open('dQuiz'); };
 
 /* ---------- photo proof ---------- */
@@ -2060,7 +2115,7 @@ function getModel() {
     await run($('prCanvas'));
     return {names, run};
   })();
-  const timeout = new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 25000));
+  const timeout = new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 90000));
   modelLoad = Promise.race([work, timeout]).then(m => {
     model = m; $('prEngine').textContent = 'The photo is checked on this device and never uploaded.'; return m;
   }).catch(e => {
@@ -2166,7 +2221,7 @@ $('dGames').addEventListener('close', () => { stopVamp(); clearTimeout(rrNext); 
 // recycle rush
 let deck = [], di = 0, good = 0, busy = false, rrNext = null;
 function startRR() {
-  clearTimeout(rrNext); deck = shuffle(sortItems).slice(0, 8); di = 0; good = 0; busy = false;
+  clearTimeout(rrNext); deck = shuffle(sortItems).slice(0, 8); di = 0; good = 0; busy = false; gameStart = performance.now();
   $('rrBins').hidden = false; $('rrCard').hidden = false; $('rrEnd').hidden = true; drawRR();
 }
 function drawRR() {
@@ -2191,7 +2246,7 @@ $('rrBins').addEventListener('click', e => {
     const pts = good * 2, coin = good >= 7 ? 1 : 0;
     $('rrBins').hidden = true; $('rrCard').hidden = true; $('rrEnd').hidden = false;
     $('rrEndT').textContent = good >= 7 ? 'Master sorter' : 'Round done';
-    $('rrEndD').textContent = `You sorted ${good} of 8 correctly. ` + gameOver('recycle', pts, coin, 'Recycle rush');
+    $('rrEndD').textContent = `You sorted ${good} of 8 correctly. ` + (good === 8 ? record('recycle', took()) : 'Get all 8 to set a time. ') + gameOver('recycle', pts, coin, 'Recycle rush');
   }, ok ? 700 : 1600);
 });
 $('rrAgain').onclick = startRR;
@@ -2218,7 +2273,7 @@ function spawn() {
   shuffle([...Array(9).keys()]).slice(0, Math.random() > .4 ? 2 : 3)
     .forEach((i, k) => vp.cells[i] = k === 0 && Math.random() < .28 ? 's' : 'v');
   drawVamp();
-  vp.step = setTimeout(spawn, 900);
+  vp.step = setTimeout(spawn, 550 + vp.time * 30); // starts at 1 s a round and speeds up
 }
 $('vpStart').onclick = () => {
   stopVamp(); vp = {...vp, score:0, time:15, on:true};
@@ -2231,7 +2286,7 @@ $('vpStart').onclick = () => {
     stopVamp(); vp.cells.fill(''); drawVamp();
     const pts = Math.min(25, vp.score * 2), coin = vp.score >= 8 ? 1 : 0;
     $('vpStart').disabled = false; $('vpStart').textContent = 'Play again';
-    $('vpMsg').textContent = `You unplugged ${vp.score}. ` + gameOver('vampire', pts, coin, 'Vampire power');
+    $('vpMsg').textContent = `You unplugged ${vp.score}. ` + record('vampire', vp.score) + gameOver('vampire', pts, coin, 'Vampire power');
   }, 1000);
 };
 // pointerdown, so a tap counts even if the plug moves before the finger lifts; click still covers the keyboard
@@ -2292,11 +2347,12 @@ function drawPipe() {
 }
 $('lpGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-p]'); if (!b || b.disabled || fixed) return;
+  if (!moves) gameStart = performance.now();
   rot[b.dataset.p] += 90; moves++;
   $('lpMoves').textContent = `Moves ${moves}, coin within ${par}`;
   if (bp.every((_, i) => aligned(i))) {
     fixed = true;
-    $('lpMsg').textContent = `Fixed in ${moves} moves. ` + gameOver('pipe', 15, moves <= par ? 1 : 0, 'Leaky pipes');
+    $('lpMsg').textContent = `Fixed in ${moves} moves. ` + record('pipe', took()) + gameOver('pipe', 15, moves <= par ? 1 : 0, 'Leaky pipes');
     drawPipe();
   } else drawPipe();
 });
@@ -2310,7 +2366,7 @@ function stopSun() { clearInterval(sunTimer); clearTimeout(hitTimer); }
 function moveSun() { clearInterval(sunTimer); sunTimer = setInterval(() => { if (!wait) { sun = (sun + 1) % 5; drawSolar(); } }, 1500); }
 function nextSun() { let n = Math.floor(Math.random() * 5); if (n === sun) n = (n + 2) % 5; sun = n; }
 function startSolar() {
-  stopSun(); ray = 1; bat = 0; pan = 2; wait = false; nextSun(); moveSun();
+  stopSun(); ray = 1; bat = 0; pan = 2; wait = false; gameStart = performance.now(); nextSun(); moveSun();
   $('spCtl').hidden = false; $('spEnd').hidden = true;
   $('spMsg').textContent = 'The sun keeps moving. Get the panel under it, then catch the ray.';
   drawSolar();
@@ -2327,7 +2383,7 @@ $('spCatch').onclick = () => {
   if (pan !== sun) { $('spMsg').textContent = `Missed. Tilt ${sun < pan ? 'left' : 'right'} toward ${times[sun].toLowerCase()}.`; return; }
   wait = true; clearInterval(sunTimer); bat += 20; $('spMsg').textContent = `Direct hit. Battery at ${bat}%.`; drawSolar();
   hitTimer = setTimeout(() => {
-    if (++ray > 5) { $('spCtl').hidden = true; $('spEnd').hidden = false; $('spEndD').textContent = 'You caught all 5 rays. ' + gameOver('solar', 15, 1, 'Solar align'); return; }
+    if (++ray > 5) { $('spCtl').hidden = true; $('spEnd').hidden = false; $('spEndD').textContent = 'You caught all 5 rays. ' + record('solar', took()) + gameOver('solar', 15, 1, 'Solar align'); return; }
     nextSun(); wait = false; moveSun(); $('spMsg').textContent = 'The sun keeps moving. Get the panel under it, then catch the ray.'; drawSolar();
   }, 450);
 };

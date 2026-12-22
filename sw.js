@@ -12,7 +12,8 @@ self.addEventListener('fetch', e => {
   const {request} = e, url = new URL(request.url), here = url.origin === location.origin;
   if (request.method !== 'GET') return;
   if (request.mode === 'navigate') {
-    if (!here) return;
+    const root = new URL('./', location).pathname;
+    if (!here || ![root, root + 'index.html'].includes(url.pathname)) return; // only the app page itself
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
