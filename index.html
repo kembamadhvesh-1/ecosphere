@@ -151,7 +151,7 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 @media (max-width:900px){.habits{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* week + badges */
-.week-band{padding-top:0!important}
+.joined{padding-top:0!important}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .week button{display:grid;grid-template-rows:20px 120px 32px;justify-items:center;align-items:end;border:0;border-radius:8px 8px 0 0;background:none;padding:4px 0 0;font-size:14px;line-height:20px;transition:background-color .15s var(--ease)}
 .week button:hover,.week button[aria-pressed=true]{background:var(--soft)}
@@ -159,7 +159,7 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 .week .d{align-self:center;color:var(--muted)}
 .week .now .d{color:var(--ink);font-weight:600}
 .week-day{margin-top:12px;min-height:48px;font-size:15px}
-.impact{margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
+.impact{margin-top:24px}
 .impact h3{font-size:16px}
 .impact dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0}
 .impact dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
@@ -510,22 +510,6 @@ dialog .toasts{top:16px;bottom:auto}
     </div>
   </section>
 
-  <section class="band week-band" aria-label="Your week and badges">
-    <div class="wrap split">
-      <div>
-        <div class="head"><div><h2>Your week</h2><p id="weekSum">Points from the last 7 days</p></div><button class="btn small" type="button" id="printBtn">Print report</button></div>
-        <div class="week" id="week" role="group" aria-label="Points each day, last 7 days"></div>
-        <p class="week-day" id="weekDay" aria-live="polite"></p>
-        <div class="impact" id="impact" hidden><h3>Your impact so far</h3><dl id="impactList"></dl><p>Estimates from the habits you logged, counting 1 mile for each walk or ride and 1 minute for each shorter shower.</p></div>
-        <p class="pledge" id="pledge"></p>
-      </div>
-      <div>
-        <div class="head"><div><h2>Badges</h2><p id="badgeSum">Each one pays 5 coins</p></div></div>
-        <ul class="badges" id="badges"></ul>
-      </div>
-    </div>
-  </section>
-
   <section class="band forest-band" aria-labelledby="fH">
     <div class="wrap">
       <div class="head">
@@ -553,7 +537,23 @@ dialog .toasts{top:16px;bottom:auto}
     </div>
   </section>
 
-  <section class="band" aria-label="Games and standings">
+  <section class="band" aria-label="Your week and badges">
+    <div class="wrap split">
+      <div>
+        <div class="head"><div><h2>Your week</h2><p id="weekSum">Points from the last 7 days</p></div><button class="btn small" type="button" id="printBtn">Print report</button></div>
+        <div class="week" id="week" role="group" aria-label="Points each day, last 7 days"></div>
+        <p class="week-day" id="weekDay" aria-live="polite"></p>
+        <p class="pledge" id="pledge"></p>
+      </div>
+      <div>
+        <div class="head"><div><h2>Badges</h2><p id="badgeSum">Each one pays 5 coins</p></div><button class="btn small" id="allBadgesBtn" type="button" aria-expanded="false" aria-controls="badges">Show all</button></div>
+        <ul class="badges" id="badges"></ul>
+        <div class="impact" id="impact" hidden><h3>Your impact so far</h3><dl id="impactList"></dl><p>Estimates from the habits you logged, counting 1 mile for each walk or ride and 1 minute for each shorter shower.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band joined" aria-label="Games and standings">
     <div class="wrap split">
       <div>
         <div class="head"><div><h2>Eco arcade</h2><p>Short games. The first 3 rounds of each one pay every day.</p></div></div>
@@ -1515,7 +1515,7 @@ function dailyQuiz(n = dayNum()) {
   const turn = Math.floor(n / 4), today = shuffle(quizPool, seeded(turn)).slice(n % 4 * 5, n % 4 * 5 + 5), rnd = seeded(n + 1e6);
   return today.map(x => { const o = shuffle(x.o, rnd); return {q:x.q, o, a:o.indexOf(x.o[0])}; });
 }
-// icon, name, bin, why, and 1 for the ones people often get wrong. Checked against EPA's recycling and home composting pages.
+// icon, name, bin, why, and 1 for the ones people often get wrong. Checked against EPA's recycling and home composting pages and county recycling guides.
 const sortItems = [
   ['package','Pizza box, scraps out','recycle','Grease is fine once the food is out.',1],['banana','Banana peel','compost','Food in a landfill gives off methane. In compost it feeds soil.'],
   ['cylinder','Aluminum soda can','recycle','Aluminum can be recycled again and again.'],['apple','Apple core','compost','Food in a landfill gives off methane. In compost it feeds soil.'],
@@ -1528,8 +1528,7 @@ const sortItems = [
   ['book-open','Old magazine','recycle','Shiny paper is still paper.',1],['package','Cereal box','recycle','Take the plastic bag out first.'],
   ['milk','Empty glass bottle','recycle','Glass can be recycled over and over.'],['carrot','Carrot tops','compost','Vegetable scraps are "greens" for compost.'],
   ['sprout','Grass clippings','compost','Fresh clippings are "greens" for compost.'],['banana','Orange peel','compost','Fruit scraps are "greens" for compost.'],
-  ['coffee','Broken ceramic mug','trash','Ceramic isn\'t glass, so it can\'t go in with bottles and jars.',1],['utensils','Plastic fork','trash','Plastic utensils can\'t be recycled.',1],
-  ['candy','Chewed gum','trash','Gum won\'t rot in compost or recycle.']
+  ['coffee','Broken ceramic mug','trash','Ceramic isn\'t glass, so it can\'t go in with bottles and jars.',1],['utensils','Plastic fork','trash','Plastic utensils can\'t be recycled.',1]
 ];
 // Avatars are saved as these characters (also on the leaderboard) and drawn as pixel art.
 const pixels = (rows, c) => `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${rows.map((l, y) => [...l].map((k, x) => c[k] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${c[k]}"/>` : '').join('')).join('')}</svg>`;
@@ -1565,13 +1564,13 @@ const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'o
   quizDate:null,quizScore:null,quizPicks:null,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
   log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,best:0},badges:[],
   name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
-let canSave = true;
+let canSave = true, warned = false;
 const LOG_DAYS = 60;
 const count = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(Number(v)) || 0));
 const tally = o => o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).slice(0, 60).map(([k, v]) => [k, count(v)])) : {};
 // Reads saved data or a backup file. Anything missing or odd falls back to a safe value.
 function clean(d) {
-  const s = {...base}, str = (k, n) => String(d[k] ?? base[k]).slice(0, n);
+  const s = {...base}, str = (k, n) => (typeof d[k] === 'string' ? d[k] : base[k]).slice(0, n);
   for (const k of Object.keys(base)) if (d[k] !== undefined) s[k] = d[k];
   s.trees = Array.isArray(d.trees) ? d.trees.filter(t => has(trees, t)) : [];
   s.pets = Array.isArray(d.pets) ? d.pets.filter(p => has(pets, p)) : [];
@@ -1586,10 +1585,15 @@ function clean(d) {
   s.proofLabel = str('proofLabel', 80); s.proofMeta = str('proofMeta', 80);
   s.proofThumb = /^data:image\/jpeg;base64,/.test(d.proofThumb) ? d.proofThumb : '';
   s.nativeOnly = !!d.nativeOnly;
+  // Dates can be a day ahead after flying west or fixing a wrong clock. Anything later is a mistake.
+  const latest = dayStr(daysAgo(-1)), aDay = v => /^\d{4}-\d\d-\d\d$/.test(v) && v <= latest;
+  for (const k of ['lastAction','quizDate','challengeDate']) if (!aDay(s[k])) s[k] = null;
+  if (!Array.isArray(s.quizPicks)) s.quizPicks = null;
+  s.quizScore = s.quizScore === null ? null : count(s.quizScore, 5);
   s.log = {};
   const cutoff = dayStr(daysAgo(LOG_DAYS));
   if (d.log && typeof d.log === 'object') for (const [k, v] of Object.entries(d.log))
-    if (/^\d{4}-\d\d-\d\d$/.test(k) && k > cutoff && v) s.log[k] = {pts:count(v.pts), h:tally(v.h), g:tally(v.g), x:Array.isArray(v.x) ? v.x.slice(0, 4).map(String) : []};
+    if (aDay(k) && k > cutoff && v) s.log[k] = {pts:count(v.pts), h:tally(v.h), g:tally(v.g), x:Array.isArray(v.x) ? v.x.slice(0, 4).map(String) : []};
   const st = d.stats || {};
   s.stats = {habits:tally(st.habits), games:tally(st.games), tops:tally(st.tops), quiz:count(st.quiz), proofs:count(st.proofs), best:Math.max(count(st.best), s.streak)};
   s.badges = Array.isArray(d.badges) ? d.badges.filter(b => badges.some(x => x.id === b)) : [];
@@ -1634,13 +1638,25 @@ function exampleSave() {
     name:'Example student', bio:'Bike to school twice a week', log, badges:['first','start','hundred','week','grove','woodland','wild','quiz','arcade','level','proof'],
     stats:{habits:{recycle:88, bike:60, droplet:31, carrot:14, 'glass-water':27, 'shopping-bag':16, 'shower-head':12, sprout:12, lightbulb:12}, games:{recycle:9, vampire:6, pipe:12, solar:7}, quiz:18, proofs:14, best:23, tops:{pipe:214, vampire:27, solar:148}}};
 }
-const S = clean(example ? exampleSave() : (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { canSave = false; return {}; } })());
+const S = clean(example ? exampleSave() : load());
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); return JSON.parse(raw) || {}; }
+  catch {
+    canSave = false;
+    try { if (raw) localStorage.setItem(KEY + '.damaged', raw); } catch {} // keep a copy, because the next save replaces it
+    return {};
+  }
+}
 const save = () => {
   if (undo) { undo.toast.remove(); undo = null; }
   if (example) return;
   pushSoon();
   try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; }
-  catch { if (canSave) toast("Progress can't be saved in this browser. It will reset when you leave."); canSave = false; }
+  catch {
+    if (!warned) toast("Progress can't be saved in this browser. It will reset when you leave.");
+    canSave = false; warned = true;
+  }
 };
 let preview = false, lbMode = 'people', shopTab = 'trees', shownStage = -1;
 let party = null; // {tree, level, timer} while a finished tree is on show; the saved state has already moved on
@@ -1716,11 +1732,11 @@ document.addEventListener('keydown', e => {
 /* ---------- points ---------- */
 const DAILY_LIMIT = 3; // times a day each habit counts, and rounds a day each game pays
 const today = () => S.log[dayStr()] ||= {pts:0, h:{}, g:{}, x:[]};
-const streakNow = () => S.lastAction === dayStr() || S.lastAction === dayStr(daysAgo(1)) ? S.streak : 0;
+const streakNow = () => S.lastAction && S.lastAction >= dayStr(daysAgo(1)) ? S.streak : 0;
 function gain(pts, label, metric = '', before = null) {
   const t = dayStr();
   let bonus = 0;
-  if (S.lastAction !== t) {
+  if (!S.lastAction || S.lastAction < t) {
     S.streak = streakNow() + 1;
     S.lastAction = t;
     S.stats.best = Math.max(S.stats.best, S.streak);
@@ -1810,7 +1826,7 @@ function render() {
   if (!biomeOpen(S.biome)) S.biome = 'meadow';
   // header
   $('streak').textContent = `${streakNow()}-day streak`;
-  $('streak').title = S.lastAction === dayStr() ? 'Safe for today' : streakNow() ? 'Log a habit today to keep it' : 'Log a habit to start a streak';
+  $('streak').title = S.lastAction >= dayStr() ? 'Safe for today' : streakNow() ? 'Log a habit today to keep it' : 'Log a habit to start a streak';
   $('coins').textContent = $('coins2').textContent = $('shopCoins').textContent = S.coins;
   $('meAv').innerHTML = face(S.avatar); $('meName').textContent = S.name; $('meTitle').textContent = S.title; $('meTitle').hidden = S.title === S.name;
   // tree
@@ -1923,7 +1939,7 @@ $('printBtn').onclick = () => {
   const days = lastWeek(), date = d => d.toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'}), total = days.reduce((a, x) => a + x.log.pts, 0);
   $('report').innerHTML = `<h1>EcoSphere weekly report</h1>
     <p><b>${esc(S.name)}</b>${S.league ? `, ${esc(S.league)}` : ''}<br>${date(days[0].d)} to ${date(days[6].d)}</p>
-    <table><tr><th>Day</th><th>What I did</th><th>Points</th></tr>${days.map(({d, log}) => `<tr><td>${date(d)}</td><td>${didOn(log) || 'Nothing logged'}</td><td>${log.pts}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td><b>${total}</b></td></tr></table>
+    <table><tr><th>Day</th><th>What I did</th><th>Points</th></tr>${days.map(({d, log}) => `<tr><td>${date(d)}</td><td>${esc(didOn(log)) || 'Nothing logged'}</td><td>${log.pts}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td><b>${total}</b></td></tr></table>
     <h2>Since I started</h2><p>${[`${sum(S.stats.habits)} habits logged`, `${S.trees.length} trees`, `best streak ${S.stats.best} days`, `${S.badges.length} badges`, ...impact().map(([what, n]) => `${n} ${what}`)].join(', ')}</p>
     ${S.bio ? `<h2>My pledge</h2><p>${esc(S.bio)}</p>` : ''}
     <h2>What was easy, what was hard, and what I'll try next week</h2><div class="line"></div><div class="line"></div><div class="line"></div>
@@ -1935,12 +1951,19 @@ $('aboutBtn').onclick = () => {
   open('dAbout');
 };
 $('week').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { weekPick = +b.dataset.d; renderWeek(); } });
+// Six at a glance: the two newest and the closest ones left. "Show all" lists every badge.
+let allBadges = false;
 function renderBadges() {
-  const near = badges.filter(b => !S.badges.includes(b.id) && b.now()).sort((a, b) => b.now() / b.goal - a.now() / a.goal)[0];
-  $('badgeSum').textContent = `${S.badges.length} of ${badges.length} earned, 5 coins each.` + (near ? ` Closest: ${near.name}, ${near.now()} of ${near.goal}.` : '');
-  $('badges').innerHTML = badges.map(b => { const got = S.badges.includes(b.id);
-    return `<li class="${got ? 'got' : ''}">${ic(b.icon)}<span><b>${b.name}</b><small>${b.desc}${got ? ' · earned' : b.goal > 1 ? ` · ${Math.min(b.now(), b.goal)} of ${b.goal}` : ''}</small></span></li>`; }).join('');
+  const has = b => S.badges.includes(b.id), share = b => b.now() / b.goal;
+  const next = badges.filter(b => !has(b)).sort((a, b) => share(b) - share(a));
+  const newest = S.badges.slice(next.length ? -2 : -6).reverse().map(id => badges.find(b => b.id === id));
+  $('badgeSum').textContent = `${S.badges.length} of ${badges.length} earned, 5 coins each`;
+  $('allBadgesBtn').textContent = allBadges ? 'Show fewer' : 'Show all';
+  $('allBadgesBtn').setAttribute('aria-expanded', allBadges);
+  $('badges').innerHTML = (allBadges ? badges : [...newest, ...next].slice(0, 6)).map(b =>
+    `<li class="${has(b) ? 'got' : ''}">${ic(b.icon)}<span><b>${b.name}</b><small>${b.desc}${has(b) ? ' · earned' : b.goal > 1 ? ` · ${b.now()} of ${b.goal}` : ''}</small></span></li>`).join('');
 }
+$('allBadgesBtn').onclick = () => { allBadges = !allBadges; renderBadges(); };
 
 /* ---------- forest ---------- */
 let forestSig = null, forestSize = 0, wildShown = '', wildNames = [];
@@ -1994,7 +2017,7 @@ function renderForest() {
     ? `Nothing native to the ${b.name.toLowerCase()} yet. Turn off "Native only" to see everything.`
     : 'Reach 100 points to plant your first tree';
   $('forestCount').textContent = `${S.trees.length} tree${S.trees.length === 1 ? '' : 's'} · ${S.pets.length} pet${S.pets.length === 1 ? '' : 's'}${S.nativeOnly ? ' (showing native only)' : ''}${hidden > 0 ? `. Showing the newest ${shown.length} trees` : ''}`;
-  $('forestSpecies').textContent = `${b.name} natives: ${b.trees.map(t => trees[t].name.toLowerCase()).join(', ')}; ${b.pets.map(p => pets[p].name.toLowerCase()).join(', ')}`;
+  $('forestSpecies').textContent = !S.nativeOnly ? '' : `${b.name} natives: ${b.trees.map(t => trees[t].name.toLowerCase()).join(', ')}; ${b.pets.map(p => pets[p].name.toLowerCase()).join(', ')}`;
   $('nativeBtn').setAttribute('aria-pressed', S.nativeOnly);
   $('previewBtn').setAttribute('aria-pressed', preview);
 }
@@ -2063,7 +2086,7 @@ function push() {
   const {F} = cloud, cut = (v, n) => String(v || '').slice(0, n);
   F.setDoc(F.doc(cloud.db, 'players', cloud.uid), {
     name: cut(S.name, 24) || 'Eco Explorer', avatar: cut(S.avatar, 8), title: cut(S.title, 24), league: cut(S.league, 32),
-    pts: Math.max(0, Math.round(S.lifetime)), level: Math.max(1, Math.round(S.level)), trees: S.trees.length,
+    pts: count(S.lifetime), level: count(S.level, 1e4), trees: count(S.trees.length, 1000), // the limits in firestore.rules
     updated: F.serverTimestamp()
   }).catch(e => console.warn('Leaderboard save failed', e));
 }
@@ -2109,7 +2132,7 @@ function renderRanks() {
     const top = s.people.slice(0, 3); const me = s.people[s.myRank - 1];
     $('ranksTop').innerHTML = top.map((p, k) => personRow(p, k + 1)).join('') + (s.myRank > 3 ? personRow(me, s.myRank) : '');
     $('ranksAll').innerHTML = s.people.map((p, k) => personRow(p, k + 1)).join('');
-    $('myRank').innerHTML = live ? `<b>You're #${s.myRank} of ${s.people.length} with ${S.lifetime} points</b>Log habits to climb.`
+    $('myRank').innerHTML = live ? `<b>You're #${s.myRank} of ${s.people.length} with ${S.lifetime.toLocaleString('en-US')} points</b>Log habits to climb.`
       : `<b>You have ${S.lifetime.toLocaleString('en-US')} points</b>Your rank shows once the shared leaderboard is connected.`;
   } else {
     const none = emptyNote(S.league ? 'No other leagues yet.' : 'No leagues yet. Add your school or class in your profile to start one.');
@@ -2118,7 +2141,7 @@ function renderRanks() {
     $('ranksAll').innerHTML = s.lg.length ? s.lg.map((l, k) => leagueRow(l, k + 1)).join('') : none;
     const l = s.lg[s.myLeague - 1];
     $('myRank').innerHTML = !S.league ? `<b>You're not in a league yet</b>Pick "Change league" to add your school or class.`
-      : `<b>${esc(S.league)} is #${s.myLeague} of ${s.lg.length}</b>${l.n} student${l.n === 1 ? '' : 's'} · ${l.pts} points · ${nTrees(l.trees)}. Every habit you log adds to it.`;
+      : `<b>${esc(S.league)} is #${s.myLeague} of ${s.lg.length}</b>${l.n} student${l.n === 1 ? '' : 's'} · ${l.pts.toLocaleString('en-US')} points · ${nTrees(l.trees)}. Every habit you log adds to it.`;
   }
 }
 document.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => { lbMode = b.dataset.lb; renderRanks(); });
@@ -2272,7 +2295,7 @@ function proofState(kind, title, body, tag) {
   $('prClaim').textContent = kind === 'ok' ? `Claim +${challenge.pts} pts` : photoUrl ? 'Try another photo' : 'Add a photo first';
 }
 function openProof() {
-  if (S.challengeDate === dayStr()) return;
+  if (S.challengeDate === shownDay) return;
   $('prT').textContent = challenge.title; $('prDesc').textContent = challenge.desc; $('prHint').textContent = challenge.hint;
   if (photoUrl) URL.revokeObjectURL(photoUrl);
   photoUrl = null; photoOk = null; misses = 0; $('prFile').value = '';
@@ -2319,6 +2342,7 @@ $('prFile').onchange = e => {
 $('prHonor').onclick = () => { photoOk = {label:'Counted on your honor', meta:"The image model didn't recognize it"}; $('prClaim').click(); };
 $('prClaim').onclick = () => {
   if (!photoOk) { $('prFile').click(); return; }
+  if (S.challengeDate === shownDay) { $('dProof').close(); return; }
   try {
     const c = document.createElement('canvas'); c.width = c.height = 96;
     const img = $('prImg'), s = Math.min(img.naturalWidth, img.naturalHeight);
@@ -2375,14 +2399,15 @@ function nextRR() {
   $('rrEndD').textContent = `You sorted ${good} of 8 correctly. ` + (rrMissed.length ? `To remember: ${rrMissed.join(', ')}. ` : '') + (good === 8 ? record('recycle', took()) : 'Get all 8 to set a time. ') + gameOver('recycle', pts, coin, 'Recycle rush');
 }
 let rrAt = 0;
+const bins = {recycle:'recycling', compost:'compost', trash:'the trash'};
 $('rrCard').onclick = () => { if (busy && performance.now() - rrAt > 300) nextRR(); };
 $('rrBins').addEventListener('click', e => {
   const b = e.target.closest('[data-bin]'); if (!b) return;
   if (busy) return $('rrCard').onclick(); // a tap skips the explanation
   busy = true; rrAt = performance.now();
   const [, n, bin, why] = deck[di], ok = b.dataset.bin === bin;
-  if (ok) good++; else rrMissed.push(`${n.toLowerCase()} goes in ${bin}`);
-  $('rrFb').textContent = `${ok ? 'Right.' : `Not quite, it goes in ${bin}.`} ${why}`;
+  if (ok) good++; else rrMissed.push(`${n.toLowerCase()} in ${bins[bin]}`);
+  $('rrFb').textContent = `${ok ? 'Right.' : `Not quite, it goes in ${bins[bin]}.`} ${why}`;
   $('rrFb').style.color = ok ? 'var(--leaf)' : 'var(--bad)';
   $('rrCard').className = 'card-item ' + (ok ? 'good' : 'bad');
   $('rrScore').textContent = `Score ${good}`;

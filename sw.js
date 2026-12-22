@@ -1,5 +1,5 @@
 // Lets EcoSphere open without internet.
-// The page itself always comes from the network first, so a new deploy shows up right away.
+// The page itself always comes from the network first, so a new deploy shows up right away. The saved copy steps in when there is no answer.
 // Change CACHE if a file in photo-check/, icons/ or fonts/ ever changes.
 const CACHE = 'ecosphere-1';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'fonts/figtree.woff2', 'fonts/pixelify-sans.woff2'];
@@ -15,16 +15,15 @@ self.addEventListener('fetch', e => {
     const root = new URL('./', location).pathname;
     if (!here || ![root, root + 'index.html'].includes(url.pathname)) return; // only the app page itself
     e.respondWith((async () => {
-      const cache = await caches.open(CACHE);
-      try {
-        const fresh = await fetch(request);
+      const cache = await caches.open(CACHE), saved = await cache.match('./');
+      const live = fetch(request).then(fresh => {
         if (fresh.ok) e.waitUntil(cache.put('./', fresh.clone()));
         return fresh;
-      } catch (err) {
-        const saved = await cache.match('./');
-        if (saved) return saved;
-        throw err;
-      }
+      });
+      if (!saved) return live;
+      // Wi-Fi that connects but never answers shouldn't leave a blank page, so give it 4 seconds
+      const slow = new Promise(done => setTimeout(done, 4000, saved));
+      return Promise.race([live.catch(() => saved), slow]);
     })());
     return;
   }

@@ -26,9 +26,10 @@ const kinds = {
   png: 'image/png',
   woff2: 'font/woff2',
 };
-const serve = (change = (x) => x) =>
+const serve = (change = (x) => x, hang = () => false) =>
   new Promise((done) => {
     const server = createServer((req, res) => {
+      if (hang()) return;
       const name = decodeURIComponent(req.url.split('?')[0]),
         file = path.join(root, name === '/' ? 'index.html' : name);
       if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
@@ -563,7 +564,7 @@ const T = {
           coins: 'x',
           trees: ['__proto__', 'oak'],
           pets: {},
-          log: { '2026-01-01': null, x: 1 },
+          log: { '2026-01-01': null, x: 1, [day()]: { pts: 5, x: ['<img src=x onerror=window.pwn=1>'] } },
           stats: 7,
           badges: 'no',
           name: '<img src=x onerror=window.pwn=1>',
@@ -587,11 +588,19 @@ const T = {
     );
     await r.click('#rankBtn');
     await r.click('#dRanks [data-lb="leagues"]');
+    await r.keyboard.press('Escape');
+    await r.evaluate(() => (window.print = () => {}));
+    await r.click('#printBtn');
+    await r.waitForTimeout(200);
     ok(!(await r.evaluate(() => window.pwn)), 'no code runs from a backup');
   },
   async update() {
-    let extra = '';
-    const { server, url } = await serve((x) => x.replace('</body>', extra + '</body>'));
+    let extra = '',
+      stuck = false;
+    const { server, url } = await serve(
+      (x) => x.replace('</body>', extra + '</body>'),
+      () => stuck,
+    );
     const c = await b.newContext({ serviceWorkers: 'allow' });
     const p = await c.newPage();
     await p.goto(url);
@@ -601,10 +610,95 @@ const T = {
     await p.reload();
     ok((await p.locator('#v2').count()) === 1, 'new deploy shows on next visit');
     await p.goto(url + 'photo-check/labels.json');
+    stuck = true;
+    const t0 = Date.now();
+    await p.goto(url);
+    ok(
+      (await p.locator('#habits').count()) === 1 && Date.now() - t0 < 8000,
+      'Wi-Fi that never answers: saved app opens after ' + (Date.now() - t0) + ' ms',
+    );
     server.closeAllConnections();
     server.close();
     await p.goto(url);
     ok((await p.locator('#habits').count()) === 1 && (await p.locator('#v2').count()) === 1, 'server down: newest saved app opens, not another file');
+  },
+  // Saves that are damaged or make no sense still open, and logging still works
+  async oddsaves() {
+    const odd = [
+      '{"points":50,',
+      'null',
+      '"x"',
+      '[1,2]',
+      '{"points":"abc","trees":"oak","pets":5,"level":-3,"streak":null,"lastAction":12345,"log":[],"stats":null}',
+      '{"lastAction":"2099-01-01","streak":9,"points":40}',
+      `{"quizDate":"${day()}","quizPicks":"zz","quizScore":"9"}`,
+      '{"name":{"a":1},"avatar":[],"league":{"x":2},"title":7}',
+      '{"trees":["oak",null,5,{}],"pets":[null],"badges":{"a":1},"log":{"2026-12-21":5}}',
+    ];
+    for (const raw of odd) {
+      const p = await pg();
+      await p.evaluate((x) => localStorage.setItem('ecosphere.v1', x), raw);
+      await p.reload();
+      await p.click('[data-h="1"]');
+      await p.click('#quizBtn');
+      await p.keyboard.press('Escape');
+      const s = await p.S(),
+        text = await p.tx('body');
+      ok(s.lifetime >= 15 && s.streak >= 1 && !/NaN|undefined|\[object/.test(text), 'opens and logs with ' + raw.slice(0, 40));
+      if (raw === odd[0]) ok((await p.evaluate(() => localStorage.getItem('ecosphere.v1.damaged'))) === raw, 'keeps a copy of a damaged save');
+      await p.context().close();
+    }
+  },
+  async zones() {
+    const go = async (timezoneId, time, lastAction) => {
+      const p = await pg({ streak: 5, lastAction, lifetime: 500, points: 10, level: 5 }, { time: new Date(time), ctx: { timezoneId } });
+      const chip = await p.tx('#streak');
+      await p.click('[data-h="1"]');
+      return chip + ' > ' + (await p.S()).streak;
+    };
+    const is = (got, want, what) => ok(got === want, what + ': ' + got);
+    is(await go('America/New_York', '2026-12-22T23:00:00Z', '2026-12-23'), '5-day streak > 5', 'flying west keeps the streak');
+    is(await go('Asia/Tokyo', '2026-12-22T20:00:00Z', '2026-12-22'), '5-day streak > 6', 'flying east counts the new day');
+    is(await go('America/New_York', '2026-11-01T12:00:00Z', '2026-10-31'), '5-day streak > 6', 'clock change keeps the streak');
+    is(await go('America/New_York', '2026-12-22T23:00:00Z', '2026-12-20'), '0-day streak > 1', 'a missed day ends it');
+  },
+  async rapid() {
+    const p = await pg();
+    await p.evaluate(() => {
+      for (let k = 0; k < 30; k++) for (const h of document.querySelectorAll('[data-h]')) h.click();
+    });
+    let s = await p.S();
+    ok(s.lifetime === 435 && Object.values(s.stats.habits).every((n) => n === 3), '450 taps at once: 3 of each');
+    await p.click('[data-game="recycle"]');
+    await p.evaluate(() => {
+      for (let k = 0; k < 60; k++) document.querySelector('[data-bin="trash"]').click();
+    });
+    ok((await p.tx('#rrNum')).startsWith('Item 1 '), '60 bin taps answer one item');
+  },
+  async midgame() {
+    const p = await pg(
+      { lifetime: 10, streak: 3, lastAction: '2026-07-10' },
+      { time: new Date('2026-07-11T23:59:50-04:00'), ctx: { timezoneId: 'America/New_York' } },
+    );
+    await p.click('[data-game="vampire"]');
+    await p.click('#vpStart');
+    await p.evaluate(() => document.querySelector('#vpGrid .vamp').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await p.clock.runFor(16000);
+    let s = await p.S();
+    ok(s.log['2026-07-12']?.g.vampire === 1 && s.lastAction === '2026-07-12', 'a round that ends after midnight pays on the new day');
+    await p.keyboard.press('Escape');
+    await p.click('[data-h="0"]');
+    ok((await p.S()).log['2026-07-12'].h.recycle === 1, 'and habits go on from there');
+  },
+  async badges() {
+    const p = await pg({ lifetime: 900, level: 10, trees: Array(9).fill('oak'), badges: ['first'], stats: { habits: { recycle: 24 } } });
+    ok((await p.locator('.badges li').count()) === 6, 'shows 6 badges');
+    ok(
+      /First seed/.test(await p.tx('.badges li >> nth=0')) && /Good start|Grove/.test(await p.tx('.badges li >> nth=1')),
+      'earned first, then the closest',
+    );
+    await p.click('#allBadgesBtn');
+    ok((await p.locator('.badges li').count()) === 18 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 18');
   },
   async blocked() {
     const c = await b.newContext({ serviceWorkers: 'block' });
