@@ -180,11 +180,12 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 .scene .h1{left:-8%;bottom:-72px;width:60%;height:172px;background:var(--h1)}
 .scene .h2{right:-10%;bottom:-92px;width:70%;height:200px;background:var(--h2)}
 .scene .gr{position:absolute;left:0;right:0;bottom:0;height:24px;background:var(--gr)}
-.scene .trees{position:absolute;left:0;right:0;bottom:12px;top:20px;display:flex;align-items:flex-end;gap:0;padding:0 16px;overflow-x:auto;scrollbar-width:thin}
-.scene .trees div{flex:none;width:clamp(72px,10vw,120px);aspect-ratio:1;margin:0 -8px;transform-origin:bottom}
-.scene .pets{position:absolute;left:16px;right:16px;bottom:8px;display:flex;align-items:flex-end;gap:8px;pointer-events:none;overflow:hidden}
-.scene .pets div{flex:none;width:44px;height:44px}
-.scene .pets div.fly{margin-bottom:56px}
+.scene .field{position:absolute;left:-6%;right:-6%;bottom:0;height:0;border-radius:50% 50% 0 0/28px;background:var(--h1);transition:height .4s var(--ease)}
+.scene .trees,.scene .pets{position:absolute;inset:0;isolation:isolate}
+.scene .pets{pointer-events:none}
+.scene .trees div{position:absolute;width:clamp(72px,10vw,120px);aspect-ratio:1;transform-origin:bottom;translate:-50% 0}
+.scene .trees .new svg{transform-origin:50% 92%;animation:grow .6s var(--ease)}
+.scene .pets div{position:absolute;width:44px;height:44px;translate:-50% 0}
 .scene svg{width:100%;height:100%;display:block}
 .scene .empty{position:absolute;inset:56px 24px auto;text-align:center;font-weight:500;color:#15291c;z-index:2}
 .forest-foot{display:flex;justify-content:space-between;gap:4px 24px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:14px}
@@ -497,11 +498,11 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
         <button class="btn small" id="nativeBtn" type="button" aria-pressed="false">Native only</button>
         <button class="btn small" id="previewBtn" type="button" aria-pressed="false">Preview all</button>
       </div>
-      <div class="scene" id="scene" data-b="meadow">
+      <div class="scene" id="scene" data-b="meadow" role="img">
         <div class="sun"></div>
         <div class="cl" style="left:8%;top:26px;width:70px"></div>
         <div class="cl" style="left:30%;top:52px;width:50px"></div>
-        <div class="hill h1"></div><div class="hill h2"></div><div class="gr"></div>
+        <div class="hill h1"></div><div class="hill h2"></div><div class="field" id="field"></div><div class="gr"></div>
         <div class="trees" id="forestTrees"></div>
         <div class="pets" id="forestPets"></div>
         <div class="empty" id="forestEmpty"><span>Reach 100 points to plant your first tree</span></div>
@@ -1780,7 +1781,7 @@ function renderBadges() {
 }
 
 /* ---------- forest ---------- */
-let forestSig = null;
+let forestSig = null, forestSize = 0;
 function renderForest() {
   const b = biomes[S.biome];
   $('biomeTabs').innerHTML = Object.entries(biomes).map(([id, x]) => {
@@ -1790,20 +1791,35 @@ function renderForest() {
   $('scene').dataset.b = S.biome;
   const ts = S.trees.map((t, k) => ({t, k})).filter(x => !S.nativeOnly || b.trees.includes(x.t));
   const ps = S.pets.map((p, k) => ({p, k})).filter(x => !S.nativeOnly || b.pets.includes(x.p));
-  const sig = [S.biome, S.nativeOnly, S.trees, S.pets].join('|'), changed = sig !== forestSig; forestSig = sig;
-  if (changed) $('forestTrees').innerHTML = ts.map(({t, k}) => `<div title="${trees[t].name} tree #${k + 1}" style="transform:scale(${(.85 + (k % 3) * .1).toFixed(2)})">${trees[t].svg}</div>`).join('');
-  if (changed) $('forestTrees').scrollLeft = $('forestTrees').scrollWidth;
-  if (changed) $('forestPets').innerHTML = ps.map(({p, k}) => `<div class="${pets[p].fly ? 'fly' : ''}" title="${pets[p].name} #${k + 1}">${pets[p].svg}</div>`).join('');
+  // Trees and pets get an even, fixed spread by number, so old ones stay put as the forest fills in.
+  // The more trees, the deeper the field. Very big forests show the newest ones only.
+  const box = $('scene'), w = box.clientWidth, cap = Math.max(30, Math.min(90, Math.round(w / 13))), shown = ts.slice(-cap), part = v => v % 1;
+  const deep = Math.round(box.clientHeight * .3 * Math.min(1, Math.max(.1, (shown.length - 3) / 25)));
+  const sig = [S.biome, S.nativeOnly, S.trees, S.pets, w].join('|');
+  if (sig !== forestSig) {
+    const grew = forestSig !== null && S.trees.length === forestSize + 1;
+    forestSig = sig; forestSize = S.trees.length;
+    $('field').style.height = shown.length > 3 ? deep + 20 + 'px' : '0';
+    $('forestTrees').innerHTML = shown.map(({t, k}) => {
+      const back = part(k * .5698 + .1), x = 5 + 90 * part(k * .7549 + .3);
+      return `<div class="${grew && k === S.trees.length - 1 ? 'new' : ''}" title="${trees[t].name} tree #${k + 1}" style="left:${x.toFixed(1)}%;bottom:${Math.round(8 + back * deep)}px;z-index:${100 - Math.round(back * 100)};transform:scale(${(1.1 - back * .45 * deep / 96 - (k % 3) * .06).toFixed(2)})">${trees[t].svg}</div>`;
+    }).join('');
+    $('forestPets').innerHTML = ps.slice(-24).map(({p, k}) =>
+      `<div style="left:${(6 + 88 * part(k * .618 + .15)).toFixed(1)}%;bottom:${pets[p].fly ? 64 + k % 3 * 20 : 2 + k % 2 * 4}px">${pets[p].svg}</div>`).join('');
+  }
+  const hidden = ts.length - shown.length;
+  box.setAttribute('aria-label', `${b.name} with ${nTrees(ts.length)} and ${ps.length} pet${ps.length === 1 ? '' : 's'}`);
   const empty = !ts.length && !ps.length;
   $('forestEmpty').hidden = !empty;
   $('forestEmpty').firstElementChild.textContent = S.nativeOnly && (S.trees.length || S.pets.length)
     ? `Nothing native to the ${b.name.toLowerCase()} yet. Turn off "Native only" to see everything.`
     : 'Reach 100 points to plant your first tree';
-  $('forestCount').textContent = `${S.trees.length} tree${S.trees.length === 1 ? '' : 's'} · ${S.pets.length} pet${S.pets.length === 1 ? '' : 's'}${S.nativeOnly ? ' (showing native only)' : ''}`;
+  $('forestCount').textContent = `${S.trees.length} tree${S.trees.length === 1 ? '' : 's'} · ${S.pets.length} pet${S.pets.length === 1 ? '' : 's'}${S.nativeOnly ? ' (showing native only)' : ''}${hidden > 0 ? `. Showing the newest ${shown.length} trees` : ''}`;
   $('forestSpecies').textContent = `${b.name} natives: ${b.trees.map(t => trees[t].name.toLowerCase()).join(', ')}; ${b.pets.map(p => pets[p].name.toLowerCase()).join(', ')}`;
   $('nativeBtn').setAttribute('aria-pressed', S.nativeOnly);
   $('previewBtn').setAttribute('aria-pressed', preview);
 }
+addEventListener('resize', () => renderForest());
 $('biomeTabs').addEventListener('click', e => {
   const b = e.target.closest('[data-biome]'); if (!b) return;
   const id = b.dataset.biome;
