@@ -5,6 +5,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 ## Features
 
 - 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks
+- A weekly goal: one habit on 2 to 7 days, for 5 coins
 - A 7-day points chart, 18 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
 - 12 rotating daily photo challenges, checked on the device by an image model (the photo is never uploaded)
 - 30 eco facts with sources and a daily quiz: 5 of 40 questions, no repeats within 8 days

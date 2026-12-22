@@ -65,7 +65,7 @@
 .too-old{display:none;max-width:560px;margin:64px auto;padding:0 24px}
 .too-old h1,.no-run .brand{font:600 24px/32px system-ui,sans-serif;letter-spacing:0}.too-old p{margin:12px 0 0}.no-run .brand{padding-left:16px}
 .no-run .too-old{display:block}.no-run .top .chip,.no-run main,.no-run footer,.no-run dialog,.no-run .toasts{display:none!important}
-html{scroll-padding-top:80px}
+html{scroll-padding-top:124px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/24px 'Figtree',system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:hidden;overflow-x:clip}
 h1,h2{font-family:var(--px);font-weight:500;line-height:1.1;margin:0}
 h2{font-size:clamp(28px,4vw,32px)}
@@ -159,6 +159,23 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 .head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 .head p{color:var(--muted);margin-top:8px;max-width:60ch}
 
+/* The tree's progress follows along while the garden is scrolled away */
+.follow{position:absolute;top:100%;left:0;right:0;background:var(--leaf-deep);border-top:1px solid rgba(255,255,255,.16);opacity:0;visibility:hidden;transition:opacity .2s var(--ease),visibility .2s;pointer-events:none}
+.follow.on{opacity:1;visibility:visible}
+.top .follow .wrap{min-height:44px;gap:12px;font-size:14px}
+.follow .av{padding:2px}
+.follow i{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.3);overflow:hidden}
+.follow i b{display:block;height:100%;border-radius:4px;background:#8bc34a;transform-origin:left;transition:transform .4s var(--ease)}
+/* weekly goal */
+.goal{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin-bottom:16px;padding:8px 16px;border:1px solid transparent;border-radius:12px;background:var(--soft);text-align:left;transition:border-color .15s var(--ease)}
+.goal:hover{border-color:var(--line)}
+.goal .ic{color:var(--leaf)}
+.goal>span:not(.dots){flex:1}
+.goal b{display:block;font-weight:500;line-height:20px}
+.goal small{display:block;font-size:13px;line-height:16px;color:var(--muted);margin-top:4px}
+.dots{display:flex;gap:4px;flex:none}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--leaf)}
+.dots i.on{background:var(--leaf)}
 .habits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .habit{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:64px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left;transition:background-color .15s var(--ease),transform .15s var(--ease)}
 .habit:hover{background:var(--soft)}
@@ -512,6 +529,7 @@ try {
       <span class="txt"><b id="meName">Eco Explorer</b><small id="meTitle">Eco Explorer</small></span>
     </button>
   </div>
+  <div class="follow" id="follow" aria-hidden="true"><div class="wrap"><span class="av" id="fTree"></span><i><b id="fBar"></b></i><span id="fPts"></span></div></div>
 </header>
 
 <p class="example-bar" id="exampleBar" hidden>An example after 60 days. Try anything, nothing here is saved. <a href="./">Start your own</a></p>
@@ -575,9 +593,10 @@ try {
       <div class="head">
         <div>
           <h2 id="hH">Log a habit</h2>
-          <p>Tap what you did today to grow your tree. Each habit counts up to 3 times a day. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.</p>
+          <p>Tap what you did today, up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.</p>
         </div>
       </div>
+      <button class="goal" id="goalBtn" type="button"></button>
       <div class="habits" id="habits"></div>
     </div>
   </section>
@@ -769,6 +788,14 @@ try {
 </dialog>
 
 <!-- Milestone -->
+<dialog id="dGoal" aria-labelledby="goT">
+  <div class="dh"><div><h3 id="goT" tabindex="-1" autofocus>Goal for the week</h3><p>Pick one habit to work on for 7 days. Reaching the goal pays 5 coins.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <label class="f">Habit<select id="gHabit"></select></label>
+    <label class="f">How many days? <small>Start with a number you're sure you can do</small><select id="gDays"></select></label>
+  </div>
+  <div class="df"><button class="btn" type="button" id="gOff">No goal</button><button class="btn go" type="button" id="gSave">Set goal</button></div>
+</dialog>
 <dialog id="dMile" aria-labelledby="mT" style="text-align:center">
   <div class="db" style="padding-top:24px">
     <div class="medal" id="mArt"></div>
@@ -1690,7 +1717,7 @@ const FIREBASE_CONFIG = null;
 const KEY = 'ecosphere.v1';
 const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,quizSet:0,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
-  log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,best:0},badges:[],
+  goal:null,log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,best:0},badges:[],
   share:false,listed:false,nick:'',name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
 let canSave = true, warned = false;
 // The only names the shared leaderboard shows, so nobody can post a real or rude one. firestore.rules has the same lists.
@@ -1727,6 +1754,8 @@ function clean(d) {
   const cutoff = dayStr(daysAgo(LOG_DAYS));
   if (d.log && typeof d.log === 'object') for (const [k, v] of Object.entries(d.log))
     if (aDay(k) && k > cutoff && v) s.log[k] = {pts:count(v.pts), h:tally(v.h), g:tally(v.g), x:Array.isArray(v.x) ? v.x.slice(0, 4).map(String) : []};
+  const g = d.goal, gn = g && count(g.n);
+  s.goal = g && habits.some(h => h[2] === g.h) && gn > 1 && gn < 8 && aDay(g.from) ? {h:g.h, n:gn, from:g.from, off:g.off === true, paid:g.paid === true} : null;
   const st = d.stats || {};
   s.stats = {habits:tally(st.habits), games:tally(st.games), tops:tally(st.tops), quiz:count(st.quiz), proofs:count(st.proofs), best:Math.max(count(st.best), s.streak)};
   s.badges = Array.isArray(d.badges) ? d.badges.filter(b => badges.some(x => x.id === b)) : [];
@@ -1767,7 +1796,7 @@ const example = new URLSearchParams(location.search).has('example');
 function exampleSave() {
   const kinds = ['oak','birch','oak','sakura','spruce','azalea','dark_oak','birch','jungle','pale_oak'], log = {};
   for (let i = 0; i < 60; i++) log[dayStr(daysAgo(i))] = {pts:55 + i * 37 % 60, h:{recycle:1 + i % 2, bike:1, [['droplet','carrot','glass-water','sprout','lightbulb'][i % 5]]:1}, g:{pipe:1}, x:i % 2 ? ['quiz'] : []};
-  return {points:60, lifetime:4360, level:44, coins:38, streak:23, lastAction:dayStr(), trees:Array.from({length:52}, (_, i) => kinds[i * 7 % 10]), pets:['bee','wolf','fox','parrot'], activeTree:'sakura', title:'Planet Protector',
+  return {points:60, lifetime:4360, level:44, coins:38, streak:23, lastAction:dayStr(), trees:Array.from({length:52}, (_, i) => kinds[i * 7 % 10]), pets:['bee','wolf','fox','parrot'], activeTree:'sakura', goal:{h:'bike', n:5, from:dayStr(daysAgo(3))}, title:'Planet Protector',
     name:'Example student', bio:'Bike to school twice a week', log, badges:['first','start','hundred','week','grove','woodland','wild','quiz','arcade','level','proof'],
     stats:{habits:{recycle:88, bike:60, droplet:31, carrot:14, 'glass-water':27, 'shopping-bag':16, 'shower-head':12, sprout:12, lightbulb:12}, games:{recycle:9, vampire:6, pipe:12, solar:7}, quiz:18, proofs:14, best:23, tops:{pipe:214, vampire:27, solar:148}}};
 }
@@ -1869,7 +1898,7 @@ document.addEventListener('keydown', e => {
 const DAILY_LIMIT = 3; // times a day each habit counts, and rounds a day each game pays
 const today = () => S.log[dayStr()] ||= {pts:0, h:{}, g:{}, x:[]};
 const streakNow = () => S.lastAction && S.lastAction >= dayStr(daysAgo(1)) ? S.streak : 0;
-function gain(pts, label, metric = '', before = null) {
+function gain(pts, label, before = null) {
   const t = dayStr();
   let bonus = 0;
   if (!S.lastAction || S.lastAction < t) {
@@ -1884,12 +1913,52 @@ function gain(pts, label, metric = '', before = null) {
   }
   S.lifetime += pts + bonus; S.points += pts + bonus;
   today().pts += pts + bonus;
-  const msg = `${label}: +${pts} pts${metric ? ` (${metric})` : ''}`;
-  const note = toast(msg, false, before && {label:'Undo', run:takeBack});
+  const note = toast(`${label}: +${pts} pts`, false, before && {label:'Undo', run:takeBack});
   levelUp(); checkBadges();
   save(); render();
   if (before) undo = {before, toast:note};
 }
+/* ---------- weekly goal ---------- */
+// One habit on some number of days. Weeks run from the day it was first set, and changing it doesn't start a new week, so it pays once a week.
+const dayOf = s => { const [y, m, d] = s.split('-'); return new Date(y, m - 1, d); };
+function goalNow() {
+  const g = S.goal; if (!g) return null;
+  const weeks = Math.floor((dayNum() - dayNum(dayOf(g.from))) / 7);
+  if (weeks > 0) { const d = dayOf(g.from); d.setDate(d.getDate() + weeks * 7); g.from = dayStr(d); g.paid = false; }
+  if (g.off) return null;
+  const end = dayOf(g.from); end.setDate(end.getDate() + 6);
+  const done = Object.entries(S.log).filter(([k, v]) => k >= g.from && v.h[g.h]).length;
+  return {name:habits.find(h => h[2] === g.h)[0], n:g.n, done:Math.min(done, g.n), end};
+}
+function checkGoal() {
+  const g = goalNow();
+  if (!g || S.goal.paid || g.done < g.n) return;
+  S.goal.paid = true; S.coins += 5;
+  toast(`Goal reached: ${g.name.toLowerCase()} on ${g.n} days (+5 coins)`, true); boom();
+}
+function renderGoal() {
+  const g = goalNow(), b = $('goalBtn');
+  const until = g && g.end.toLocaleDateString('en-US', {weekday:'long'});
+  b.innerHTML = !g ? `${ic('calendar-check')}<span><b>Set a goal for the week</b><small>Pick one habit to work on, for 5 coins</small></span>`
+    : `${ic('calendar-check')}<span><b>Goal: ${g.name.toLowerCase()} on ${g.n} days</b><small>${g.done === g.n ? `Goal reached. A new week starts after ${until}` : `${g.done} of ${g.n} so far, through ${until}`}</small></span><span class="dots" aria-hidden="true">${Array.from({length:g.n}, (_, i) => `<i${i < g.done ? ' class="on"' : ''}></i>`).join('')}</span>`;
+}
+$('gHabit').innerHTML = habits.map(h => `<option value="${h[2]}">${h[0]}</option>`).join('');
+$('gDays').innerHTML = [2, 3, 4, 5, 6, 7].map(n => `<option value="${n}">${n === 7 ? 'Every day' : n + ' days'}</option>`).join('');
+$('goalBtn').onclick = () => {
+  const top = Object.entries(S.stats.habits).filter(([k]) => habits.some(h => h[2] === k)).sort((a, b) => b[1] - a[1])[0];
+  $('gHabit').value = S.goal ? S.goal.h : top ? top[0] : 'recycle';
+  $('gDays').value = S.goal ? S.goal.n : 3;
+  $('gOff').hidden = !goalNow();
+  open('dGoal');
+};
+const setGoal = off => {
+  goalNow(); // moves on to the current week first
+  S.goal = {h:$('gHabit').value, n:+$('gDays').value, from:S.goal ? S.goal.from : dayStr(), off, paid:!!S.goal && S.goal.paid};
+  $('dGoal').close(); save(); render();
+};
+$('gSave').onclick = () => setGoal(false);
+$('gOff').onclick = () => setGoal(true);
+
 function takeBack() {
   if (!undo) return;
   const {before} = undo;
@@ -1911,7 +1980,7 @@ function levelUp() {
     if (party) clearTimeout(party.timer);
     party = {tree, level, timer:setTimeout(() => {
       party = null; render();
-      if (!t) { toast(`Level ${S.level} started`); return; }
+      if (!t) return;
       $('mArt').innerHTML = trees[tree].svg;
       $('mT').textContent = `New title: ${t.title}`;
       $('mSub').textContent = `Unlocked at level ${t.level}.` + (b ? ` The ${biomes[b].name.toLowerCase()} biome is open too.` : '') + ' It is now on your profile.';
@@ -2003,7 +2072,8 @@ function render() {
   $('quizBadge').textContent = !qd ? '+1 coin' : S.quizScore === 5 ? '5/5, coin earned' : `${S.quizScore}/5 today`;
   $('quizBadge').className = 'pay' + (!qd || S.quizScore === 5 ? '' : ' plain');
   // the rest
-  renderHabits(); renderWeek(); renderBadges();
+  $('fTree').innerHTML = svg; $('fPts').textContent = `${points} / 100 pts`; $('fBar').style.transform = `scaleX(${points / 100})`;
+  renderHabits(); renderGoal(); renderWeek(); renderBadges();
   document.querySelectorAll('[data-game]').forEach(b => { const p = b.querySelector('.pay'); p.dataset.full ||= p.textContent; const on = paidLeft(b.dataset.game); p.textContent = on ? p.dataset.full : 'Practice only'; p.classList.toggle('plain', !on);
     const s = b.querySelector('small'); s.dataset.full ||= s.textContent; s.textContent = s.dataset.full + (topText(b.dataset.game) ? `. Best: ${topText(b.dataset.game)}` : ''); });
   renderForest(); renderRanks();
@@ -2026,15 +2096,23 @@ function renderHabits() {
 }
 $('habits').addEventListener('click', e => {
   const b = e.target.closest('[data-h]'); if (!b) return;
-  const [n, p, id, m] = habits[b.dataset.h], done = S.log[dayStr()]?.h[id] || 0;
+  const [n, p, id] = habits[b.dataset.h], done = S.log[dayStr()]?.h[id] || 0;
   if (done >= DAILY_LIMIT) { toast(`${n} counts ${DAILY_LIMIT} times a day. Come back tomorrow.`); return; }
   const before = JSON.stringify(S);
   today().h[id] = done + 1; S.stats.habits[id] = (S.stats.habits[id] || 0) + 1;
-  gain(p, n, m, before);
+  checkGoal(); gain(p, n, before);
   if (!canPersist) { canPersist = true; navigator.storage?.persist?.().catch(() => {}); }
   if (!reduced) { const f = document.createElement('span'); f.className = 'float'; f.textContent = `+${p}`; b.append(f); setTimeout(() => f.remove(), 900); }
 });
 let canPersist = false;
+if ('IntersectionObserver' in window) {
+  const seen = {};
+  const watch = new IntersectionObserver(list => {
+    for (const x of list) seen[x.target.id] = x.isIntersecting;
+    $('follow').classList.toggle('on', seen.habits && !seen.xp);
+  }, {rootMargin:'-64px 0px 0px'});
+  watch.observe($('xp')); watch.observe($('habits'));
+}
 
 /* ---------- week + badges ---------- */
 let weekPick = 6; // 0 = six days ago, 6 = today
@@ -2073,11 +2151,12 @@ function renderWeek() {
   $('impactList').innerHTML = did.map(([what, n]) => `<div><dt>${what}</dt><dd>${n}</dd></div>`).join('');
 }
 $('printBtn').onclick = () => {
-  const days = lastWeek(), date = d => d.toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'}), total = days.reduce((a, x) => a + x.log.pts, 0);
+  const goal = goalNow(), days = lastWeek(), date = d => d.toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'}), total = days.reduce((a, x) => a + x.log.pts, 0);
   $('report').innerHTML = `<h1>EcoSphere weekly report</h1>
     <p><b>${esc(S.name)}</b>${S.league ? `, ${esc(S.league)}` : ''}<br>${date(days[0].d)} to ${date(days[6].d)}</p>
     <table><tr><th>Day</th><th>What I did</th><th>Points</th></tr>${days.map(({d, log}) => `<tr><td>${date(d)}</td><td>${esc(didOn(log)) || 'Nothing logged'}</td><td>${log.pts}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td><b>${total}</b></td></tr></table>
     <h2>Since I started</h2><p>${[`${sum(S.stats.habits)} habits logged`, `${S.trees.length} trees`, `best streak ${S.stats.best} days`, `${S.badges.length} badges`, ...impact().map(([what, n]) => `${n} ${what}`)].join(', ')}</p>
+    ${goal ? `<h2>My goal this week</h2><p>${goal.name} on ${goal.n} days: ${goal.done} of ${goal.n} so far</p>` : ''}
     ${S.bio ? `<h2>My pledge</h2><p>${esc(S.bio)}</p>` : ''}
     <h2>What was easy, what was hard, and what I'll try next week</h2><div class="line"></div><div class="line"></div><div class="line"></div>
     <p>Habits are logged by the student. Savings are estimates.</p>`;

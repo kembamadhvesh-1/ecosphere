@@ -168,6 +168,49 @@ const T = {
     await p.click('#quizBtn');
     ok((await p.locator('.q').count()) === 5, '5 questions');
   },
+  async goal() {
+    const bike = { pts: 15, h: { bike: 1 }, g: {}, x: [] };
+    const p = await pg(
+      { lifetime: 100, coins: 0, log: { '2026-07-10': bike, '2026-07-11': bike } },
+      { time: new Date('2026-07-11T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York', viewport: { width: 390, height: 844 } } },
+    );
+    const set = async (h, n) => {
+      await p.click('#goalBtn');
+      await p.selectOption('#gHabit', h);
+      await p.selectOption('#gDays', n);
+      await p.click('#gSave');
+    };
+    const day = () => p.clock.fastForward(24 * 3600 * 1000);
+    const coins = async () => (await p.S()).coins;
+    await set('bike', '2');
+    ok(/1 of 2/.test(await p.tx('#goalBtn')), 'only days since the goal was set count');
+    await p.click('[data-h="1"]');
+    ok(/1 of 2/.test(await p.tx('#goalBtn')), 'twice in one day is still one day');
+    await day();
+    const before = await coins();
+    await p.click('[data-h="1"]');
+    ok((await coins()) - before >= 5 && /Goal reached/.test(await p.tx('#goalBtn')), 'reaching it pays 5 coins');
+    await p.click('.toast button');
+    ok((await coins()) === before && /1 of 2/.test(await p.tx('#goalBtn')), 'undo takes it back');
+    await p.click('[data-h="1"]');
+    await set('recycle', '2');
+    await p.click('[data-h="0"]');
+    await day();
+    const again = await coins();
+    await p.click('[data-h="0"]');
+    ok(/Goal reached/.test(await p.tx('#goalBtn')) && (await coins()) === again, 'a second goal in the same week pays nothing');
+    for (let i = 0; i < 5; i++) await day();
+    ok(/0 of 2/.test(await p.tx('#goalBtn')), 'a new week starts by itself');
+    await p.locator('.habit').last().scrollIntoViewIfNeeded();
+    await p.locator('#follow.on').waitFor({ timeout: 5000 });
+    ok(true, 'progress follows along by the habits');
+    await p.evaluate(() => scrollTo(0, 0));
+    await p.locator('#follow:not(.on)').waitFor({ state: 'attached', timeout: 5000 });
+    ok(true, 'and hides next to the tree');
+    await p.click('#goalBtn');
+    await p.click('#gOff');
+    ok(/Set a goal/.test(await p.tx('#goalBtn')), 'the goal can be removed');
+  },
   async quiz() {
     const p = await pg();
     const r = await p
@@ -1008,6 +1051,7 @@ const T = {
         await run('page');
         for (const s of [
           '#meBtn',
+          '#goalBtn',
           '#aboutBtn',
           '#shopBtn',
           '#rankBtn',
