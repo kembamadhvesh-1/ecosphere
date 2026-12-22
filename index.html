@@ -64,8 +64,9 @@
 /* Browsers too old to run the app get a message instead of a half-working page */
 .too-old{display:none;max-width:560px;margin:64px auto;padding:0 24px}
 .too-old h1,.no-run .brand{font:600 24px/32px system-ui,sans-serif;letter-spacing:0}.too-old p{margin:12px 0 0}.no-run .brand{padding-left:16px}
-.no-run .too-old{display:block}.no-run .top .chip,.no-run main,.no-run footer,.no-run dialog,.no-run .toasts{display:none!important}
+.no-run .too-old{display:block}.no-run .top .chip,.no-run .nav,.no-run .skip,.no-run main,.no-run footer,.no-run dialog,.no-run .toasts{display:none!important}
 html{scroll-padding-top:124px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/24px 'Figtree',system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:hidden;overflow-x:clip}
 h1,h2{font-family:var(--px);font-weight:500;line-height:1.1;margin:0}
 h2{font-size:clamp(28px,4vw,32px)}
@@ -76,6 +77,7 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 button:disabled{cursor:not-allowed}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+main:focus{outline:none}
 .w-full{width:100%}.h-full{height:100%}.overflow-visible{overflow:visible}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
 .ic{display:block;flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -89,12 +91,12 @@ button:disabled{cursor:not-allowed}
 .btn.go,.btn.go:hover:not(:disabled){background:var(--leaf);color:var(--on-leaf);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
 .btn.gold,.btn.gold:hover:not(:disabled){background:var(--sun);color:var(--sun-ink);box-shadow:inset 0 -4px 0 rgba(150,95,0,.35)}
 .btn.go:hover:not(:disabled),.btn.gold:hover:not(:disabled){box-shadow:inset 0 -4px 0 rgba(0,0,0,.32)}
-.btn.small{min-height:40px;padding:4px 12px;font-size:14px}
+.btn.small{min-height:44px;padding:4px 12px;font-size:14px}
 .btn.small.go,.btn.small.gold{padding-bottom:8px}
 .btn[aria-pressed=true]{background:var(--ok-soft);border-color:var(--leaf)}
 .btn:disabled{opacity:.55}
 .tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
-.tabs button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:4px;min-height:40px;border:1px solid transparent;border-radius:8px;background:none;font-weight:500;font-size:14px;padding:4px 8px;line-height:20px;color:var(--muted);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.tabs button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border:1px solid transparent;border-radius:8px;background:none;font-weight:500;font-size:14px;padding:4px 8px;line-height:20px;color:var(--muted);transition:background-color .15s var(--ease),color .15s var(--ease)}
 .tabs button:hover{color:var(--ink)}
 .tabs button[aria-selected=true]{background:var(--card);border-color:var(--line);color:var(--ink)}
 .tabs .ic{width:16px;height:16px}
@@ -104,7 +106,7 @@ button:disabled{cursor:not-allowed}
 .top .wrap{display:flex;align-items:center;gap:4px;min-height:64px}
 .top :focus-visible{outline-color:#fff}
 .brand{font-family:var(--px);font-size:24px;font-weight:600;margin-right:auto}
-.chip{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border:0;border-radius:8px;background:none;color:#fff;font-weight:500;font-size:14px;white-space:nowrap;transition:background-color .15s var(--ease)}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:4px 12px;border:0;border-radius:8px;background:none;color:#fff;font-weight:500;font-size:14px;white-space:nowrap;transition:background-color .15s var(--ease)}
 button.chip:hover{background:rgba(255,255,255,.12)}
 .chip.me{gap:8px;text-align:left;margin-right:-12px}
 .av{display:block;flex:none;width:32px;height:32px;padding:4px;background:#fff;border-radius:8px}
@@ -112,6 +114,30 @@ button.chip:hover{background:rgba(255,255,255,.12)}
 .av svg{display:block;width:100%;height:100%}
 .chip.me small{display:block;font-weight:400;font-size:13px;line-height:16px;opacity:.85}
 .chip.me b{display:block;line-height:20px;max-width:16ch;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+
+/* section links: in the header on wide screens, a bar along the bottom on phones and upright iPads */
+.nav{display:flex;gap:4px;margin:0 auto 0 24px}
+.nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 12px;border-radius:8px;color:#fff;font-weight:500;font-size:14px;line-height:20px;text-decoration:none;transition:background-color .15s var(--ease)}
+.nav a:hover{background:rgba(255,255,255,.12)}
+.nav a[aria-current]{background:rgba(255,255,255,.2);font-weight:600}
+.nav .ic{display:none}
+.top .brand{margin-right:0}
+.skip{position:absolute;left:16px;top:-80px;z-index:30;padding:12px 16px;border-radius:8px;background:var(--bg);color:var(--ink);font-weight:600}
+.skip:focus{top:10px}
+@media (max-width:1099px){
+ html{scroll-padding-bottom:80px;scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+ body{padding-bottom:64px;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+ .top .brand{margin-right:auto}
+ .nav{position:fixed;left:0;right:0;bottom:0;justify-content:center;margin:0;padding:4px 8px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+ .nav a{flex:1 1 0;max-width:120px;flex-direction:column;gap:4px;min-height:56px;padding:4px 0;color:var(--muted);font-size:13px;line-height:16px}
+ .nav a:hover{background:var(--soft)}
+ .nav a[aria-current]{background:var(--ok-soft);color:var(--ink)}
+ .nav .ic{display:block}
+ .top .nav :focus-visible{outline-color:var(--ink);outline-offset:-2px}
+ body>.toasts{bottom:80px;bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+}
+/* phones on their side have little height, so only the bottom bar stays put */
+@media (max-width:1099px) and (max-height:480px){.top{position:relative}html{scroll-padding-top:16px}}
 
 /* garden: sky, two hills, a strip of grass, then the soil the plots sit in */
 .garden{--scene:radial-gradient(56% 128px at 18% 100%,var(--hill-a) 99.5%,transparent) no-repeat,radial-gradient(64% 184px at 88% 100%,var(--hill-b) 99.5%,transparent) no-repeat,var(--sky)}
@@ -275,7 +301,9 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 .rank .av{background:#fff;width:36px;height:36px}
 @media screen and (prefers-color-scheme:dark){.rank .av{background:#e4efe6}}
 .rank .who{flex:1}
-.rank .who b{display:block;font-weight:500;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .who b{display:block;font-weight:500;line-height:20px;display:flex}
+.rank .who b span{overflow-wrap:anywhere}
+.rank .who b em{flex:none;font-style:normal;white-space:pre}
 .rank .who small{display:block;color:var(--muted);font-size:13px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank .p{text-align:right;flex:none}
 .rank .p b{font-size:18px;display:block;line-height:20px}
@@ -335,7 +363,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 
 .all-facts summary{min-height:44px;padding:12px 0;font-weight:500;cursor:pointer}
 .facts em{font-style:normal}
-.facts a{color:inherit;text-underline-offset:2px}
+.facts a{color:inherit;text-underline-offset:2px;padding-block:4px}
 .quizq{display:grid;gap:24px}
 .q{display:grid;gap:8px}
 .q p{font-weight:600}
@@ -436,6 +464,7 @@ dialog .toasts{top:16px;bottom:auto}
  .habits{grid-template-columns:minmax(0,1fr)}
  .badges{gap:0 16px}
  .top .wrap{gap:0}
+ .example-bar{display:block}
  .chip{padding:4px 8px}
  .brand{font-size:20px}
  .chip.me{margin-right:-8px}
@@ -519,9 +548,17 @@ try {
   if (!HTMLDialogElement.prototype.showModal || !Element.prototype.replaceChildren) throw 0;
 } catch (e) { document.documentElement.className = 'no-run'; }
 </script>
+<a class="skip" href="#main">Skip to your tree</a>
 <header class="top">
   <div class="wrap">
     <span class="brand">EcoSphere</span>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="#top"><svg class="ic" aria-hidden="true"><use href="#i-sprout"/></svg>Tree</a>
+      <a href="#hH"><svg class="ic" aria-hidden="true"><use href="#i-list-checks"/></svg>Habits</a>
+      <a href="#fH"><svg class="ic" aria-hidden="true"><use href="#i-trees"/></svg>Forest</a>
+      <a href="#weekT"><svg class="ic" aria-hidden="true"><use href="#i-calendar-check"/></svg>Progress</a>
+      <a href="#aH"><svg class="ic" aria-hidden="true"><use href="#i-gamepad-2"/></svg>Games</a>
+    </nav>
     <span class="chip" id="streak" title="Days in a row with at least one habit">0-day streak</span>
     <button class="chip" id="coinBtn" type="button" title="Open the shop"><span class="coin"></span><span id="coins">0</span></button>
     <button class="chip" id="rankBtn" type="button" title="See standings"><span id="rank">Standings</span></button>
@@ -537,7 +574,7 @@ try {
 <div class="too-old"><h1>EcoSphere can't run in this browser</h1>
   <p>It needs JavaScript and iPadOS 15.4, Safari 15.4, Chrome 88, Edge 88, Firefox 98 or newer. Try updating this device in its settings, or open the page on another one.</p>
   <p>You can still do the habits. Recycle, walk or bike, turn off lights and taps, and carry a reusable bottle or bag.</p></div>
-<main>
+<main id="main" tabindex="-1">
   <section class="garden" aria-label="Your tree">
     <div class="plot">
       <div class="wrap">
@@ -650,7 +687,7 @@ try {
   <section class="band joined" aria-label="Games and standings">
     <div class="wrap split">
       <div>
-        <div class="head"><div><h2>Eco arcade</h2><p>Short games. The first 3 rounds of each one pay every day.</p></div></div>
+        <div class="head"><div><h2 id="aH">Eco arcade</h2><p>Short games. The first 3 rounds of each one pay every day.</p></div></div>
         <div class="games">
           <button class="game" type="button" data-game="recycle"><svg class="ic" aria-hidden="true"><use href="#i-recycle"/></svg><span><b>Recycle rush</b><small>Sort 8 items, coin for 7 or more</small></span><span class="pay">2 pts each</span></button>
           <button class="game" type="button" data-game="vampire"><svg class="ic" aria-hidden="true"><use href="#i-unplug"/></svg><span><b>Vampire power</b><small>Unplug for 15 seconds, coin for 12 or more</small></span><span class="pay">Up to 25 pts</span></button>
@@ -2131,6 +2168,19 @@ if ('IntersectionObserver' in window) {
   watch.observe($('xp')); watch.observe($('habits'));
 }
 
+/* ---------- section links ---------- */
+// Marks the section in view. The page end counts as the last one, since a tall screen can't scroll it any higher.
+const links = [...$('nav').children], spots = links.slice(1).map(a => $(a.hash.slice(1)));
+let spyDue = 0;
+function spy() {
+  spyDue = 0;
+  const line = innerHeight * .4, room = document.documentElement.scrollHeight - innerHeight;
+  const at = scrollY > 0 && scrollY >= room - 2 ? links.length - 1 : spots.filter(x => x.getBoundingClientRect().top < line).length;
+  links.forEach((a, i) => i === at ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+}
+const spySoon = () => { spyDue ||= requestAnimationFrame(spy); };
+addEventListener('scroll', spySoon, {passive:true}); addEventListener('resize', spySoon); spy();
+
 /* ---------- week + badges ---------- */
 let weekPick = 6; // 0 = six days ago, 6 = today
 const lastWeek = () => Array.from({length:7}, (_, i) => { const d = daysAgo(6 - i); return {d, log:S.log[dayStr(d)] || {pts:0, h:{}, g:{}, x:[]}}; });
@@ -2391,7 +2441,7 @@ function standings() {
 const nTrees = n => `${n} tree${n === 1 ? '' : 's'}`;
 function personRow(p, r) {
   return `<div class="rank${p.me ? ' me' : ''}${r === 1 ? ' first' : ''}"><span class="n">${r}</span><span class="av">${face(p.avatar)}</span>
-    <span class="who"><b>${esc(p.name)}${p.me ? ' (you)' : ''}</b><small>${esc(p.title)}${p.league && !p.hideLeague ? ' · ' + esc(p.league) : ''}</small></span>
+    <span class="who"><b><span>${esc(p.name)}</span>${p.me ? '<em> (you)</em>' : ''}</b><small>${esc(p.title)}${p.league && !p.hideLeague ? ' · ' + esc(p.league) : ''}</small></span>
     <span class="p"><b>${count(p.pts).toLocaleString('en-US')}</b><small>${nTrees(count(p.trees))} · lv ${count(p.level)}</small></span></div>`;
 }
 function leagueRow(l, r) {

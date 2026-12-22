@@ -211,6 +211,62 @@ const T = {
     await p.click('#gOff');
     ok(/Set a goal/.test(await p.tx('#goalBtn')), 'the goal can be removed');
   },
+  async nav() {
+    for (const [w, h] of [
+      [320, 640],
+      [390, 844],
+      [820, 1180],
+      [1024, 768],
+      [1100, 800],
+      [1440, 900],
+    ]) {
+      const p = await pg(null, { ctx: { viewport: { width: w, height: h }, reducedMotion: 'reduce' } });
+      const now = () => p.locator('#nav [aria-current]').innerText();
+      ok((await now()) === 'Tree', `${w}: starts on Tree`);
+      for (const [name, id] of [
+        ['Habits', 'hH'],
+        ['Forest', 'fH'],
+        ['Progress', 'weekT'],
+        ['Games', 'aH'],
+      ]) {
+        await p.click(`#nav a[href="#${id}"]`);
+        await p.waitForFunction((n) => document.querySelector('#nav [aria-current]')?.textContent.trim() === n, name, { timeout: 3000 });
+        const seen = await p.evaluate((id) => {
+          const r = document.getElementById(id).getBoundingClientRect(),
+            nav = document.getElementById('nav').getBoundingClientRect();
+          const head = document.querySelector('.top').getBoundingClientRect().bottom,
+            end = nav.top > 100 ? nav.top : innerHeight;
+          return r.top >= head && r.bottom <= end;
+        }, id);
+        ok(seen, `${w}: ${name} lands in view`);
+      }
+      const small = await p.evaluate(() =>
+        [...document.querySelectorAll('.top button, .top a, main button')]
+          .filter((e) => e.getClientRects().length && e.closest('.week') === null)
+          .map((e) => [e.textContent.trim().slice(0, 20), e.getBoundingClientRect()])
+          .filter(([, r]) => r.width < 43.9 || r.height < 43.9)
+          .map(([t]) => t),
+      );
+      ok(!small.length, `${w}: buttons are at least 44 px ${small}`);
+      const end = await p.evaluate(() => {
+        scrollTo(0, 1e6);
+        const nav = document.getElementById('nav').getBoundingClientRect();
+        return nav.top < 100 || document.querySelector('footer').getBoundingClientRect().bottom <= nav.top + 1;
+      });
+      ok(end, `${w}: the bar never covers the end of the page`);
+      if (w === 390) {
+        await p.click('[data-h="0"]');
+        const gap = await p.evaluate(() => document.getElementById('nav').getBoundingClientRect().top - document.querySelector('.toast').getBoundingClientRect().bottom);
+        ok(gap >= 0, 'messages sit above the bar');
+      }
+      await p.context().close();
+    }
+    const p = await pg();
+    await p.keyboard.press('Tab');
+    ok((await p.evaluate(() => document.activeElement.className)) === 'skip', 'the first Tab offers to skip the header');
+    await p.keyboard.press('Enter');
+    ok((await p.evaluate(() => document.activeElement.id)) === 'main', 'and it does');
+  },
   async back() {
     const log = { pts: 30, h: { recycle: 2, bike: 1 }, g: {}, x: [] };
     const at = (st) => pg(st, { time: new Date('2026-07-20T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } });
