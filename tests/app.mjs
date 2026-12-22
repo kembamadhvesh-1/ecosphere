@@ -69,6 +69,34 @@ function withHelp(p) {
   };
   return p;
 }
+// The app with a stand-in for Firebase, so the shared leaderboard is on
+async function withCloud(o = {}) {
+  const c = await b.newContext({ serviceWorkers: 'block', ...o });
+  await c.route(U + 'app.js', (r) =>
+    r.fulfill({
+      contentType: 'text/javascript',
+      body: fs.readFileSync(code, 'utf8').replace('const FIREBASE_CONFIG = null', 'const FIREBASE_CONFIG = {x:1}'),
+    }),
+  );
+  await c.route(/firebasejs/, (r) => {
+    const u = r.request().url();
+    const js = u.includes('app.js')
+      ? 'export const initializeApp=()=>({})'
+      : u.includes('auth')
+        ? 'export const getAuth=()=>({});export const signInAnonymously=async()=>({user:{uid:"me"}})'
+        : `export const getFirestore=()=>({}),query=(...a)=>a,collection=()=>0,orderBy=()=>0,limit=()=>0,doc=(d,...p)=>p.join('/'),serverTimestamp=()=>'TS';export const setDoc=async(d,v)=>{(window.W??=[]).push(v)};export const deleteDoc=async d=>{window.D=d};export const onSnapshot=(q,f)=>setTimeout(()=>f({docs:[{id:'a',data:()=>({name:'<img src=x>',avatar:'constructor',title:'Eco Explorer',league:'__proto__',pts:500,level:5,trees:4})},{id:'me',data:()=>({name:'dup',pts:1})}]}),50)`;
+    r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: js });
+  });
+  return c;
+}
+// Answers the age question as someone born this many months ago
+async function born(p, months, now = Date.now()) {
+  const d = new Date(now);
+  d.setDate(1);
+  d.setMonth(d.getMonth() - months);
+  await p.selectOption('#pMonth', String(d.getMonth() + 1));
+  await p.selectOption('#pYear', String(d.getFullYear()));
+}
 async function pg(state, o = {}) {
   const c = await b.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: o.sw ? 'allow' : 'block', acceptDownloads: true, ...o.ctx });
   const p = await c.newPage();
@@ -1083,22 +1111,7 @@ const T = {
     ok(!(await q.isVisible('#impact')), 'no impact box before the first habit');
   },
   async leaderboard() {
-    const c = await b.newContext({ serviceWorkers: 'block' });
-    await c.route(U + 'app.js', (r) =>
-      r.fulfill({
-        contentType: 'text/javascript',
-        body: fs.readFileSync(code, 'utf8').replace('const FIREBASE_CONFIG = null', 'const FIREBASE_CONFIG = {x:1}'),
-      }),
-    );
-    await c.route(/firebasejs/, (r) => {
-      const u = r.request().url();
-      const js = u.includes('app.js')
-        ? 'export const initializeApp=()=>({})'
-        : u.includes('auth')
-          ? 'export const getAuth=()=>({});export const signInAnonymously=async()=>({user:{uid:"me"}})'
-          : `export const getFirestore=()=>({}),query=(...a)=>a,collection=()=>0,orderBy=()=>0,limit=()=>0,doc=(d,...p)=>p.join('/'),serverTimestamp=()=>'TS';export const setDoc=async(d,v)=>{(window.W??=[]).push(v)};export const deleteDoc=async d=>{window.D=d};export const onSnapshot=(q,f)=>setTimeout(()=>f({docs:[{id:'a',data:()=>({name:'<img src=x>',avatar:'constructor',title:'Eco Explorer',league:'__proto__',pts:500,level:5,trees:4})},{id:'me',data:()=>({name:'dup',pts:1})}]}),50)`;
-      r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: js });
-    });
+    const c = await withCloud();
     const p = withHelp(await c.newPage());
     await p.goto(U);
     await p.waitForFunction(() => document.querySelector('#rank').innerText.includes('Rank #'));
@@ -1111,8 +1124,11 @@ const T = {
     ok(!(await p.evaluate(() => window.W)), 'nothing is sent before joining');
     await p.click('#allRanksBtn');
     await p.click('#leagueEdit');
+    await p.click('#pJoinBtn');
+    await born(p, 240);
+    await p.click('#pAgeGo');
     const nick = await p.innerText('#pNick');
-    await p.check('#pShare');
+    ok(await p.isChecked('#pShare'), 'the box is ticked after the age question');
     await p.click('#pSave');
     await p.waitForFunction(() => window.W?.at(-1)?.pts === 15);
     ok(/^\w+ \w+ \d\d$/.test(nick) && (await p.evaluate(() => window.W.at(-1).name)) === nick, 'joining sends points under a nickname: ' + nick);
@@ -1150,6 +1166,60 @@ const T = {
     ok(true, 'leaving still works after restoring an older backup');
     ok(await p.evaluate(() => ({}).pts === undefined), 'an odd league name is harmless');
     await c.close();
+  },
+  async agecheck() {
+    const june = new Date(2026, 5, 15);
+    const fresh = async (state) => {
+      const c = await withCloud({ viewport: { width: 390, height: 844 } });
+      await c.clock.setFixedTime(june);
+      await c.addInitScript((s) => (localStorage['ecosphere.v1'] ??= s), JSON.stringify({ lifetime: 50, points: 50, ...state }));
+      const p = withHelp(await c.newPage());
+      await p.goto(U);
+      await p.waitForFunction(() => /Live/.test(document.querySelector('#lbNote').textContent));
+      await p.click('#meBtn');
+      return p;
+    };
+    const sent = (p) => p.evaluate(() => window.W);
+    let p = await fresh();
+    ok((await p.isVisible('#pJoinBtn')) && !(await p.isVisible('#pShare')) && !(await p.isVisible('#pAge')), 'the age question waits until someone wants to join');
+    await p.click('#pJoinBtn');
+    ok(!/13|thirteen|older/i.test(await p.innerText('#pAge > b, #pAge > p >> nth=0')) && !/13|older/.test(await p.innerText('#pShareInfo')), "it doesn't give away the age needed");
+    await p.click('#pAgeGo');
+    ok(/both/.test(await p.innerText('#pAgeErr')) && !(await p.S()).age, 'an empty answer is asked again');
+    await born(p, -1, june);
+    await p.click('#pAgeGo');
+    ok(/hasn't happened/.test(await p.innerText('#pAgeErr')), 'a birth month in the future is asked again');
+    await born(p, 13 * 12, june);
+    await p.click('#pAgeGo');
+    ok((await p.isVisible('#pYoung')) && !(await p.isVisible('#pShareOk')) && !(await p.isVisible('#pAge')), 'turning 13 this month: not yet, because the day is unknown');
+    await p.click('#pSave');
+    await p.waitForTimeout(1800);
+    ok(!(await sent(p)) && !(await p.S()).share, 'nothing is sent for someone too young');
+    await p.reload();
+    await p.waitForFunction(() => /Live/.test(document.querySelector('#lbNote').textContent));
+    ok(!/until you join/.test(await p.evaluate(() => document.querySelector('#lbNote').textContent)), "the standings don't invite them to join");
+    await p.click('#meBtn');
+    ok((await p.isVisible('#pYoung')) && !(await p.isVisible('#pJoinBtn')), "a reload doesn't bring the question back");
+    await p.setInputFiles('#bkFile', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'ecosphere', v: 1, data: { age: 'ok', share: true, lifetime: 70 } })) });
+    await p.click('#bkYes');
+    await p.waitForTimeout(1800);
+    ok(!(await sent(p)) && !(await p.S()).share && (await p.S()).age !== 'ok', "a backup can't get around it");
+    await p.click('#meBtn');
+    const [file] = await Promise.all([p.waitForEvent('download'), p.click('#bkSave')]);
+    ok(!('age' in JSON.parse(fs.readFileSync(await file.path(), 'utf8')).data), 'the answer is left out of backups');
+    p = await fresh();
+    await p.click('#pJoinBtn');
+    await born(p, 13 * 12 + 1, june);
+    await p.click('#pSave');
+    await p.waitForFunction(() => window.W);
+    ok(Object.keys((await sent(p))[0]).sort().join() === 'avatar,league,level,name,pts,title,trees,updated', '13 since last month: joins with Save alone, and the age is not sent');
+    p = await fresh({ share: true, listed: true });
+    await p.waitForFunction(() => window.D === 'players/me');
+    ok(!(await sent(p)), 'an entry with no age answer is taken down');
+    p = await fresh({ age: '2020-01' });
+    ok((await p.isVisible('#pShare')) && !(await p.isChecked('#pShare')), 'once old enough, the box to join appears');
+    p = await fresh({ age: '<b>' });
+    ok(await p.isVisible('#pJoinBtn'), 'an odd saved answer is asked again');
   },
   async security() {
     const p = await pg(null);

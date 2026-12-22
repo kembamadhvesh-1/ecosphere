@@ -282,6 +282,7 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .badges b{display:block;line-height:20px}
 .badges small{display:block;font-size:13px;line-height:16px;color:var(--muted);margin-top:4px}
 .backup{display:grid;gap:8px;padding-top:16px;border-top:2px solid var(--line)}
+.age{display:grid;gap:8px}.age .err{color:var(--bad)}.age .err:empty{display:none}
 .backup h3{font-size:18px}.backup p{font-size:14px;line-height:20px;color:var(--muted)}
 
 /* forest */
@@ -793,9 +794,19 @@ dialog .toasts{top:16px;bottom:auto}
     <label class="f">School or class league<select id="pLeague"></select></label>
     <label class="f" id="pCustomWrap" hidden>League name<input id="pCustom" maxlength="32" placeholder="Your school or class"></label>
     <div class="backup" id="pShareWrap" hidden>
-      <label class="check"><input id="pShare" type="checkbox"><span>Join the shared leaderboard as <b id="pNick"></b></span></label>
-      <p>Others see this nickname, your avatar, title, points, level and trees, and your league once 3 students are in it. Your display name and pledge stay on this device. Untick this to delete your entry.</p>
-      <div class="row"><button class="btn small" type="button" id="pNewNick">New nickname</button></div>
+      <h3>Shared leaderboard</h3>
+      <div id="pShareOk"><label class="check"><input id="pShare" type="checkbox"><span>Join the shared leaderboard as <b id="pNick"></b></span></label>
+        <div class="row"><button class="btn small" type="button" id="pNewNick">New nickname</button></div></div>
+      <p id="pShareInfo">Others see a made-up nickname, your avatar, title, points, level and trees, and your league once 3 students are in it. Your display name and pledge stay on this device.<span id="pLeave"> Untick the box to delete your entry.</span></p>
+      <div class="row" id="pJoin"><button class="btn small" type="button" id="pJoinBtn">Join the leaderboard</button></div>
+      <div class="age" id="pAge" role="group" aria-labelledby="pAgeT" hidden>
+        <b id="pAgeT">When were you born?</b>
+        <div class="row"><label class="f grow">Month<select id="pMonth"></select></label><label class="f grow">Year<select id="pYear"></select></label></div>
+        <p>This is only used to check your age. It stays on this device.</p>
+        <p class="err" id="pAgeErr" role="alert"></p>
+        <div class="row"><button class="btn small" type="button" id="pAgeGo">Continue</button></div>
+      </div>
+      <div class="banner plain" id="pYoung" tabindex="-1" hidden><b>You can't join the shared leaderboard yet</b>Everything else works the same, and your progress is still saved in this browser.</div>
     </div>
     <div class="backup">
       <h3>Back up or move progress</h3>
