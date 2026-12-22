@@ -1802,7 +1802,7 @@ function renderForest() {
     forestSig = sig; forestSize = S.trees.length;
     $('field').style.height = shown.length > 3 ? deep + 20 + 'px' : '0';
     $('forestTrees').innerHTML = shown.map(({t, k}) => {
-      const back = part(k * .5698 + .1), x = 5 + 90 * part(k * .7549 + .3);
+      const back = part(k * .7549 + .1), x = 5 + 90 * part(k * .61803 + .3);
       return `<div class="${grew && k === S.trees.length - 1 ? 'new' : ''}" title="${trees[t].name} tree #${k + 1}" style="left:${x.toFixed(1)}%;bottom:${Math.round(8 + back * deep)}px;z-index:${100 - Math.round(back * 100)};transform:scale(${(1.1 - back * .45 * deep / 96 - (k % 3) * .06).toFixed(2)})">${trees[t].svg}</div>`;
     }).join('');
     $('forestPets').innerHTML = ps.slice(-24).map(({p, k}) =>
