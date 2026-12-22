@@ -45,6 +45,18 @@ const serve = (change = (x) => x, hang = () => false) =>
 const main = await serve(),
   U = main.url;
 const b = await chromium.launch();
+// The tutorial covers the page on a first visit, so only its own test starts without this
+const newContext = b.newContext.bind(b);
+b.newContext = async ({ tour, ...o } = {}) => {
+  const c = await newContext(o);
+  if (!tour)
+    await c.addInitScript(() => {
+      try {
+        localStorage.setItem('ecosphere.tour', 'done');
+      } catch {}
+    });
+  return c;
+};
 const day = (n = 0, at = new Date()) => {
   const d = new Date(at);
   d.setDate(d.getDate() - n);
@@ -1303,6 +1315,7 @@ const T = {
           '#meBtn',
           '#goalBtn',
           '#aboutBtn',
+          '#tourBtn',
           '#shopBtn',
           '#allRanksBtn',
           '#quizBtn',
@@ -1334,6 +1347,61 @@ const T = {
     await p.waitForTimeout(500);
     await p.waitForFunction(() => !/Loading/.test(document.querySelector('#prEngine').textContent), null, { timeout: 40000 });
     ok((await p.tx('#prEngine')).startsWith('The photo is checked'), 'photo model works offline');
+  },
+  async tour() {
+    const shown = (p) => p.locator('#dTour').evaluate((d) => d.open);
+    for (const [w, h] of [
+      [320, 568],
+      [375, 667],
+      [390, 844],
+      [844, 390],
+      [834, 1194],
+      [1180, 820],
+      [1440, 900],
+    ]) {
+      const p = await pg(null, { ctx: { tour: true, viewport: { width: w, height: h }, reducedMotion: 'reduce' } });
+      const wrong = [];
+      for (const [i, at] of ['.soil', '#habits>:first-child', '#nav a[href="#forest"]', '#nav a[href="#progress"]'].entries()) {
+        const bad = await p.evaluate((at) => {
+          const box = (s) => document.querySelector(s).getBoundingClientRect(),
+            [e, s, c] = [box(at), box('#tSpot'), box('#tCard')];
+          if (c.left < 0 || c.top < 0 || c.right > innerWidth || c.bottom > innerHeight) return 'card off screen';
+          if (c.left < s.right && c.right > s.left && c.top < s.bottom && c.bottom > s.top) return 'card covers the lit part';
+          if (e.top < 0 || e.bottom > innerHeight + 1) return 'target off screen';
+          return s.left <= e.left + 4 && s.top <= e.top && s.right >= e.right - 4 && s.bottom >= e.bottom - 4 ? '' : 'lights up the wrong place';
+        }, at);
+        if (bad) wrong.push(`step ${i + 1}: ${bad}`);
+        await p.click('#tNext');
+      }
+      ok(!wrong.length && !(await shown(p)), `tutorial fits and finishes at ${w}x${h} ${wrong}`);
+      await p.context().close();
+    }
+    const p = await pg(null, { ctx: { tour: true } });
+    ok(await shown(p), 'tutorial opens on the first visit');
+    await p.click('#tNext');
+    await p.click('#tBack');
+    ok((await p.tx('#tNum')) === 'Step 1 of 4' && (await p.isHidden('#tBack')), 'Back goes back a step');
+    ok(await p.evaluate(() => document.activeElement.id === 'tNext'), 'the keyboard keeps its place when Back goes away');
+    await p.click('#tSkip');
+    ok(!(await shown(p)), 'Skip closes it');
+    await p.click('[data-h="0"]');
+    ok((await p.S()).points === 10, 'habits work after skipping');
+    await p.evaluate(() => localStorage.removeItem('ecosphere.v1'));
+    await p.reload();
+    ok(!(await shown(p)), 'stays away once skipped');
+    await p.go('games');
+    await p.click('#tourBtn');
+    ok((await shown(p)) && (await p.isVisible('#habits')), 'Show tutorial opens it again from any page');
+    await p.keyboard.press('Escape');
+    ok(!(await shown(p)), 'Escape skips it');
+    const q = await pg({ points: 10, lifetime: 10 }, { ctx: { tour: true } });
+    ok(!(await shown(q)), 'not shown to someone who already has progress');
+    const c = await b.newContext({ tour: true, serviceWorkers: 'block' });
+    for (const to of ['?example', '#forest']) {
+      const r = await c.newPage();
+      await r.goto(U + to);
+      ok(!(await shown(r)), `not shown at ${to}`);
+    }
   },
   async layout() {
     const st = {

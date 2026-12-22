@@ -468,6 +468,21 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .pole{width:4px;height:16px;background:#374151}
 .sky p{align-self:center;justify-self:center;font-size:14px;line-height:20px;font-weight:500;text-align:center}
 
+/* The tutorial: dims the page, lights up one part of it and explains that part in a card */
+#dTour{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;background:none;box-shadow:none;overflow:hidden;animation:none}
+#dTour::backdrop{background:none}
+.tour-shade{position:absolute;inset:0}
+.tour-spot{position:absolute;border:4px solid var(--sun);border-radius:22px;box-shadow:0 0 0 300vmax rgba(10,25,15,.66);transition:left .3s var(--ease),top .3s var(--ease),width .3s var(--ease),height .3s var(--ease)}
+.tour-card{position:absolute;width:min(380px,calc(100vw - 24px));max-height:calc(100% - 24px);overflow-y:auto;padding:16px 20px 20px;border:2px solid var(--line);border-radius:24px;background:var(--card);transition:left .3s var(--ease),top .3s var(--ease)}
+.tour-say{display:grid;grid-template-columns:72px 1fr;gap:4px 14px;align-items:center}
+.tour-say h3{outline:none}
+.tour-say p{margin-top:4px}
+.tour-say small{color:var(--muted);font-size:14px}
+#tArt svg{display:block;width:100%;height:auto}
+.tour-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tour-btns .btn{flex:1 1 auto}
+@media (max-width:360px){.tour-card{padding:12px 14px 16px}.tour-say{grid-template-columns:48px 1fr}.tour-btns{gap:6px;margin-top:12px}.tour-btns .btn{padding-inline:8px;font-size:15px}}
+
 /* toasts */
 .toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100;display:grid;gap:8px;width:min(440px,calc(100vw - 24px));pointer-events:none}
 dialog .toasts{top:16px;bottom:auto}
@@ -776,12 +791,30 @@ dialog .toasts{top:16px;bottom:auto}
   <span>Lifetime <b id="life">0</b> pts</span>
   <span>Saved <b id="coins2">0</b> coins</span>
   <span>Trees planted <b id="treesN">0</b></span>
+  <button type="button" id="tourBtn">Show tutorial</button>
   <button type="button" id="aboutBtn">About and for teachers</button>
   <span class="id" id="pid">Profile ID</span>
 </footer>
 
 <section id="report" hidden></section>
 <div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- Tutorial -->
+<dialog id="dTour" aria-labelledby="tT" aria-describedby="tD">
+  <div class="tour-shade"></div>
+  <div class="tour-spot" id="tSpot"></div>
+  <div class="tour-card" id="tCard">
+    <div class="tour-say" aria-live="polite">
+      <div id="tArt" aria-hidden="true"></div>
+      <div><small id="tNum">Step 1 of 4</small><h3 id="tT" tabindex="-1" autofocus>Welcome, this is your tree</h3><p id="tD"></p></div>
+    </div>
+    <div class="tour-btns">
+      <button class="btn" type="button" id="tSkip" data-close>Skip tutorial</button>
+      <button class="btn" type="button" id="tBack">Back</button>
+      <button class="btn go" type="button" id="tNext">Next</button>
+    </div>
+  </div>
+</dialog>
 
 <!-- Profile -->
 <dialog id="dProfile" aria-labelledby="pT">
