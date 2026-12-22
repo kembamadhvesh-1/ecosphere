@@ -352,6 +352,12 @@ dialog .toasts{top:16px;bottom:auto}
  .tree{margin-bottom:-20px}
 }
 @media (max-width:640px){
+ /* phones: habits come right after the tree, then the challenge and quiz */
+ main{display:flex;flex-direction:column}
+ main .garden{display:contents}
+ main>.band{order:4}
+ main>.garden+.band{order:2;padding-bottom:16px}
+ main .today{padding-bottom:40px}
  .soil .wrap{flex-wrap:wrap;gap:12px;justify-content:space-between;padding-block:16px}
  .xp{order:3;flex:1 0 100%;gap:4px}
  .habits{grid-template-columns:minmax(0,1fr)}
