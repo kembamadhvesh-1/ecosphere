@@ -1389,13 +1389,17 @@ const T = {
     await p.evaluate(() => localStorage.removeItem('ecosphere.v1'));
     await p.reload();
     ok(!(await shown(p)), 'stays away once skipped');
-    await p.go('games');
+    await p.go('progress');
+    ok((await p.tx('#tourBtn')) === 'Replay tutorial', 'Progress has a replay button');
     await p.click('#tourBtn');
-    ok((await shown(p)) && (await p.isVisible('#habits')), 'Show tutorial opens it again from any page');
+    ok((await shown(p)) && (await p.isVisible('#habits')), 'the button opens it again');
     await p.keyboard.press('Escape');
     ok(!(await shown(p)), 'Escape skips it');
     const q = await pg({ points: 10, lifetime: 10 }, { ctx: { tour: true } });
     ok(!(await shown(q)), 'not shown to someone who already has progress');
+    await q.click('#tourBtn');
+    for (let i = 0; i < 4; i++) await q.click('#tNext');
+    ok(!(await shown(q)) && (await q.S()).points === 10, 'they can replay it, and it changes no points');
     const c = await b.newContext({ tour: true, serviceWorkers: 'block' });
     for (const to of ['?example', '#forest']) {
       const r = await c.newPage();

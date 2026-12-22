@@ -1292,13 +1292,13 @@ function showPage() {
 addEventListener('hashchange', showPage);
 
 /* ---------- tutorial ---------- */
-// Opens by itself on the first visit, until it's finished or skipped. "Show tutorial" in the footer opens it again.
+// Opens by itself on the first visit, until it's finished or skipped. "Replay tutorial" on the Progress page opens it again.
 const TOUR_KEY = 'ecosphere.tour';
 const tour = [
   {at:'#tree,.soil', short:'.soil', title:'Welcome, this is your tree', text:"Every eco habit you log gives it points. At 100 points it's fully grown.", art:() => svg1},
   {at:'#habits>:nth-child(-n+2)', title:'Log what you really did', text:'Tap a habit each time you do it, up to 3 times a day. Tapped the wrong one? Press Undo.', art:() => svg2},
   {at:'#nav a[href="#forest"]', title:'Fill your forest', text:'Full trees are planted here and pay coins. Spend them in the shop on new trees and pets.', art:() => svg3},
-  {at:'#nav a[href="#games"],#nav a[href="#progress"]', title:'Play and see your progress', text:'Games give extra points. Progress shows your week, your badges and the standings.', art:() => trees.oak.svg}
+  {at:'#nav a[href="#games"],#nav a[href="#progress"]', title:'Play and see your progress', text:'Games give extra points. Progress shows your week and badges, and has a button to replay this tutorial.', art:() => trees.oak.svg}
 ];
 let tourStep = 0;
 // The smallest box around everything a step points at. Short screens have no room for the tree and the card, so there only the soil lights up.
