@@ -196,6 +196,9 @@ section.band{padding-block:clamp(40px,5vw,64px)}
 .scene .h2{right:-10%;bottom:-92px;width:70%;height:200px;background:var(--h2)}
 .scene .gr{position:absolute;left:0;right:0;bottom:0;height:24px;background:var(--gr)}
 .scene .field{position:absolute;left:-6%;right:-6%;bottom:0;height:0;border-radius:50% 50% 0 0/28px;background:var(--h1);transition:height .4s var(--ease)}
+.scene[data-season=autumn]{--h1:#a9b65a;--h2:#7f9a45;--gr:#5d7f35}
+.scene[data-season=winter]{--h1:#cfe0dc;--h2:#a9c7bd;--gr:#eef5f8}
+.scene .bits i{position:absolute;width:var(--s);height:var(--s);translate:-50% 0}
 .scene .trees,.scene .pets{position:absolute;inset:0;isolation:isolate}
 .scene .pets{pointer-events:none}
 .scene .trees div{position:absolute;width:clamp(72px,10vw,120px);aspect-ratio:1;transform-origin:bottom;translate:-50% 0}
@@ -276,6 +279,8 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .facts{display:grid;gap:20px;padding:20px;border-radius:12px;background:var(--soft)}
 .facts h3{font-size:16px}
 .facts ul{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+
+.all-facts summary{min-height:44px;padding:12px 0;font-weight:500;cursor:pointer}
 .facts em{font-style:normal}
 .facts a{color:inherit;text-underline-offset:2px}
 .quizq{display:grid;gap:24px}
@@ -294,7 +299,9 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .drop{position:relative;display:grid;place-items:center;min-height:200px;border:1px dashed var(--muted);border-radius:12px;background:var(--soft);text-align:center;padding:16px;overflow:hidden;width:100%}
 .drop .ic{margin:0 auto 8px;color:var(--muted)}
 .drop b{display:block}
-.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.drop:has(img:not([hidden])){min-height:min(320px,40vh)}
+.drop .spot{position:absolute;border:2px solid #fff;outline:2px solid var(--leaf);border-radius:8px;pointer-events:none}
 .drop .tag{position:absolute;left:8px;top:8px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;line-height:20px;padding:4px 8px;border-radius:4px}
 .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 
@@ -498,7 +505,7 @@ dialog .toasts{top:16px;bottom:auto}
               <svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg>
               <div>
                 <h3 aria-level="2">Eco facts and daily quiz</h3>
-                <p>5 new questions a day, all answered in the 15 facts</p>
+                <p>A few facts to read, then 5 questions about them</p>
               </div>
               <span class="pay" id="quizBadge">+1 coin</span>
               <button class="btn" id="quizBtn" type="button">Open facts and quiz</button>
@@ -546,6 +553,7 @@ dialog .toasts{top:16px;bottom:auto}
         <div class="cl" style="left:8%;top:26px;width:70px"></div>
         <div class="cl" style="left:30%;top:52px;width:50px"></div>
         <div class="hill h1"></div><div class="hill h2"></div><div class="field" id="field"></div><div class="gr"></div>
+        <div class="bits" id="forestBits" aria-hidden="true"></div>
         <div class="trees" id="forestTrees"></div>
         <div class="pets" id="forestPets"></div><div class="pets" id="forestWild"></div>
         <div class="empty" id="forestEmpty"><span>Reach 100 points to plant your first tree</span></div>
@@ -613,7 +621,7 @@ dialog .toasts{top:16px;bottom:auto}
 
 <!-- Profile -->
 <dialog id="dProfile" aria-labelledby="pT">
-  <div class="dh"><div><h3 id="pT" tabindex="-1" autofocus>Edit profile</h3><p>Shown on the standings</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dh"><div><h3 id="pT" tabindex="-1" autofocus>Edit profile</h3><p>Saved in this browser</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <div><span class="label">Avatar</span><div class="avatars" id="avatars"></div></div>
     <label class="f">Display name<input id="pName" maxlength="24" autocomplete="nickname"></label>
@@ -621,7 +629,11 @@ dialog .toasts{top:16px;bottom:auto}
     <label class="f">Personal eco pledge <small>Shown under your week</small><input id="pBio" maxlength="50" placeholder="Plant 10 trees this month"></label>
     <label class="f">School or class league<select id="pLeague"></select></label>
     <label class="f" id="pCustomWrap" hidden>League name<input id="pCustom" maxlength="32" placeholder="Your school or class"></label>
-    <label class="check" id="pShareWrap" hidden><input id="pShare" type="checkbox"><span>Show me on the shared leaderboard<small>Everyone can see your display name and league, so use a nickname.</small></span></label>
+    <div class="backup" id="pShareWrap" hidden>
+      <label class="check"><input id="pShare" type="checkbox"><span>Join the shared leaderboard as <b id="pNick"></b></span></label>
+      <p>Others see this nickname, your avatar, title, points, level and trees, and your league once 3 students are in it. Your display name and pledge stay on this device. Untick this to delete your entry.</p>
+      <div class="row"><button class="btn small" type="button" id="pNewNick">New nickname</button></div>
+    </div>
     <div class="backup">
       <h3>Back up or move progress</h3>
       <p>Progress lives in this browser only. Safari can clear it after a week without a visit, so keep a backup.</p>
@@ -664,32 +676,13 @@ dialog .toasts{top:16px;bottom:auto}
 
 <!-- Quiz -->
 <dialog id="dQuiz" aria-labelledby="qT">
-  <div class="dh"><div><h3 id="qT" tabindex="-1" autofocus>Eco facts and daily quiz</h3><p>Read the facts, then answer all 5. One try a day, and 5 of 5 earns a coin.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dh"><div><h3 id="qT" tabindex="-1" autofocus>Eco facts and daily quiz</h3><p>Read today's facts, then answer all 5. One try a day, and 5 of 5 earns a coin.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <button class="btn small" type="button" id="quizJump" style="justify-self:start">Skip to the questions</button>
-    <div class="facts">
-      <div><h3>Youth and the climate</h3><ul>
-        <li><strong>Eco-anxiety:</strong> in a 10-country survey of people aged 16 to 25, 84% were at least moderately worried about climate change, and over 45% said it hurt their daily lives (<a href="https://pubmed.ncbi.nlm.nih.gov/34895496/" target="_blank" rel="noopener">The Lancet Planetary Health, 2021</a>).</li>
-        <li><strong>School waste:</strong> Minnesota schools make about half a pound of waste per student a day. If every state is like that, U.S. schools make about 14,500 tons a day (<a href="https://www.waste360.com/waste-management-business/what-are-school-recycling-programs-teaching-our-kids-" target="_blank" rel="noopener">Waste360, 2015</a>).</li>
-        <li><strong>Acting together helps:</strong> in a study of U.S. young adults, climate anxiety was less tied to depression symptoms for people who took part in group climate action (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8883014" target="_blank" rel="noopener">Current Psychology, 2022</a>).</li></ul></div>
-      <div><h3>Energy and emissions</h3><ul>
-        <li><strong>Vampire power:</strong> electronics left plugged in while off or on standby use about 5–10% of a home's electricity (<a href="https://standby.lbl.gov/node/7" target="_blank" rel="noopener">Lawrence Berkeley National Laboratory</a>).</li>
-        <li><strong>LED bulbs:</strong> use up to 90% less energy and last up to 25 times longer than incandescent bulbs (<a href="https://www.energy.gov/lighting" target="_blank" rel="noopener">Energy.gov</a>).</li>
-        <li><strong>Short trips:</strong> over half of U.S. trips in 2021 were under 3 miles (<a href="https://www.energy.gov/node/4818390" target="_blank" rel="noopener">Energy.gov</a>). Biking instead of driving saves about 0.9 lbs of CO₂ per mile (<a href="https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle" target="_blank" rel="noopener">EPA</a>).</li>
-        <li><strong>Food and water:</strong> 1 lb of beef takes about 1,800 gallons of water; 1 lb of vegetables takes about 39 (<a href="https://www.weforum.org/stories/nature-and-biodiversity/water-footprint-food-sustainability" target="_blank" rel="noopener">World Economic Forum</a>).</li></ul></div>
-      <div><h3>Waste and recycling</h3><ul>
-        <li><strong>Aluminum and glass:</strong> can be recycled over and over again (<a href="https://aluminum.org/Recycling" target="_blank" rel="noopener">Aluminum Association</a>, <a href="https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables" target="_blank" rel="noopener">EPA</a>).</li>
-        <li><strong>Plastic bottles:</strong> charts often say they last 450 years in the ocean. When researchers looked for the studies behind numbers like that, they couldn't find any, so nobody knows the real time (<a href="https://www.whoi.edu/news-insights/content/the-many-lifetimes-of-plastics" target="_blank" rel="noopener">Woods Hole Oceanographic Institution</a>).</li>
-        <li><strong>Food waste:</strong> about 13% of the world's food is lost before it reaches stores, and another 19% is wasted by stores, restaurants and homes (<a href="https://news.un.org/en/story/2024/03/1148036" target="_blank" rel="noopener">UN, 2024</a>).</li>
-        <li><strong>Pizza boxes:</strong> can be recycled even with grease on them. Take out the food scraps and flatten the box first (<a href="https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables" target="_blank" rel="noopener">EPA</a>). Some towns have their own rules, so check yours.</li></ul></div>
-      <div><h3>Nature</h3><ul>
-        <li><strong>Trees and carbon:</strong> one mature tree can absorb over 48 lbs of CO₂ a year (<a href="https://arborday.org/trees/treefacts/" target="_blank" rel="noopener">Arbor Day Foundation</a>).</li>
-        <li><strong>Mangroves:</strong> can store up to 4 times more carbon per acre than most other tropical forests (<a href="https://www.eurekalert.org/news-releases/547939" target="_blank" rel="noopener">U.S. Forest Service</a>).</li>
-        <li><strong>Ocean oxygen:</strong> roughly half of the oxygen made on Earth comes from the ocean, mostly from tiny drifting plankton. Sea life uses up about as much (<a href="https://oceanservice.noaa.gov/facts/ocean-oxygen.html" target="_blank" rel="noopener">NOAA</a>).</li>
-        <li><strong>Fungi and roots:</strong> fungi on tree roots pass water and nutrients from the soil to the tree. Scientists still debate whether trees share food through them (<a href="https://www.ualberta.ca/en/folio/2023/02/do-trees-really-talk-to-each-other-through-underground-fungal-networks.html" target="_blank" rel="noopener">University of Alberta</a>).</li></ul></div>
-    </div>
+    <div class="facts" id="quizFacts"></div>
     <div class="banner" id="quizLock" hidden></div>
     <div id="quizQs" class="quizq"></div>
+    <details class="all-facts" id="allFacts"><summary>All 30 facts</summary><div class="facts" id="factList"></div></details>
   </div>
   <div class="df"><button class="btn go" type="button" id="quizDone">Submit answers</button></div>
 </dialog>
@@ -703,7 +696,7 @@ dialog .toasts{top:16px;bottom:auto}
     <button type="button" class="drop" id="prDrop">
       <span id="prEmpty"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg><b>Take or choose a photo</b><span id="prHint" style="color:var(--muted)">Show a reusable bottle, mug, cup or tote bag</span></span>
       <img id="prImg" alt="" hidden>
-      <span class="tag" id="prTag" hidden>Checking…</span>
+      <span class="spot" id="prSpot" hidden></span><span class="tag" id="prTag" hidden>Checking…</span>
     </button>
     <div class="banner plain" id="prResult" role="status"><b>Waiting for a photo</b>Dark, blank or unrelated photos are turned down.</div>
     <p class="note" style="margin-top:0" id="prEngine">The photo is checked on this device and never uploaded.</p>
@@ -1506,34 +1499,103 @@ const challenges = [
   {title:'Unplug vampire power',desc:'Unplug unused chargers and electronics',pts:20,icon:'unplug',hint:'Show an unplugged cord, power strip, charger or device',
    yes:[482,485,487,508,527,528,530,545,548,589,590,592,605,606,613,619,620,632,650,651,662,664,673,681,713,742,745,754,761,782,811,844,846,848,851,859,878,882,891]},
   {title:'Compost food scraps',desc:'Keep food waste out of landfills',pts:30,icon:'apple',hint:'Show a fruit peel, apple, banana, compost bin or plant',
-   yes:[412,428,463,519,580,659,738,756,792,809,924,...span(935,958),967,985,987,998]}
+   yes:[412,428,463,519,580,659,738,756,792,809,924,...span(935,958),967,985,987,998]},
+  {title:'Walk, bike or ride',desc:'Take one trip today without a car, or share the ride',pts:25,icon:'bike',hint:'Show a bike, scooter, helmet, running shoe, bus or train',
+   yes:[444,518,654,670,671,705,770,779,829,870,874,880]},
+  {title:'Use daylight',desc:'Turn off a lamp and use the window for an hour',pts:20,icon:'sun',hint:'Show a window shade, window screen, glass door, lamp or light switch',
+   yes:[619,799,818,844,846,904,905]},
+  {title:'Fix or reuse it',desc:'Repair something, or give it a second use, instead of throwing it out',pts:30,icon:'wrench',hint:'Show a tool, sewing kit, yarn, screw or empty box',
+   yes:[477,478,587,616,677,740,772,783,784,786,855,911]},
+  {title:'Save paper',desc:'Use both sides of a page, or borrow a book instead of buying it',pts:20,icon:'book-open',hint:'Show a book, comic, pencil case, pen, binder or library shelf',
+   yes:[418,446,454,549,563,624,709,710,767,769,917,918,921,922]},
+  {title:'Notice nature',desc:'Spend 15 minutes outside and look for something living',pts:25,icon:'flower-2',hint:'Show a flower, bird, insect, squirrel, mushroom or wide view',
+   yes:[...span(7,24),...span(72,77),...span(80,100),113,...span(127,146),...span(300,326),...span(330,337),580,703,738,970,972,...span(975,979),...span(984,997)]},
+  {title:'Wash cold, air-dry',desc:'Run a cold wash, or skip the dryer once',pts:20,icon:'shirt',hint:'Show a washing machine, shirt, jeans, socks or sweater',
+   yes:[411,474,608,610,735,806,834,841,869,897]},
+  {title:'Pick up litter',desc:'Put 3 pieces of litter in the right bin',pts:30,icon:'trash-2',hint:'Show a trash can, bucket, broom, bag or the bottles you found',
+   yes:[412,440,462,463,478,569,692,728,737,898,907]}
 ];
 // Every answer is in the facts list. 5 are asked a day, and none repeats within 4 days. The first option is the right one; the order is shuffled.
+// Every fact shown before the quiz: topic, then text with its source
+const facts = {
+  worry:['Youth and the climate', '<strong>Eco-anxiety:</strong> in a 10-country survey of people aged 16 to 25, 84% were at least moderately worried about climate change, and over 45% said it hurt their daily lives (<a href="https://pubmed.ncbi.nlm.nih.gov/34895496/" target="_blank" rel="noopener">The Lancet Planetary Health, 2021</a>).'],
+  school:['Youth and the climate', '<strong>School waste:</strong> Minnesota schools make about half a pound of waste per student a day. If every state is like that, U.S. schools make about 14,500 tons a day (<a href="https://www.waste360.com/waste-management-business/what-are-school-recycling-programs-teaching-our-kids-" target="_blank" rel="noopener">Waste360, 2015</a>).'],
+  together:['Youth and the climate', '<strong>Acting together helps:</strong> in a study of U.S. young adults, climate anxiety was less tied to depression symptoms for people who took part in group climate action (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8883014" target="_blank" rel="noopener">Current Psychology, 2022</a>).'],
+  vampire:['Energy and emissions', '<strong>Vampire power:</strong> electronics left plugged in while off or on standby use about 5–10% of a home\'s electricity (<a href="https://standby.lbl.gov/node/7" target="_blank" rel="noopener">Lawrence Berkeley National Laboratory</a>).'],
+  led:['Energy and emissions', '<strong>LED bulbs:</strong> use up to 90% less energy and last up to 25 times longer than incandescent bulbs (<a href="https://www.energy.gov/lighting" target="_blank" rel="noopener">Energy.gov</a>).'],
+  trips:['Energy and emissions', '<strong>Short trips:</strong> over half of U.S. trips in 2021 were under 3 miles (<a href="https://www.energy.gov/node/4818390" target="_blank" rel="noopener">Energy.gov</a>). Biking instead of driving saves about 0.9 lbs of CO₂ per mile (<a href="https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle" target="_blank" rel="noopener">EPA</a>).'],
+  washer:['Energy and emissions', '<strong>Laundry:</strong> heating the water takes about 90% of the energy a washing machine uses, so a cold wash saves most of it (<a href="https://www.energystar.gov/products/clothes_washers" target="_blank" rel="noopener">Energy Star</a>).'],
+  thermostat:['Energy and emissions', '<strong>Thermostats:</strong> turning one back 7–10°F for 8 hours a day can save up to 10% a year on heating and cooling (<a href="https://www.energy.gov/es/energysaver/thermostats" target="_blank" rel="noopener">Energy.gov</a>).'],
+  idling:['Energy and emissions', '<strong>Idling:</strong> leaving a car engine running for just 10 seconds uses more fuel than turning it off and on again (<a href="https://www.energy.gov/cmei/vehicles/articles/fotw-1239-may-23-2022-idling-engine-little-10-seconds-will-use-more-fuel" target="_blank" rel="noopener">Energy.gov</a>).'],
+  transport:['Energy and emissions', '<strong>Getting around:</strong> transportation made 28% of U.S. greenhouse gas emissions in 2022, more than any other part of the economy (<a href="https://www.epa.gov/greenvehicles/fast-facts-transportation-greenhouse-gas-emissions" target="_blank" rel="noopener">EPA</a>).'],
+  renewable:['Energy and emissions', '<strong>Clean power:</strong> about 21% of U.S. electricity came from renewable sources in 2023 (<a href="https://www.eia.gov/tools/faqs/faq.php?id=427&amp;t=2" target="_blank" rel="noopener">EIA</a>).'],
+  beef:['Water', '<strong>Food and water:</strong> 1 lb of beef takes about 1,800 gallons of water; 1 lb of vegetables takes about 39 (<a href="https://www.weforum.org/stories/nature-and-biodiversity/water-footprint-food-sustainability" target="_blank" rel="noopener">World Economic Forum</a>).'],
+  leaks:['Water', '<strong>Leaks:</strong> the average family can waste 9,400 gallons of water a year from leaks at home (<a href="https://www.epa.gov/watersense/statistics-and-facts" target="_blank" rel="noopener">EPA</a>).'],
+  shower:['Water', '<strong>Showers:</strong> a standard showerhead uses 2.5 gallons of water a minute. Ones with the WaterSense label use 2 or less (<a href="https://www.epa.gov/watersense/showerheads" target="_blank" rel="noopener">EPA</a>).'],
+  salty:['Water', '<strong>Earth\'s water:</strong> over 96% of it is salty ocean water. Most of the fresh water, over 68%, is locked in ice and glaciers (<a href="https://www.usgs.gov/water-science-school/science/how-much-water-there-earth" target="_blank" rel="noopener">USGS</a>).'],
+  again:['Waste and recycling', '<strong>Aluminum and glass:</strong> can be recycled over and over again (<a href="https://aluminum.org/Recycling" target="_blank" rel="noopener">Aluminum Association</a>, <a href="https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables" target="_blank" rel="noopener">EPA</a>).'],
+  bottle:['Waste and recycling', '<strong>Plastic bottles:</strong> charts often say they last 450 years in the ocean. When researchers looked for the studies behind numbers like that, they couldn\'t find any, so nobody knows the real time (<a href="https://www.whoi.edu/news-insights/content/the-many-lifetimes-of-plastics" target="_blank" rel="noopener">Woods Hole Oceanographic Institution</a>).'],
+  food:['Waste and recycling', '<strong>Food waste:</strong> about 13% of the world\'s food is lost before it reaches stores, and another 19% is wasted by stores, restaurants and homes (<a href="https://news.un.org/en/story/2024/03/1148036" target="_blank" rel="noopener">UN, 2024</a>).'],
+  pizza:['Waste and recycling', '<strong>Pizza boxes:</strong> can be recycled even with grease on them. Take out the food scraps and flatten the box first (<a href="https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables" target="_blank" rel="noopener">EPA</a>). Some towns have their own rules, so check yours.'],
+  cans:['Waste and recycling', '<strong>New cans from old:</strong> making aluminum cans from recycled cans uses 95% less energy than making them from ore (<a href="https://www.eia.gov/energyexplained/energy-and-the-environment/recycling-and-energy.php" target="_blank" rel="noopener">EIA</a>).'],
+  landfill:['Waste and recycling', '<strong>Landfills:</strong> food is the largest part of what U.S. landfills take in, at about 24% (<a href="https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/national-overview-facts-and-figures-materials" target="_blank" rel="noopener">EPA, 2018 data</a>).'],
+  tree:['Nature', '<strong>Trees and carbon:</strong> one mature tree can absorb over 48 lbs of CO₂ a year (<a href="https://arborday.org/trees/treefacts/" target="_blank" rel="noopener">Arbor Day Foundation</a>).'],
+  mangrove:['Nature', '<strong>Mangroves:</strong> can store up to 4 times more carbon per acre than most other tropical forests (<a href="https://www.eurekalert.org/news-releases/547939" target="_blank" rel="noopener">U.S. Forest Service</a>).'],
+  oxygen:['Nature', '<strong>Ocean oxygen:</strong> roughly half of the oxygen made on Earth comes from the ocean, mostly from tiny drifting plankton. Sea life uses up about as much (<a href="https://oceanservice.noaa.gov/facts/ocean-oxygen.html" target="_blank" rel="noopener">NOAA</a>).'],
+  fungi:['Nature', '<strong>Fungi and roots:</strong> fungi on tree roots pass water and nutrients from the soil to the tree. Scientists still debate whether trees share food through them (<a href="https://www.ualberta.ca/en/folio/2023/02/do-trees-really-talk-to-each-other-through-underground-fungal-networks.html" target="_blank" rel="noopener">University of Alberta</a>).'],
+  reef:['Nature', '<strong>Coral reefs:</strong> cover less than 1% of the seafloor but support at least 25% of ocean species (<a href="https://www.unep.org/coral-reefs" target="_blank" rel="noopener">UN Environment Programme</a>).'],
+  heat:['Nature', '<strong>Ocean heat:</strong> the ocean has taken in about 90% of the extra heat from global warming over the past century (<a href="https://science.nasa.gov/earth/explore/earth-indicators/ocean-warming/" target="_blank" rel="noopener">NASA</a>).'],
+  peat:['Nature', '<strong>Peatlands:</strong> these wetlands cover about 3% of the land on Earth but store twice as much carbon as all the world\'s forests (<a href="https://www.unep.org/news-and-stories/story/peatlands-store-twice-much-carbon-all-worlds-forests" target="_blank" rel="noopener">UN Environment Programme</a>).'],
+  shade:['Nature', '<strong>City trees:</strong> a review of 308 studies found that urban forests were 3°F cooler on average than parts of the city without plants (<a href="https://www.epa.gov/heatislands/benefits-trees-and-vegetation" target="_blank" rel="noopener">EPA</a>).'],
+  pollen:['Nature', '<strong>Pollinators:</strong> up to 35% of the world\'s food crops need animals like bees to reproduce (<a href="https://www.fws.gov/our-work/pollinators/pollinators-benefit-agriculture" target="_blank" rel="noopener">U.S. Fish and Wildlife Service</a>).']
+};
+// Each question names its fact with f. The first answer is the right one; they get shuffled.
 const quizPool = [
-  {q:'By one estimate, how much waste do U.S. schools produce every school day?',o:['14,500 tons','5,000 tons','50,000 tons']},
-  {q:'In a survey of people aged 16 to 25, how many were at least moderately worried about climate change?',o:['84%','24%','54%']},
-  {q:'In a study of U.S. young adults, who showed a weaker link between climate anxiety and depression symptoms?',o:['People who took part in group climate action','People who avoided the news','People who lived near the ocean']},
-  {q:'What is "vampire power"?',o:['Energy used by electronics that are plugged in while off or on standby','Power from solar panels during an eclipse','Extra power for air conditioning at night']},
-  {q:"About how much of a home's electricity goes to devices that are off or on standby?",o:['5–10%','Under 1%','30–40%']},
-  {q:'How much less energy can LED bulbs use than incandescent bulbs?',o:['Up to 90% less','Up to 10% less','Up to 30% less']},
-  {q:'How much longer can an LED bulb last than an incandescent bulb?',o:['Up to 25 times longer','Up to 2 times longer','Up to 5 times longer']},
-  {q:'How many U.S. trips in 2021 were under 3 miles?',o:['Over half','About 1 in 10','About 1 in 4']},
-  {q:'How much CO₂ does biking one mile save, compared with driving it?',o:['About 0.9 lbs','About 0.09 lbs','About 9 lbs']},
-  {q:'About how much water does 1 lb of beef take?',o:['1,800 gallons','18 gallons','180 gallons']},
-  {q:'About how much water does 1 lb of vegetables take?',o:['39 gallons','390 gallons','3,900 gallons']},
-  {q:'Which materials can be recycled over and over again?',o:['Aluminum and glass','Food scraps and leaves','Used paper towels']},
-  {q:'How long does a plastic bottle last in the ocean?',o:['Nobody knows for sure','Exactly 450 years','Less than a year']},
-  {q:"How much of the world's food is wasted by stores, restaurants and homes?",o:['About 19%','About 2%','About 60%']},
-  {q:'Can a greasy pizza box be recycled, according to the EPA?',o:['Yes, once the food scraps are out','No, any grease ruins it','Only the lid']},
-  {q:'How much CO₂ can one mature tree absorb in a year?',o:['Over 48 lbs','About 1 lb','About 5 lbs']},
-  {q:'How much carbon can mangroves store per acre, compared with most other tropical forests?',o:['Up to 4 times more','About the same','About half as much']},
-  {q:'Where is about half of the oxygen on Earth made?',o:['In the ocean, mostly by plankton','In tropical rainforests','In old oak and redwood forests']},
-  {q:'What uses up about as much oxygen as the ocean makes?',o:['Sea life','Ships','Volcanoes']},
-  {q:'What do fungi on tree roots do for the tree?',o:['Pass it water and nutrients from the soil','Keep its roots dry','Make its leaves change color']}
+  {f:'school',q:'By one estimate, how much waste do U.S. schools produce every school day?',o:['14,500 tons','5,000 tons','50,000 tons']},
+  {f:'worry',q:'In a survey of people aged 16 to 25, how many were at least moderately worried about climate change?',o:['84%','24%','54%']},
+  {f:'together',q:'In a study of U.S. young adults, who showed a weaker link between climate anxiety and depression symptoms?',o:['People who took part in group climate action','People who avoided the news','People who lived near the ocean']},
+  {f:'vampire',q:'What is "vampire power"?',o:['Energy used by electronics that are plugged in while off or on standby','Power from solar panels during an eclipse','Extra power for air conditioning at night']},
+  {f:'vampire',q:"About how much of a home's electricity goes to devices that are off or on standby?",o:['5–10%','Under 1%','30–40%']},
+  {f:'led',q:'How much less energy can LED bulbs use than incandescent bulbs?',o:['Up to 90% less','Up to 10% less','Up to 30% less']},
+  {f:'led',q:'How much longer can an LED bulb last than an incandescent bulb?',o:['Up to 25 times longer','Up to 2 times longer','Up to 5 times longer']},
+  {f:'trips',q:'How many U.S. trips in 2021 were under 3 miles?',o:['Over half','About 1 in 10','About 1 in 4']},
+  {f:'trips',q:'How much CO₂ does biking one mile save, compared with driving it?',o:['About 0.9 lbs','About 0.09 lbs','About 9 lbs']},
+  {f:'beef',q:'About how much water does 1 lb of beef take?',o:['1,800 gallons','18 gallons','180 gallons']},
+  {f:'beef',q:'About how much water does 1 lb of vegetables take?',o:['39 gallons','390 gallons','3,900 gallons']},
+  {f:'again',q:'Which materials can be recycled over and over again?',o:['Aluminum and glass','Food scraps and leaves','Used paper towels']},
+  {f:'bottle',q:'How long does a plastic bottle last in the ocean?',o:['Nobody knows for sure','Exactly 450 years','Less than a year']},
+  {f:'food',q:"How much of the world's food is wasted by stores, restaurants and homes?",o:['About 19%','About 2%','About 60%']},
+  {f:'pizza',q:'Can a greasy pizza box be recycled, according to the EPA?',o:['Yes, once the food scraps are out','No, any grease ruins it','Only the lid']},
+  {f:'tree',q:'How much CO₂ can one mature tree absorb in a year?',o:['Over 48 lbs','About 1 lb','About 5 lbs']},
+  {f:'mangrove',q:'How much carbon can mangroves store per acre, compared with most other tropical forests?',o:['Up to 4 times more','About the same','About half as much']},
+  {f:'oxygen',q:'Where is about half of the oxygen on Earth made?',o:['In the ocean, mostly by plankton','In tropical rainforests','In old oak and redwood forests']},
+  {f:'oxygen',q:'What uses up about as much oxygen as the ocean makes?',o:['Sea life','Ships','Volcanoes']},
+  {f:'fungi',q:'What do fungi on tree roots do for the tree?',o:['Pass it water and nutrients from the soil','Keep its roots dry','Make its leaves change color']},
+  {f:'washer',q:'What uses most of the energy in a washing machine?',o:['Heating the water','Spinning the clothes','Draining the water']},
+  {f:'thermostat',q:'How much can turning a thermostat back 7–10°F for 8 hours a day save on heating and cooling?',o:['Up to 10% a year','Up to 1% a year','Up to 60% a year']},
+  {f:'idling',q:'How long can a car idle before it uses more fuel than a restart?',o:['About 10 seconds','About 5 minutes','About 20 minutes']},
+  {f:'transport',q:'Which part of the U.S. economy made the most greenhouse gas in 2022?',o:['Transportation','Farming','Homes']},
+  {f:'transport',q:'How much of U.S. greenhouse gas emissions came from transportation in 2022?',o:['28%','8%','68%']},
+  {f:'renewable',q:'How much U.S. electricity came from renewable sources in 2023?',o:['About 21%','About 2%','About 75%']},
+  {f:'cans',q:'How much less energy does it take to make cans from recycled aluminum instead of ore?',o:['95% less','15% less','45% less']},
+  {f:'landfill',q:'What is the largest part of what goes into U.S. landfills?',o:['Food','Glass','Metal']},
+  {f:'landfill',q:'About how much of what U.S. landfills take in is food?',o:['24%','4%','64%']},
+  {f:'leaks',q:'How much water can the average family waste from leaks in a year?',o:['9,400 gallons','94 gallons','940 gallons']},
+  {f:'shower',q:'How much water does a standard showerhead use each minute?',o:['2.5 gallons','Half a gallon','12 gallons']},
+  {f:'salty',q:'How much of Earth\'s water is salty ocean water?',o:['Over 96%','About 50%','About 70%']},
+  {f:'salty',q:'Where is most of Earth\'s fresh water?',o:['In ice and glaciers','In lakes and rivers','In clouds']},
+  {f:'reef',q:'How much of the seafloor do coral reefs cover?',o:['Less than 1%','About 10%','About 25%']},
+  {f:'reef',q:'How many ocean species do coral reefs support?',o:['At least 25%','About 2%','About 90%']},
+  {f:'heat',q:'How much of the extra heat from global warming has the ocean taken in?',o:['About 90%','About 10%','About 40%']},
+  {f:'peat',q:'How much carbon do peatlands store, compared with all the forests on Earth?',o:['Twice as much','Half as much','About the same']},
+  {f:'peat',q:'How much of the land on Earth is peatland?',o:['About 3%','About 20%','About 40%']},
+  {f:'shade',q:'How much cooler are urban forests than parts of a city without plants?',o:['About 3°F','About 15°F','About 30°F']},
+  {f:'pollen',q:'How many of the world\'s food crops need animals like bees to reproduce?',o:['Up to 35%','Up to 5%','Up to 95%']}
 ];
+// 5 a day, with no repeats until all have been asked
 function dailyQuiz(n = dayNum()) {
-  const turn = Math.floor(n / 4), today = shuffle(quizPool, seeded(turn)).slice(n % 4 * 5, n % 4 * 5 + 5), rnd = seeded(n + 1e6);
-  return today.map(x => { const o = shuffle(x.o, rnd); return {q:x.q, o, a:o.indexOf(x.o[0])}; });
+  const days = quizPool.length / 5, today = shuffle(quizPool, seeded(Math.floor(n / days))).slice(n % days * 5, n % days * 5 + 5), rnd = seeded(n + 1e6);
+  return today.map(x => { const o = shuffle(x.o, rnd); return {f:x.f, q:x.q, o, a:o.indexOf(x.o[0])}; });
 }
 // icon, name, bin, why, and 1 for the ones people often get wrong. Checked against EPA's recycling and home composting pages and county recycling guides.
 const sortItems = [
@@ -1581,10 +1643,15 @@ const FIREBASE_CONFIG = null;
 /* ---------- state ---------- */
 const KEY = 'ecosphere.v1';
 const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,biome:'meadow',nativeOnly:false,
-  quizDate:null,quizScore:null,quizPicks:null,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
+  quizDate:null,quizScore:null,quizPicks:null,quizSet:0,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
   log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,best:0},badges:[],
-  share:true,name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
+  share:false,listed:false,nick:'',name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
 let canSave = true, warned = false;
+// The only names the shared leaderboard shows, so nobody can post a real or rude one. firestore.rules has the same lists.
+const nicks = ['Mossy Sunny Leafy Breezy Misty Mighty Quiet Swift Clever Happy Brave Gentle Curious Golden Rainy Snowy','Otter Fox Heron Beetle Turtle Robin Badger Rabbit Owl Beaver Toad Moth Deer Newt Finch Hare'].map(x => x.split(' '));
+const newNick = () => nicks.map(l => l[Math.floor(Math.random() * l.length)]).join(' ') + ' ' + (10 + Math.floor(Math.random() * 90));
+const nickOk = n => { const [a, b, c, more] = String(n).split(' '); return nicks[0].includes(a) && nicks[1].includes(b) && /^[1-9]\d$/.test(c) && more === undefined; };
+const leagueText = v => String(v).replace(/[^\p{L}\d .&'-]/gu, '').replace(/^[ .&'-]+/, '').replace(/\s+/g, ' ').slice(0, 32).trim();
 const LOG_DAYS = 60;
 const count = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(Number(v)) || 0));
 const tally = o => o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).slice(0, 60).map(([k, v]) => [k, count(v)])) : {};
@@ -1601,10 +1668,10 @@ function clean(d) {
   s.level = Math.max(1, count(d.level, 10000));
   s.name = str('name', 24); s.title = str('title', 24); s.bio = str('bio', 50); s.avatar = str('avatar', 8);
   s.id = /^eco-[a-z0-9]{1,12}$/.test(d.id) ? d.id : 'eco-' + Math.random().toString(36).slice(2, 8);
-  s.league = oldSampleLeagues.includes(d.league) ? '' : str('league', 32);
+  s.league = oldSampleLeagues.includes(d.league) ? '' : leagueText(str('league', 32));
   s.proofLabel = str('proofLabel', 80); s.proofMeta = str('proofMeta', 80);
   s.proofThumb = /^data:image\/jpeg;base64,/.test(d.proofThumb) && d.proofThumb.length < 1e5 ? d.proofThumb : '';
-  s.nativeOnly = !!d.nativeOnly; s.share = d.share !== false;
+  s.nativeOnly = !!d.nativeOnly; s.share = d.share === true; s.listed = d.listed === true; s.nick = nickOk(d.nick) ? d.nick : newNick();
   // Dates can be a day ahead after flying west or fixing a wrong clock. Anything later is a mistake.
   const latest = dayStr(daysAgo(-1)), aDay = v => /^\d{4}-\d\d-\d\d$/.test(v) && v <= latest;
   for (const k of ['lastAction','quizDate','challengeDate']) if (!aDay(s[k])) s[k] = null;
@@ -1672,12 +1739,15 @@ const save = () => {
   if (undo) { undo.toast.remove(); undo = null; }
   if (example) return;
   pushSoon();
+  write();
+};
+function write() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; }
   catch {
     if (!warned) toast("Progress can't be saved in this browser. It will reset when you leave.");
     canSave = false; warned = true;
   }
-};
+}
 let preview = false, lbMode = 'people', shopTab = 'trees', shownStage = -1;
 let party = null; // {tree, level, timer} while a finished tree is on show; the saved state has already moved on
 const pickChallenge = () => challenges[dayNum() % challenges.length];
@@ -1968,7 +2038,7 @@ $('printBtn').onclick = () => {
   print();
 };
 $('aboutBtn').onclick = () => {
-  $('abSaved').textContent = 'Progress stays in this browser. Photos are checked on the device and never uploaded.' + (FIREBASE_CONFIG ? ' The shared standings show the display name, avatar, title, league, points, level and number of trees. Students can turn that off in their profile.' : ' Nothing is sent anywhere.');
+  $('abSaved').textContent = 'Progress stays in this browser. Photos are checked on the device and never uploaded.' + (FIREBASE_CONFIG ? ' The shared leaderboard is off for each student until they join it in their profile. It shows a made-up nickname, never the display name, and leaving deletes the entry.' : ' Nothing is sent anywhere.');
   open('dAbout');
 };
 $('week').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { weekPick = +b.dataset.d; renderWeek(); } });
@@ -1987,6 +2057,21 @@ function renderBadges() {
 $('allBadgesBtn').onclick = () => { allBadges = !allBadges; renderBadges(); };
 
 /* ---------- forest ---------- */
+// The meadow follows the seasons, with flowers, fallen leaves or snow on the ground
+const seasonNow = () => ['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'][new Date().getMonth()];
+const bitArt = {
+  spring:['#f7c1d9','#fff3b0','#ffffff'].map(c => `<svg viewBox="0 0 5 7"><path d="M2 3h1v4H2z" fill="#3f8a3c"/><path d="M1 0h3v1h1v2H4v1H1V3H0V1h1z" fill="${c}"/><path d="M2 1h1v2H2z" fill="#f39c12"/></svg>`),
+  autumn:['#d9822b','#c0562f','#e0a93b'].map(c => `<svg viewBox="0 0 6 5"><path d="M1 1h2V0h2v1h1v2H5v1H3v1H2V4H1V3H0V2h1z" fill="${c}"/></svg>`),
+  winter:['#ffffff'].map(c => `<svg viewBox="0 0 12 4"><path d="M3 0h6v1h2v1h1v2H0V2h1V1h2z" fill="${c}"/></svg>`)
+};
+function drawSeason(deep) {
+  const season = S.biome === 'meadow' ? seasonNow() : '', art = bitArt[season], box = $('scene'), key = season + deep;
+  if (box.dataset.bits === key) return;
+  box.dataset.bits = key; box.dataset.season = season;
+  const rnd = seeded(7);
+  $('forestBits').innerHTML = !art ? '' : Array.from({length:22}, (_, i) =>
+    `<i style="left:${(2 + 96 * (i * .618 % 1)).toFixed(1)}%;bottom:${Math.round(3 + rnd() * (deep + 12))}px;--s:${season === 'winter' ? 18 + i % 3 * 6 : 8 + i % 3 * 2}px">${art[i % art.length]}</i>`).join('');
+}
 let forestSig = null, forestSize = 0, wildShown = '', wildNames = [];
 function renderForest() {
   const b = biomes[S.biome];
@@ -2001,6 +2086,7 @@ function renderForest() {
   // The more trees, the deeper the field. Very big forests show the newest ones only.
   const box = $('scene'), w = box.clientWidth, cap = Math.max(30, Math.min(90, Math.round(w / 13))), shown = ts.slice(-cap), part = v => v % 1, petX = k => 6 + 88 * part(k * .618 + .15);
   const deep = Math.round(box.clientHeight * .3 * Math.min(1, Math.max(.1, (shown.length - 3) / 25)));
+  drawSeason(shown.length > 3 ? deep : 0);
   const sig = [S.biome, S.nativeOnly, S.trees, S.pets, w].join('|');
   if (sig !== forestSig) {
     const grew = forestSig !== null && S.trees.length === forestSize + 1;
@@ -2031,7 +2117,7 @@ function renderForest() {
   }
   $('wildLine').textContent = (here.length ? `Wildlife here: ${wildNames.join(', ')}. ` : '') + (next ? `${next.name === 'owl' ? 'An' : 'A'} ${next.name} moves in ${next.of === 'trees' ? `at ${next.need} trees` : `once you have ${next.need} kinds of trees`} (${have[next.of]} so far).` : 'All 6 wild animals live here.');
   const hidden = ts.length - shown.length;
-  box.setAttribute('aria-label', `${b.name} with ${nTrees(ts.length)} and ${ps.length} pet${ps.length === 1 ? '' : 's'}`);
+  box.setAttribute('aria-label', `${b.name}${S.biome === 'meadow' ? ` in ${seasonNow()}` : ''} with ${nTrees(ts.length)} and ${ps.length} pet${ps.length === 1 ? '' : 's'}`);
   const empty = !ts.length && !ps.length;
   $('forestEmpty').hidden = !empty;
   $('forestEmpty').firstElementChild.textContent = S.nativeOnly && (S.trees.length || S.pets.length)
@@ -2091,10 +2177,8 @@ const FB = 'https://www.gstatic.com/firebasejs/13.5.1/';
 async function initCloud() {
   if (!FIREBASE_CONFIG) return;
   try {
-    const [{initializeApp}, A, F] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(FB + f)));
-    const app = initializeApp(FIREBASE_CONFIG);
-    const {user} = await A.signInAnonymously(A.getAuth(app));
-    cloud.uid = user.uid; cloud.F = F; cloud.db = F.getFirestore(app);
+    const [{initializeApp}, F] = await Promise.all(['firebase-app.js', 'firebase-firestore.js'].map(f => import(FB + f)));
+    cloud.app = initializeApp(FIREBASE_CONFIG); cloud.F = F; cloud.db = F.getFirestore(cloud.app);
     F.onSnapshot(F.query(F.collection(cloud.db, 'players'), F.orderBy('pts', 'desc'), F.limit(TOP)),
       snap => { cloud.board = snap.docs.map(d => ({id: d.id, ...d.data()})); cloud.state = 'on'; renderRanks(); },
       err => { console.warn('Leaderboard read failed', err); cloud.state = 'error'; renderRanks(); });
@@ -2103,21 +2187,32 @@ async function initCloud() {
     console.warn('Leaderboard unavailable', e); cloud.state = 'error'; renderRanks();
   }
 }
-function push() {
-  if (!cloud.uid) return;
-  const {F} = cloud, row = F.doc(cloud.db, 'players', cloud.uid), cut = (v, n) => String(v || '').slice(0, n).replace(/[\uD800-\uDBFF]$/, ''); // never half an emoji
-  if (!S.share) { if (cloud.board.some(p => p.id === cloud.uid)) F.deleteDoc(row).catch(e => console.warn('Leaderboard delete failed', e)); return; }
-  if (!S.lifetime) return; // visitors who haven't logged anything stay off the list
+async function push() {
+  if (!cloud.db || !S.share && !S.listed) return;
+  if (!cloud.uid) { // anyone can look, so only students who join get an anonymous account
+    try {
+      const A = await import(FB + 'firebase-auth.js');
+      cloud.uid = (await A.signInAnonymously(A.getAuth(cloud.app))).user.uid;
+    } catch (e) { console.warn('Leaderboard sign-in failed', e); return; }
+    renderRanks();
+  }
+  const {F} = cloud, row = F.doc(cloud.db, 'players', cloud.uid);
+  if (!S.share) { // left: take the row down
+    F.deleteDoc(row).then(() => { S.listed = false; write(); }).catch(e => console.warn('Leaderboard delete failed', e));
+    return;
+  }
+  if (!S.lifetime) return; // nothing to rank yet
+  S.listed = true; write();
   F.setDoc(row, {
-    name: cut(S.name, 24) || 'Eco Explorer', avatar: cut(S.avatar, 8), title: cut(S.title, 24), league: cut(S.league, 32),
+    name: S.nick, avatar: has(avatarArt, S.avatar) ? S.avatar : avatars[0], title: S.title, league: S.league,
     pts: count(S.lifetime), level: count(S.level, 1e4), trees: count(S.trees.length, 1000), // the limits in firestore.rules
     updated: F.serverTimestamp()
   }).catch(e => console.warn('Leaderboard save failed', e));
 }
-function pushSoon() { if (!cloud.uid) return; clearTimeout(cloud.timer); cloud.timer = setTimeout(push, 1500); }
+function pushSoon() { if (!cloud.db) return; clearTimeout(cloud.timer); cloud.timer = setTimeout(push, 1500); }
 
 function standings() {
-  const me = {id:S.id,name:S.name,avatar:S.avatar,title:S.title,league:S.league,pts:S.lifetime,level:S.level,trees:S.trees.length,me:true};
+  const me = {id:S.id,name:S.share && FIREBASE_CONFIG ? S.nick : S.name,avatar:S.avatar,title:S.title,league:S.league,pts:S.lifetime,level:S.level,trees:S.trees.length,me:true};
   const others = cloud.state === 'on' ? cloud.board.filter(p => p.id !== cloud.uid) : [];
   const people = [...others, me].sort((a, b) => b.pts - a.pts || b.trees - a.trees);
   const map = new Map(), key = n => String(n).toLowerCase(); // "TMSA" and "tmsa" are one league
@@ -2127,13 +2222,15 @@ function standings() {
     map.set(k, l); if (p.me) l.mine = true;
     l.pts += count(p.pts); l.trees += count(p.trees); l.n++;
   }
-  const lg = [...map.values()].sort((a, b) => b.pts - a.pts || b.trees - a.trees);
+  // A league shows to others once 3 students are in it, so one person can't put up a rude or private name
+  const openTo = l => l.mine || l.n >= 3, lg = [...map.values()].filter(openTo).sort((a, b) => b.pts - a.pts || b.trees - a.trees);
+  for (const p of others) if (p.league && !openTo(map.get(key(p.league)))) p.hideLeague = true; else delete p.hideLeague;
   return {people, lg, myRank:people.findIndex(p => p.me) + 1, myLeague:lg.findIndex(l => l.mine) + 1};
 }
 const nTrees = n => `${n} tree${n === 1 ? '' : 's'}`;
 function personRow(p, r) {
   return `<div class="rank${p.me ? ' me' : ''}${r === 1 ? ' first' : ''}"><span class="n">${r}</span><span class="av">${face(p.avatar)}</span>
-    <span class="who"><b>${esc(p.name)}${p.me ? ' (you)' : ''}</b><small>${esc(p.title)}${p.league ? ' · ' + esc(p.league) : ''}</small></span>
+    <span class="who"><b>${esc(p.name)}${p.me ? ' (you)' : ''}</b><small>${esc(p.title)}${p.league && !p.hideLeague ? ' · ' + esc(p.league) : ''}</small></span>
     <span class="p"><b>${count(p.pts).toLocaleString('en-US')}</b><small>${nTrees(count(p.trees))} · lv ${count(p.level)}</small></span></div>`;
 }
 function leagueRow(l, r) {
@@ -2148,9 +2245,9 @@ function renderRanks() {
   const note = {off: "The shared leaderboard isn't connected yet, so only you are shown.",
     loading: 'Loading the shared leaderboard…',
     error: "Couldn't reach the shared leaderboard, so only you are shown.",
-    on: 'Live standings for everyone playing EcoSphere.'}[cloud.state];
+    on: S.share ? `Live standings. Others see you as ${S.nick}.` : "Live standings. Only you can see your row until you join."}[cloud.state];
   $('lbNote').textContent = note + (example ? '' : ' Your progress is saved in this browser.');
-  $('lbNote2').textContent = note;
+  $('lbNote2').textContent = note; $('leagueEdit').textContent = live && !S.share ? 'Join' : 'Change league';
   $('rank').textContent = !live ? 'Standings' : s.myRank > TOP ? `Rank ${TOP}+` : 'Rank #' + s.myRank;
   document.querySelectorAll('[data-lb]').forEach(b => b.setAttribute('aria-selected', b.dataset.lb === lbMode));
   if (lbMode === 'people') {
@@ -2175,9 +2272,9 @@ $('rankBtn').onclick = $('allRanksBtn').onclick = () => { renderRanks(); open('d
 $('leagueEdit').onclick = () => { $('dRanks').close(); openProfile(); };
 
 /* ---------- profile ---------- */
-let pickAv = S.avatar;
+let pickAv = S.avatar, pickNick = S.nick;
 function openProfile() {
-  pickAv = S.avatar;
+  pickAv = S.avatar; pickNick = S.nick; $('pNick').textContent = pickNick;
   $('avatars').innerHTML = avatars.map((a, k) => `<button type="button" data-av="${a}" aria-pressed="${a === pickAv}" aria-label="${avatarNames[k]}">${face(a)}</button>`).join('');
   $('pName').value = S.name; $('pBio').value = S.bio; $('pShare').checked = S.share; $('pShareWrap').hidden = !FIREBASE_CONFIG;
   $('pTitle').innerHTML = titles.map(t => `<option value="${t.title}" ${S.level < t.level ? 'disabled' : ''} ${t.title === S.title ? 'selected' : ''}>${t.title}${S.level < t.level ? ` (level ${t.level})` : ''}</option>`).join('');
@@ -2198,13 +2295,14 @@ $('avatars').addEventListener('click', e => {
 });
 $('pLeague').onchange = () => { $('pCustomWrap').hidden = $('pLeague').value !== 'custom'; if (!$('pCustomWrap').hidden) $('pCustom').focus(); };
 $('pSave').onclick = () => {
-  S.avatar = pickAv; S.share = $('pShare').checked;
+  S.avatar = pickAv; S.share = $('pShare').checked; S.nick = pickNick;
   S.name = $('pName').value.trim() || 'Eco Explorer';
   S.title = titleOk($('pTitle').value) ? $('pTitle').value : bestTitle();
   S.bio = $('pBio').value.trim() || 'Making every day Earth Day';
-  S.league = ($('pLeague').value === 'custom' ? $('pCustom').value.trim().replace(/\s+/g, ' ') : $('pLeague').value).slice(0, 32);
+  S.league = leagueText($('pLeague').value === 'custom' ? $('pCustom').value : $('pLeague').value);
   $('dProfile').close(); save(); render(); toast('Profile saved');
 };
+$('pNewNick').onclick = () => { $('pNick').textContent = pickNick = newNick(); };
 $('meBtn').onclick = openProfile;
 $('bkSave').onclick = () => {
   const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify({app:'ecosphere', v:1, saved:new Date().toISOString(), data:S})], {type:'application/json'}));
@@ -2230,9 +2328,17 @@ $('bkYes').onclick = () => {
 
 /* ---------- quiz ---------- */
 let picks = quiz.map(() => null);
+const factHtml = ids => {
+  const topics = [...new Set(Object.values(facts).map(x => x[0]))];
+  return topics.map(g => [g, Object.entries(facts).filter(([id, x]) => x[0] === g && ids.has(id))]).filter(x => x[1].length)
+    .map(([g, l]) => `<div><h3>${g}</h3><ul>${l.map(([, x]) => `<li>${x[1]}</li>`).join('')}</ul></div>`).join('');
+};
+$('factList').innerHTML = factHtml(new Set(Object.keys(facts)));
+$('allFacts').querySelector('summary').textContent = `See all ${Object.keys(facts).length} facts`;
 function renderQuiz() {
   const locked = S.quizDate === shownDay;
-  const sel = locked ? (S.quizPicks || []) : picks;
+  const sel = !locked ? picks : S.quizSet === quizPool.length && S.quizPicks || []; // an update today may have changed the questions
+  $('quizFacts').innerHTML = factHtml(new Set(quiz.map(x => x.f)));
   $('quizLock').hidden = !locked;
   if (locked) {
     const won = S.quizScore === 5;
@@ -2258,7 +2364,7 @@ $('quizDone').onclick = () => {
   const miss = picks.findIndex(p => p === null);
   if (miss > -1) { toast(`Answer question ${miss + 1} first`); $('quizQs').children[miss].scrollIntoView({block:'center', behavior: reduced ? 'auto' : 'smooth'}); return; }
   const score = quiz.filter((x, i) => picks[i] === x.a).length;
-  S.quizDate = shownDay; S.quizScore = score; S.quizPicks = [...picks];
+  S.quizDate = shownDay; S.quizScore = score; S.quizPicks = [...picks]; S.quizSet = quizPool.length;
   if (score === 5) { S.coins++; S.stats.quiz++; toast('5 of 5. You earned a coin.', true); boom(); checkBadges(); }
   else toast(`${score} of 5. You need all 5 for the coin. Try again tomorrow.`);
   save(); render(); renderQuiz();
@@ -2268,7 +2374,7 @@ $('quizJump').onclick = () => $(S.quizDate === shownDay ? 'quizLock' : 'quizQs')
 $('quizBtn').onclick = () => { if (S.quizDate !== shownDay) picks = quiz.map(() => null); renderQuiz(); open('dQuiz'); };
 
 /* ---------- photo proof ---------- */
-let photoUrl = null, photoOk = null, model = null, modelLoad = null, misses = 0;
+let unreadable = null, photoUrl = null, photoOk = null, model = null, modelLoad = null, misses = 0;
 const loadScript = src => new Promise((ok, no) => {
   const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load ' + src)); document.head.append(s);
 });
@@ -2299,10 +2405,21 @@ function getModel() {
   });
   return modelLoad;
 }
-function measure(img) {
-  const ctx = $('prCanvas').getContext('2d', {willReadFrequently:true});
-  const s = Math.min(img.naturalWidth, img.naturalHeight);
-  ctx.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 224, 224);
+// Draws part of the photo for the model: a square around a point (0 to 1 each way), or the whole photo with gray edges
+function drawView(img, {x = .5, y = .5, size = 1, whole = false} = {}) {
+  const ctx = $('prCanvas').getContext('2d', {willReadFrequently:true}), W = img.naturalWidth, H = img.naturalHeight;
+  if (whole) {
+    const k = 224 / Math.max(W, H);
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, 224, 224);
+    ctx.drawImage(img, (224 - W * k) / 2, (224 - H * k) / 2, W * k, H * k);
+  } else {
+    const s = Math.min(W, H) * size, at = (v, side) => Math.max(0, Math.min(side - s, v * side - s / 2));
+    ctx.drawImage(img, at(x, W), at(y, H), s, s, 0, 0, 224, 224);
+  }
+  return ctx;
+}
+function measure(img, view) {
+  const ctx = drawView(img, view);
   const d = ctx.getImageData(0, 0, 224, 224).data, n = 224 * 224;
   let sum = 0, sq = 0, edge = 0, prev = null;
   for (let i = 0; i < d.length; i += 4) {
@@ -2313,6 +2430,8 @@ function measure(img) {
   return {mean, sd: Math.sqrt(Math.max(0, sq / n - mean * mean)), edge: edge / n};
 }
 function proofState(kind, title, body, tag) {
+  $('prSpot').hidden = true;
+  $('prDrop').ariaLabel = photoUrl ? 'Choose another photo' : null;
   $('prResult').className = 'banner ' + kind;
   $('prResult').innerHTML = `<b>${esc(title)}</b>${esc(body)}`;
   $('prTag').hidden = !tag; $('prTag').textContent = tag || '';
@@ -2331,41 +2450,62 @@ function openProof() {
   getModel();
 }
 $('chBtn').onclick = openProof;
-$('prDrop').onclick = () => $('prFile').click();
+// After a miss, a tap on the photo checks just that spot. Otherwise it opens the photo picker.
+$('prDrop').onclick = e => {
+  const img = $('prImg');
+  if (!e.detail || $('prTag').textContent !== 'No match') return $('prFile').click();
+  const r = img.getBoundingClientRect(), W = img.naturalWidth, H = img.naturalHeight, k = Math.min(r.width / W, r.height / H);
+  const x = (e.clientX - r.left - (r.width - W * k) / 2) / (W * k), y = (e.clientY - r.top - (r.height - H * k) / 2) / (H * k);
+  if (x < 0 || x > 1 || y < 0 || y > 1) return $('prFile').click();
+  const s = Math.min(W, H) * .6 * k, at = (v, side) => Math.max(0, Math.min(side * k - s, v * side * k - s / 2)), spot = $('prSpot');
+  proofState('plain', 'Looking closer…', 'This takes a moment.', 'Checking…');
+  spot.hidden = false;
+  spot.style.cssText = `width:${s}px;height:${s}px;left:${(r.width - W * k) / 2 + at(x, W)}px;top:${(r.height - H * k) / 2 + at(y, H)}px`;
+  checkPhoto({x, y});
+};
 $('prFile').onchange = e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   if (photoUrl) URL.revokeObjectURL(photoUrl);
   photoUrl = URL.createObjectURL(f); photoOk = null;
-  const img = $('prImg'), mine = photoUrl;
+  const img = $('prImg');
   $('prEmpty').hidden = true; img.hidden = false;
   proofState('plain', 'Checking your photo…', 'This takes a moment.', 'Checking…');
-  const unreadable = img.onerror = () => proofState('bad', "That file couldn't be opened", 'Choose a JPEG or PNG photo.', 'Not a photo');
-  img.onload = async () => {
-    const t0 = performance.now(); let m;
-    try { m = measure(img); } catch { return unreadable(); }
-    if (m.mean < 18) return proofState('bad', 'Too dark to check', 'The photo looks black, like the lens was covered. Take a clear photo of the item.', 'Too dark');
-    if (m.sd < 11 || m.edge < 1.8) return proofState('bad', 'Nothing to see', 'This looks like a blank wall, floor or flat surface. Take a photo of the actual item.', 'Blank surface');
-    const net = await getModel();
-    if (mine !== photoUrl) return; // a newer photo was picked
-    if (net) {
-      try {
-        const p = await net.run($('prCanvas')), ms = Math.round(performance.now() - t0);
-        if (mine !== photoUrl) return;
-        const name = k => net.names[k], pct = k => Math.round(p[k] * 100), top = p.indexOf(Math.max(...p));
-        const hit = challenge.yes.reduce((a, b) => p[b] > p[a] ? b : a), match = challenge.yes.reduce((a, k) => a + p[k], 0);
-        if (match >= .1 && !challenge.no?.includes(top)) {
-          photoOk = {label:`Image model saw "${name(hit)}" (${pct(hit)}%)`, meta:`Checked on this device in ${ms} ms`};
-          return proofState('ok', `Looks right: "${name(hit)}"`, 'Claim your points.', 'Matches');
-        }
-        misses++;
-        return proofState('warn', `That looks like "${name(top)}"`, `It doesn't match this challenge. ${challenge.hint}.${misses > 1 ? " If your photo is right and the model isn't, you can count it on your honor." : ''}`, 'No match');
-      } catch (e) { console.warn('Photo check failed', e); }
-    }
-    photoOk = {label:'Photo passed the detail check', meta:'Basic check on this device'};
-    proofState('ok', 'Photo passed the detail check', "It isn't dark or blank. The image model wasn't available to identify the item.", 'Detail OK');
-  };
+  img.onerror = unreadable = () => proofState('bad', "That file couldn't be opened", 'Choose a JPEG or PNG photo.', 'Not a photo');
+  img.onload = () => checkPhoto();
   img.src = photoUrl;
 };
+// Looks at the middle first, then the whole photo and both ends, because the item is often off to one side.
+// `tap` is the spot a student pointed at after a miss.
+async function checkPhoto(tap = null) {
+  const img = $('prImg'), mine = photoUrl, t0 = performance.now(), {yes, no = []} = challenge;
+  let m;
+  try { m = measure(img); if (m.mean < 18 || m.sd < 11 || m.edge < 1.8) m = measure(img, {whole:true}); } catch { return unreadable(); }
+  if (m.mean < 18) return proofState('bad', 'Too dark to check', 'The photo looks black, like the lens was covered. Take a clear photo of the item.', 'Too dark');
+  if (m.sd < 11 || m.edge < 1.8) return proofState('bad', 'Nothing to see', 'This looks like a blank wall, floor or flat surface. Take a photo of the actual item.', 'Blank surface');
+  const net = await getModel();
+  if (mine !== photoUrl) return; // a newer photo was picked
+  if (net) {
+    try {
+      const views = tap ? [[{...tap, size:.6}, .1], [{...tap, size:.3}, .1]] : [[{}, .1], [{whole:true}, .3], [{x:0, y:0}, .3], [{x:1, y:1}, .3]];
+      let first = null;
+      for (const [view, need] of views) {
+        drawView(img, view);
+        const p = await net.run($('prCanvas')), top = p.indexOf(Math.max(...p));
+        if (mine !== photoUrl) return;
+        first ??= net.names[top];
+        if (no.includes(top)) { if (!tap && view === views[0][0]) break; continue; } // the very thing to avoid
+        if (yes.reduce((a, k) => a + p[k], 0) < need) continue;
+        const hit = yes.reduce((a, b) => p[b] > p[a] ? b : a), name = net.names[hit];
+        photoOk = {label:`Image model saw "${name}" (${Math.round(p[hit] * 100)}%)`, meta:`Checked on this device in ${Math.round(performance.now() - t0)} ms`};
+        return proofState('ok', `Looks right: "${name}"`, 'Claim your points.', 'Matches');
+      }
+      misses++;
+      return proofState('warn', `That looks like "${first}"`, `If your item is in the photo, tap it for a closer look. ${challenge.hint}.${misses > 1 ? " If your photo is right and the model isn't, you can count it on your honor." : ''}`, 'No match');
+    } catch (e) { console.warn('Photo check failed', e); }
+  }
+  photoOk = {label:'Photo passed the detail check', meta:'Basic check on this device'};
+  proofState('ok', 'Photo passed the detail check', "It isn't dark or blank. The image model wasn't available to identify the item.", 'Detail OK');
+}
 $('prHonor').onclick = () => { photoOk = {label:'Counted on your honor', meta:"The image model didn't recognize it"}; $('prClaim').click(); };
 $('prClaim').onclick = () => {
   if (!photoOk) { $('prFile').click(); return; }

@@ -6,8 +6,8 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 
 - 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks
 - A 7-day points chart, 18 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
-- Daily photo challenge, checked on the device by an image model (the photo is never uploaded)
-- Eco facts with sources and a daily quiz: 5 of 20 questions, no repeats within 4 days
+- 12 rotating daily photo challenges, checked on the device by an image model (the photo is never uploaded)
+- 30 eco facts with sources and a daily quiz: 5 of 40 questions, no repeats within 8 days
 - 4 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align. The first 3 rounds of each pay every day.
 - Shop with 12 trees and 8 pets, 4 biomes and profile titles
 - 6 wild animals that move in as the forest gets bigger and more mixed
@@ -54,4 +54,4 @@ The standings use a free Firebase project. Until it's set up, the standings show
 
 That's all. The rules and the whole flow (sign in, save, live updates, turning sharing off) were tested against Firebase's own emulator.
 
-The web config isn't a secret; the rules decide who can write. Each browser signs in anonymously and can only edit its own row. Players appear once they've logged something, and can hide themselves in their profile. The list shows the top 300, and league totals count those 300. Display names are public and nobody checks them, so ask students to use nicknames, and delete a bad row under **Firestore > Data > players**. Points are reported by the browser, so a determined player could fake a score.
+The web config isn't a secret; the rules decide who can write. Each browser signs in anonymously and can only edit its own row. Nobody is listed until they tick **Join the shared leaderboard** in their profile, and unticking it deletes their entry. Others see a made-up nickname such as "Mossy Otter 42", never the display name or pledge, and the rules refuse any other kind of name. A league name is typed by students, so it only shows to others once 3 of its members have joined; you can delete a bad entry under **Firestore > Data > players**. The list shows the top 300, and league totals count those 300. Points are reported by the browser, so a determined player could fake a score.

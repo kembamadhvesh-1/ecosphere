@@ -195,7 +195,7 @@ const T = {
   async quizwin() {
     const src = fs.readFileSync(page, 'utf8');
     const pool = eval(src.match(/const quizPool = (\[[\s\S]*?\n\]);/)[1]);
-    ok(pool.length === 20 && pool.every((x) => x.o.length === 3 && new Set(x.o).size === 3), '20 questions');
+    ok(pool.length === 40 && pool.every((x) => x.o.length === 3 && new Set(x.o).size === 3), '40 questions');
     const p = await pg();
     await p.click('#quizBtn');
     for (let i = 0; i < 5; i++) {
@@ -220,15 +220,15 @@ const T = {
     )();
     let g = true,
       pos = [0, 0, 0];
-    for (let n = 20000; n < 20400; n += 4) {
-      const a = [0, 1, 2, 3].flatMap((k) => fn(n + k));
-      if (new Set(a.map((x) => x.q)).size !== 20) g = false;
+    for (let n = 20000; n < 20400; n += 8) {
+      const a = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => fn(n + k));
+      if (new Set(a.map((x) => x.q)).size !== 40) g = false;
       a.forEach((x) => {
         pos[x.a]++;
         if (pool.find((y) => y.q === x.q).o[0] !== x.o[x.a]) g = false;
       });
     }
-    ok(g, 'no repeats in 4 days, answers right');
+    ok(g, 'no repeats in 8 days, answers right');
     console.log('     answer spread', pos.join('/'));
   },
   async focus() {
@@ -487,7 +487,7 @@ const T = {
     };
     // one day per challenge
     const cases = {};
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 12; k++) {
       const at = new Date(Date.UTC(2026, 11, 22 + k, 17));
       const p = await pg(null, { ctx: {} });
       await p.context().clock.install({ time: at });
@@ -523,30 +523,113 @@ const T = {
         [954, 1],
         [386, 0],
       ],
+      'Walk, bike or ride': [
+        [671, 1],
+        [954, 0],
+      ],
+      'Fix or reuse it': [
+        [784, 1],
+        [294, 0],
+      ],
+      'Save paper': [
+        [917, 1],
+        [294, 0],
+      ],
+      'Notice nature': [
+        [323, 1],
+        [508, 0],
+      ],
+      'Wash cold, air-dry': [
+        [608, 1],
+        [954, 0],
+      ],
+      'Pick up litter': [
+        [412, 1],
+        [294, 0],
+      ],
+      'Use daylight': [
+        [846, 1],
+        [954, 0],
+      ],
+    };
+    // Four at a time, because the image model is heavy
+    const todo = Object.entries(plan);
+    const one = async ([ti, l]) => {
+      const p = cases[ti];
+      if (!p) return ok(false, 'no day for ' + ti);
+      await p.clock.resume();
+      await p.click('#chBtn');
+      let warned = 0;
+      for (const [i, w] of l.sort((a, b) => a[1] - b[1])) {
+        await p.setInputFiles('#prFile', dir + files[i]);
+        await p.waitForFunction(() => !/Checking/.test(document.querySelector('#prResult').innerText), null, { timeout: 60000 });
+        const r = (await p.tx('#prResult')).replace(/\n/g, ' ');
+        const good = await p.evaluate(() => document.querySelector('#prResult').classList.contains('ok'));
+        ok(good === !!w && !/detail check/.test(r), `${ti} / ${files[i].slice(10)}: ${r}`);
+        if (!w) {
+          warned++;
+          ok((await p.isVisible('#prHonor')) === warned > 1, 'honor button after ' + warned);
+        }
+      }
+      await p.click('#prClaim');
+      const s = await p.S();
+      ok(s.stats.proofs === 1 && s.proofThumb.length > 500 && (await p.tx('#chBtn')) === 'Done today', 'claimed: ' + s.proofLabel);
     };
     await Promise.all(
-      Object.entries(plan).map(async ([ti, l]) => {
-        const p = cases[ti];
-        if (!p) return ok(false, 'no day for ' + ti);
-        await p.clock.resume();
-        await p.click('#chBtn');
-        let warned = 0;
-        for (const [i, w] of l.sort((a, b) => a[1] - b[1])) {
-          await p.setInputFiles('#prFile', dir + files[i]);
-          await p.waitForFunction(() => !/Checking/.test(document.querySelector('#prResult').innerText), null, { timeout: 60000 });
-          const r = (await p.tx('#prResult')).replace(/\n/g, ' ');
-          const good = await p.evaluate(() => document.querySelector('#prResult').classList.contains('ok'));
-          ok(good === !!w && !/detail check/.test(r), `${ti} / ${files[i].slice(10)}: ${r}`);
-          if (!w) {
-            warned++;
-            ok((await p.isVisible('#prHonor')) === warned > 1, 'honor button after ' + warned);
-          }
-        }
-        await p.click('#prClaim');
-        const s = await p.S();
-        ok(s.stats.proofs === 1 && s.proofThumb.length > 500 && (await p.tx('#chBtn')) === 'Done today', 'claimed: ' + s.proofLabel);
+      Array.from({ length: 4 }, async () => {
+        while (todo.length) await one(todo.shift());
       }),
     );
+  },
+  // A right photo with the item small and off to one side: a tap on it gets it accepted
+  async phototap() {
+    const p = await pg(null, { time: new Date('2026-12-22T17:00:00Z') });
+    await p.clock.resume();
+    for (let i = 0; i < 12 && (await p.tx('#chTitle')) !== 'Compost food scraps'; i++) {
+      await p.clock.setFixedTime(new Date(Date.UTC(2026, 11, 23 + i, 17)));
+      await p.reload();
+    }
+    await p.click('#chBtn');
+    const file = fs.readdirSync(photos).find((f) => /broccoli/i.test(f));
+    const make = (w, h, size, x, y) =>
+      p.evaluate(
+        async ([src, w, h, size, x, y]) => {
+          const img = new Image();
+          img.src = src;
+          await img.decode();
+          const c = document.createElement('canvas'),
+            g = c.getContext('2d');
+          c.width = w;
+          c.height = h;
+          const s = g.createLinearGradient(0, 0, w, h);
+          s.addColorStop(0, '#d8c9b0');
+          s.addColorStop(1, '#6b5a45');
+          g.fillStyle = s;
+          g.fillRect(0, 0, w, h);
+          for (let i = 0; i < 1500; i++) {
+            g.fillStyle = `rgba(${i % 2 ? '255,255,255' : '40,30,20'},.25)`;
+            g.fillRect((i * 397) % w, (i * 211) % h, 22, 5);
+          }
+          g.drawImage(img, x, y, size, (size * img.naturalHeight) / img.naturalWidth);
+          return c.toDataURL('image/png').split(',')[1];
+        },
+        ['data:image/jpeg;base64,' + fs.readFileSync(path.join(photos, file)).toString('base64'), w, h, size, x, y],
+      );
+    const pick = async (data) => {
+      await p.setInputFiles('#prFile', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(data, 'base64') });
+      await p.waitForFunction(() => !/Checking|Waiting/.test(document.querySelector('#prResult').innerText), null, { timeout: 60000 });
+    };
+    await pick(await make(1600, 900, 170, 1000, 640));
+    ok(/tap it/.test(await p.tx('#prResult')), 'a tiny item is missed, and it says what to do: ' + (await p.tx('#prResult')).split('\n')[0]);
+    const r = await p.locator('#prImg').boundingBox(),
+      k = Math.min(r.width / 1600, r.height / 900);
+    await p.mouse.click(r.x + (r.width - 1600 * k) / 2 + 1085 * k, r.y + (r.height - 900 * k) / 2 + 700 * k);
+    await p.waitForTimeout(100);
+    await p.screenshot({ path: path.join(os.tmpdir(), 'eco-tap.png') });
+    await p.waitForFunction(() => !/Looking/.test(document.querySelector('#prResult').innerText), null, { timeout: 60000 });
+    ok(/Looks right/.test(await p.tx('#prResult')), 'after a tap: ' + (await p.tx('#prResult')).replace(/\n/g, ' '));
+    await pick(await make(1600, 900, 620, 960, 200));
+    ok(await p.evaluate(() => document.querySelector('#prResult').classList.contains('ok')), 'an item on the right side is found without a tap');
   },
   async wild() {
     const p = await pg({
@@ -837,28 +920,33 @@ const T = {
         ? 'export const initializeApp=()=>({})'
         : u.includes('auth')
           ? 'export const getAuth=()=>({});export const signInAnonymously=async()=>({user:{uid:"me"}})'
-          : `export const getFirestore=()=>({}),query=(...a)=>a,collection=()=>0,orderBy=()=>0,limit=()=>0,doc=(d,...p)=>p.join('/'),serverTimestamp=()=>'TS';export const setDoc=async(d,v)=>{(window.W??=[]).push(v)};export const onSnapshot=(q,f)=>setTimeout(()=>f({docs:[{id:'a',data:()=>({name:'<img src=x>',avatar:'constructor',title:'Eco Explorer',league:'__proto__',pts:500,level:5,trees:4})},{id:'me',data:()=>({name:'dup',pts:1})}]}),50)`;
+          : `export const getFirestore=()=>({}),query=(...a)=>a,collection=()=>0,orderBy=()=>0,limit=()=>0,doc=(d,...p)=>p.join('/'),serverTimestamp=()=>'TS';export const setDoc=async(d,v)=>{(window.W??=[]).push(v)};export const deleteDoc=async d=>{window.D=d};export const onSnapshot=(q,f)=>setTimeout(()=>f({docs:[{id:'a',data:()=>({name:'<img src=x>',avatar:'constructor',title:'Eco Explorer',league:'__proto__',pts:500,level:5,trees:4})},{id:'me',data:()=>({name:'dup',pts:1})}]}),50)`;
       r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: js });
     });
     const p = await c.newPage();
     await p.goto(U);
-    await p.waitForFunction(() => document.querySelector('#rank').innerText.includes('#2'));
+    await p.waitForFunction(() => document.querySelector('#rank').innerText.includes('Rank #'));
     ok(
       (await p.innerText('#ranksTop')).includes('<img src=x>') && !(await p.locator('#ranksTop img').count()),
       "other players' names are shown as plain text",
     );
     await p.click('[data-h="1"]');
+    await p.waitForTimeout(1800);
+    ok(!(await p.evaluate(() => window.W)), 'nothing is sent before joining');
+    await p.click('#allRanksBtn');
+    await p.click('#leagueEdit');
+    const nick = await p.innerText('#pNick');
+    await p.check('#pShare');
+    await p.click('#pSave');
     await p.waitForFunction(() => window.W?.at(-1)?.pts === 15);
-    ok(true, 'points are sent');
+    ok(/^\w+ \w+ \d\d$/.test(nick) && (await p.evaluate(() => window.W.at(-1).name)) === nick, 'joining sends points under a nickname: ' + nick);
+    await p.click('#meBtn');
+    await p.uncheck('#pShare');
+    await p.click('#pSave');
+    await p.waitForFunction(() => window.D === 'players/me');
+    ok(true, 'leaving deletes the entry');
     ok(await p.evaluate(() => ({}).pts === undefined), 'an odd league name is harmless');
-    ok(
-      await p.evaluate(
-        () =>
-          !document.querySelector('#pShareWrap').matches('[hidden]') ||
-          (document.querySelector('#meBtn').click(), !document.querySelector('#pShareWrap').hidden),
-      ),
-      'sharing can be turned off',
-    );
+    await c.close();
   },
   async access() {
     const axe = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -944,7 +1032,7 @@ const T = {
   },
 };
 // 6 tests at a time, each in its own browser window
-const queue = Object.keys(T).filter((k) => (only ? only.split(',').includes(k) : k !== 'photo' || photos));
+const queue = Object.keys(T).filter((k) => (only ? only.split(',').includes(k) : !k.startsWith('photo') || photos));
 if (!photos && !only) console.log('skip photo (set PHOTOS to a folder of sample photos)');
 await Promise.all(
   Array.from({ length: 6 }, async () => {

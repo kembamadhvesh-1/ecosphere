@@ -1,6 +1,6 @@
 # Tests
 
-These open the app in Chromium and check habits, undo, levels, old and damaged saves, midnight, time zones, fast taps, the quiz, shop, backups, wildlife, all 4 games, offline mode, updates, the leaderboard (with a stand-in for Firebase), keyboard-only play, accessibility and screen widths from 320 to 1440 px.
+These open the app in Chromium and check habits, undo, levels, old and damaged saves, midnight, time zones, fast taps, the quiz, daily challenges, shop, backups, wildlife, all 4 games, offline mode, updates, the leaderboard (with a stand-in for Firebase), keyboard-only play, accessibility and screen widths from 320 to 1440 px.
 
 ```
 cd tests
