@@ -1241,7 +1241,8 @@ function levelUp() {
       $('mArt').innerHTML = trees[tree].svg;
       $('mT').textContent = `New title: ${t.title}`;
       $('mSub').textContent = `Unlocked at level ${t.level}.` + (b ? ` The ${biomes[b].name.toLowerCase()} biome is open too.` : '') + ' It is now on your profile.';
-      open('dMile'); boom();
+      // Waits its turn if a game, the shop or anything else is open
+      (function show() { if (document.querySelector('dialog[open]')) return setTimeout(show, 800); open('dMile'); boom(); })();
     }, 2600)};
   }
 }
@@ -1347,7 +1348,7 @@ function render() {
     const s = b.querySelector('small'); s.dataset.full ||= s.textContent; s.textContent = s.dataset.full + (topText(b.dataset.game) ? `. Best: ${topText(b.dataset.game)}` : ''); });
   renderForest(); renderRanks();
   $('life').textContent = S.lifetime.toLocaleString('en-US'); $('treesN').textContent = S.trees.length;
-  $('pid').textContent = `Profile ID ${S.id}` + (canSave ? '' : ' · not saving');
+  $('unsaved').hidden = canSave;
   if ($('dShop').open) renderShop();
 }
 
@@ -1394,6 +1395,7 @@ function renderHabits() {
   $('lateBtn').textContent = late ? 'Back to today' : 'Log yesterday';
   $('editBtn').hidden = late || !S.lifetime; $('editBtn').textContent = editing ? 'Done' : 'Edit list';
   $('editBtn').classList.toggle('go', editing);
+  $('findBtn').hidden = late || !editing && (S.pins.length > 0 || S.lifetime >= 500);
 }
 const habitOf = b => habits[b.dataset.h] || allHabits().find(h => h[2] === b.dataset.h);
 $('lateBtn').onclick = () => { late = !late; renderHabits(); };
@@ -1462,6 +1464,49 @@ if ('IntersectionObserver' in window) {
   }, {rootMargin:'-64px 0px 0px'});
   watch.observe($('xp')); watch.observe($('habits'));
 }
+
+/* ---------- habit finder ---------- */
+// Answers go from the most room to change to the least. Each one points at the habit it would help with.
+const finder = [
+  ['bike', 'How do you usually get to school?', ['By car', 'By bus or a shared ride', 'I walk or bike']],
+  ['carrot', 'How often do you eat meat?', ['At most meals', 'At some meals', 'Rarely or never']],
+  ['shower-head', 'How long is a normal shower?', ['More than 10 minutes', '5 to 10 minutes', 'Less than 5 minutes']],
+  ['shirt', 'Where do most of your clothes come from?', ['They\'re bought new', 'Some new, some used', 'Used, or handed down']],
+  ['sprout', 'Where do food scraps go at home?', ['In the trash', 'Some get composted', 'In the compost']],
+  ['glass-water', 'What do you drink water from when you\'re out?', ['Plastic bottles', 'It depends on the day', 'My own bottle']],
+  ['lightbulb', 'You leave your room. Are the lights still on?', ['Most of the time', 'Sometimes', 'Almost never']]
+];
+let fAt = 0, fiPicks = [], fiFound = [];
+const habitBy = id => habits.find(h => h[2] === id);
+function drawFind() {
+  const x = finder[fAt], done = !x;
+  $('fiMeta').hidden = $('fiBar').hidden = $('fiQ').hidden = done; $('fiEnd').hidden = $('fiFoot').hidden = !done;
+  $('fiBack').hidden = !fAt; $('fiBar').firstElementChild.style.transform = `scaleX(${fAt / finder.length})`;
+  if (!done) {
+    $('fiNum').textContent = `Question ${fAt + 1} of ${finder.length}`;
+    $('fiQ').innerHTML = `<p id="fiAsk" tabindex="-1">${x[1]}</p>` + x[2].map((o, i) => `<button type="button" data-a="${i}"${fiPicks[fAt] === undefined ? '' : ` aria-pressed="${fiPicks[fAt] === i}"`}><span>${o}</span></button>`).join('');
+    return;
+  }
+  const room = finder.map(([id], i) => [id, 2 - fiPicks[i]]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).map(r => r[0]);
+  fiFound = [...room, 'flower-2', 'trash-2', 'package'].slice(0, 3);
+  $('fiSays').textContent = room.length > 2 ? 'These three have the most room to change for you.' : room.length ? 'You already do most of these. Work on what\'s left, and try something new.' : 'You already do all seven. Here are three more to try.';
+  $('fiList').innerHTML = fiFound.map(id => { const [n, p, , m] = habitBy(id); return `<li class="k-${kinds[id]}"><span class="tile">${ic(id)}</span><span><b>${n}</b><small>${m}</small></span><span class="pts">+${p}</span></li>`; }).join('');
+  $('fiGoalL').hidden = !!goalNow(); $('fiGoalT').textContent = `Set a goal too: ${habitBy(fiFound[0])[0].toLowerCase()} on 3 days this week, for 5 coins`;
+  $('fiSays').focus({preventScroll:true});
+}
+function startFind() { fAt = 0; fiPicks = []; $('fiGoal').checked = true; drawFind(); }
+$('fiQ').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  fiPicks[fAt++] = +b.dataset.a; drawFind(); if (finder[fAt]) $('fiAsk').focus({preventScroll:true});
+});
+$('fiBack').onclick = () => { fAt--; drawFind(); $('fiAsk').focus({preventScroll:true}); };
+$('fiAgain').onclick = () => { startFind(); $('fiAsk').focus({preventScroll:true}); };
+$('findBtn').onclick = () => { startFind(); open('dFind'); };
+$('fiUse').onclick = () => {
+  if (!goalNow() && $('fiGoal').checked) S.goal = {h:fiFound[0], n:3, from:S.goal ? S.goal.from : dayStr(), off:false, paid:!!S.goal && S.goal.paid};
+  S.pins = [...fiFound]; showAll = editing = false;
+  $('dFind').close(); save(); render(); toast('Your three are first on the list now');
+};
 
 /* ---------- pages ---------- */
 // Each page has its own address (#forest), so the back button, a reload and a shared link all work
@@ -1539,8 +1584,8 @@ function firstTour() {
 /* ---------- week + badges ---------- */
 let weekPick = 6; // 0 = six days ago, 6 = today
 const lastWeek = () => Array.from({length:7}, (_, i) => { const d = daysAgo(6 - i); return {d, log:S.log[dayStr(d)] || {pts:0, h:{}, g:{}, x:[]}}; });
-function impact() {
-  const h = id => S.stats.habits[id] || 0, few = n => (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)).toLocaleString('en-US');
+function impact(counts = S.stats.habits) {
+  const h = id => counts[id] || 0, few = n => (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)).toLocaleString('en-US');
   return [
     ['water saved', h('droplet') * 4 + h('shower-head') * 2.5, 'gal'],
     ['CO₂ avoided', h('bike') * .9 + h('carrot') * 3, 'lbs'],
@@ -1769,6 +1814,7 @@ function renderCal() {
     b.setAttribute('aria-pressed', k === calPick);
     b.setAttribute('aria-label', `${dayOf(k).toLocaleDateString('en-US', {month:'long', day:'numeric'})}, ${pts ? `${pts} points` : 'no points'}${note ? ', has a note' : ''}`);
   }
+  $('calPic').hidden = !active;
   $('calSum').textContent = `${active} active day${active === 1 ? '' : 's'}. Stronger green means more points.`;
   const log = S.log[calPick], what = log && didOn(log);
   $('dayT').textContent = calPick === t ? 'Today' : dayOf(calPick).toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'});
@@ -1967,16 +2013,48 @@ async function forestPicture() {
     return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('no picture')), 'image/png'));
   } finally { URL.revokeObjectURL(url); }
 }
-$('picBtn').onclick = async () => {
-  $('picBtn').disabled = true;
+// A month as a picture: the calendar, the totals and the habits logged most. Notes are left out.
+async function monthPicture() {
+  const first = calMonth || monthOf(calPick), y = first.getFullYear(), m = first.getMonth(), days = new Date(y, m + 1, 0).getDate(), t = dayStr();
+  const counts = {}, logs = Array.from({length:days}, (_, i) => S.log[dayStr(new Date(y, m, i + 1))]);
+  for (const log of logs) if (log) for (const h in log.h) counts[h] = (counts[h] || 0) + log.h[h];
+  const pts = logs.reduce((a, l) => a + (l ? l.pts : 0), 0), active = logs.filter(l => l && l.pts).length;
+  const most = allHabits().filter(h => counts[h[2]]).sort((a, b) => counts[b[2]] - counts[a[2]]).slice(0, 3).map(h => `${h[0]} ×${counts[h[2]]}`), did = impact(counts).map(([what, n]) => `${n} ${what}`);
+  const lines = [['Most often', most], ['Estimated savings', did]].filter(l => l[1].length), top = 268 + Math.ceil((first.getDay() + days) / 7) * 88;
+  const c = document.createElement('canvas'), x = c.getContext('2d'), W = 1080, H = top + 150 + lines.length * 112, L = 72; c.width = W; c.height = H;
+  const text = (s, px, py, font, color, align = 'left', max) => { x.font = font; x.fillStyle = color; x.textAlign = align; x.fillText(s, px, py, max); };
+  const box = (px, py, w, h, r, color) => { x.fillStyle = color; x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.fill(); };
+  const big = '800 {}px Gabarito, sans-serif', small = '500 {}px Figtree, sans-serif', at = (f, n) => f.replace('{}', n), white = '#fff', soft = '#b9d6c4', gold = '#ffc93c';
+  x.fillStyle = '#0f3d2a'; x.fillRect(0, 0, W, H);
+  text(first.toLocaleDateString('en-US', {month:'long', year:'numeric'}), L, 142, at(big, 84), white);
+  'SMTWTFS'.split('').forEach((d, i) => text(d, L + i * 136 + 60, 208, at(small, 28), soft, 'center'));
+  for (let d = 1; d <= days; d++) {
+    const k = dayStr(new Date(y, m, d)), log = logs[d - 1], at0 = first.getDay() + d - 1, px = L + at0 % 7 * 136, py = 228 + Math.floor(at0 / 7) * 88, s = shade(log ? log.pts : 0);
+    box(px, py, 120, 74, 18, ['#184c36', '#3f8f56', '#6cc06f', '#b4ec94'][s]);
+    text(d, px + 60, py + 48, at(big, 32), s > 1 ? '#0f3d2a' : k > t ? '#6d9a82' : white, 'center');
+  }
+  [[active, active === 1 ? 'active day' : 'active days'], [sum(counts), 'habits logged'], [pts, 'points']].forEach(([n, what], i) => {
+    text(n.toLocaleString('en-US'), L + i * 316, top + 62, at(big, 76), gold); text(what, L + i * 316, top + 106, at(small, 32), soft);
+  });
+  let line = top + 180;
+  for (const [title, list] of lines) {
+    text(title, L, line, at(big, 36), white); text(list.join('  ·  '), L, line + 46, at(small, 32), soft, 'left', W - L * 2); line += 112;
+  }
+  text('EcoSphere', W - L, 142, at(big, 40), gold, 'right');
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('no picture')), 'image/png'));
+}
+$('picBtn').onclick = () => savePicture($('picBtn'), forestPicture, `my-forest-${dayStr()}.png`);
+$('calPic').onclick = () => savePicture($('calPic'), monthPicture, `my-month-${dayStr(calMonth || monthOf(calPick)).slice(0, 7)}.png`);
+async function savePicture(btn, make, name) {
+  btn.disabled = true;
   try {
-    const file = new File([await forestPicture()], `my-forest-${dayStr()}.png`, {type:'image/png'});
+    const file = new File([await make()], name, {type:'image/png'});
     // iPads and phones open the share sheet, which has Save Image. Computers download it.
     if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files:[file]})) await navigator.share({files:[file]});
     else { download(file, file.name); toast('Picture saved to your downloads'); }
   } catch (e) { if (e.name !== 'AbortError') { console.warn('Picture failed', e); toast("The picture couldn't be made in this browser"); } }
-  $('picBtn').disabled = false;
-};
+  btn.disabled = false;
+}
 
 /* ---------- shop ---------- */
 function renderShop() {

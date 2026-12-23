@@ -17,6 +17,8 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - 35 eco facts with sources and a daily quiz: 5 of 45 questions, no repeats within 9 days
 - Quiz practice with spaced repetition: missed questions come back sooner, and one counts as learned once it's been right on two different days
 - 5 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align, Footprint face-off. The first 3 rounds of each pay every day.
+- Habit finder: 7 questions that pick 3 habits with the most room to change
+- A picture of any month to save or share (notes are left out)
 - A shower timer that chimes with a minute left and can log the habit when you beat your goal
 - Sounds, off until they're turned on in the profile
 - Shop with 12 trees, 8 pets and 8 extras for looks (pond, bench, wind turbine and more), 4 biomes and profile titles

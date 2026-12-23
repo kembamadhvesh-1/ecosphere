@@ -291,6 +291,16 @@ const T = {
     s = await p.S();
     ok(s.level === 5 && s.points === 10, 'survives reload');
   },
+  async title() {
+    const p = await pg({ lifetime: 390, level: 4, points: 95, trees: ['oak', 'oak', 'oak'], badges: ['first'] });
+    await p.click('[data-h="0"]');
+    await p.click('#shopBtn');
+    await p.waitForTimeout(3300);
+    ok(await p.isHidden('#dMile'), 'a new title waits while the shop is open');
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('#dMile[open]', { timeout: 3000 });
+    ok(/New title/.test(await p.tx('#mT')), 'and shows after it');
+  },
   async old() {
     const p = await pg({
       points: 30,
@@ -733,6 +743,66 @@ const T = {
     ok(!bad, '40 more puzzles can all be solved');
     await p.keyboard.press('Escape');
     ok((await p.locator('[data-game="pipe"] .pay').innerText()) === 'Practice only', 'card says practice');
+  },
+  async finder() {
+    const p = await pg({}, { time: new Date(2026, 6, 10, 16) });
+    const answer = async list => {
+      for (const a of list) await p.click(`#fiQ [data-a="${a}"]`);
+    };
+    const picks = () => p.locator('#fiList b').allTextContents();
+    await p.click('#findBtn');
+    await answer([2, 1]);
+    await p.click('#fiBack');
+    ok((await p.locator('#fiQ [aria-pressed=true]').textContent()) === 'At some meals', 'back shows the last answer');
+    await answer([2, 0, 2, 1, 2, 0]);
+    ok((await picks()).join() === 'Shorter shower,Lights off,Composted', 'most room first: ' + (await picks()));
+    await p.click('#fiAgain');
+    await answer([2, 2, 2, 2, 2, 2, 2]);
+    ok(/already do all seven/.test(await p.tx('#fiSays')) && (await picks()).join() === 'Planted flowers,Picked up litter,Reused packaging', 'something new to try');
+    await p.click('#fiAgain');
+    await answer([0, 2, 0, 2, 2, 2, 2]);
+    ok(/already do most/.test(await p.tx('#fiSays')) && (await picks()).join() === 'Walked or biked,Shorter shower,Planted flowers', 'fills up to 3');
+    await p.click('#fiUse');
+    let s = await p.S();
+    ok(s.pins.join() === 'bike,shower-head,flower-2' && s.goal.h === 'bike' && s.goal.n === 3 && s.goal.from === '2026-07-10', 'sets favorites and a goal');
+    ok((await p.locator('#habits [data-h]:visible').count()) === 3 && (await p.isHidden('#findBtn')), 'the rest fold away');
+    await p.click('[data-h="1"]');
+    await p.click('#editBtn');
+    await p.click('#findBtn');
+    await answer([0, 0, 0, 0, 0, 0, 0]);
+    ok(await p.isHidden('#fiGoalL'), 'keeps the goal that is running');
+    await p.click('#fiUse');
+    s = await p.S();
+    ok(s.goal.h === 'bike' && s.pins.join() === 'bike,carrot,shower-head', 'new favorites only');
+  },
+  async month() {
+    const d = (day, h, pts, n) => [`2026-0${day}`, { pts, h, g: {}, x: [], ...(n ? { n } : {}) }];
+    const log = Object.fromEntries([d('6-03', { bike: 2 }, 30), d('7-01', { recycle: 1 }, 10), d('7-08', { bike: 1, droplet: 2 }, 95, 'secret note')]);
+    const p = await pg({ lifetime: 135, log, badges: ['first'] }, { time: new Date(2026, 6, 10, 16) });
+    await p.evaluate(() => {
+      window.said = [];
+      const real = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (t, ...a) {
+        window.said.push(String(t));
+        return real.call(this, t, ...a);
+      };
+    });
+    const get = async () => {
+      await p.evaluate(() => { window.said = []; });
+      const [file] = await Promise.all([p.waitForEvent('download'), p.click('#calPic')]);
+      return [file.suggestedFilename(), await p.evaluate(() => window.said)];
+    };
+    let [name, said] = await get();
+    ok(name === 'my-month-2026-07.png' && said[0] === 'July 2026', name);
+    ok(said.includes('2') && said.includes('4') && said.includes('105'), 'totals');
+    ok(said.some(t => t.startsWith('Saved water ×2')) && said.some(t => /^8 gal water saved  ·  0\.9 lbs CO₂ avoided$/.test(t)), said.slice(-6).join(' | '));
+    ok(!said.some(t => /secret/.test(t)), 'notes stay out');
+    await p.click('#calPrev');
+    [name, said] = await get();
+    ok(name === 'my-month-2026-06.png' && said[0] === 'June 2026' && said.includes('Walked or biked ×2'), 'the month before');
+    const q = await pg({}, { time: new Date(2026, 6, 10, 16) });
+    await q.go('progress');
+    ok(await q.isHidden('#calPic'), 'no picture of an empty month');
   },
   async shower() {
     const p = await pg({ lifetime: 10, badges: ['first'], shower: 4 }, { time: new Date(2026, 6, 10, 16) });
@@ -1309,6 +1379,7 @@ const T = {
       s.points < 100 && s.level < 20 && s.trees.length < 12 && s.activeTree === 'oak' && s.coins < 200,
       'tampered backup is cleaned: level ' + s.level,
     );
+    await r.click('#dMile[open] [data-close]'); // the points in it reach a new title
     await r.click('#allRanksBtn');
     await r.click('#dRanks [data-lb="leagues"]');
     await r.keyboard.press('Escape');
@@ -1743,6 +1814,7 @@ const T = {
           '#remBtn',
           '#codeBtn',
           '#showerBtn',
+          '#findBtn',
           '#aboutBtn',
           '#tourBtn',
           '#shopBtn',
