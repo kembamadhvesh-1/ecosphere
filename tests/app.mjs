@@ -1210,6 +1210,64 @@ const T = {
     await p.emulateMedia({ media: 'screen' });
     ok(!(await p.isVisible('#report')), 'report stays hidden on screen');
   },
+  async calendar() {
+    const p = await pg(
+      {
+        lifetime: 900,
+        badges: ['first'],
+        log: {
+          '2026-07-11': { pts: 90, h: { recycle: 3 } },
+          '2026-07-10': { pts: 15, h: { bike: 1 }, n: '<b>Rode to school</b>' },
+          '2025-09-30': { pts: 45, h: { bike: 3 } },
+          '2024-01-01': { pts: 45, h: { bike: 3 } },
+        },
+      },
+      { time: new Date('2026-07-11T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } },
+    );
+    await p.go('progress');
+    ok((await p.tx('#calT')) === 'July 2026' && (await p.locator('#calDays button').count()) === 31 && (await p.locator('#calDays > *').count()) === 34, 'July starts on a Wednesday');
+    ok((await p.locator('#calDays .s3').count()) === 1 && (await p.locator('#calDays .s1.noted').count()) === 1 && /2 active days/.test(await p.tx('#calSum')), 'more points, stronger green');
+    ok(await p.isDisabled('[data-day="2026-07-12"]'), 'days to come are off');
+    await p.click('[data-day="2026-07-10"]');
+    ok(/Friday, Jul 10/.test(await p.tx('#dayT')) && (await p.tx('#dayPts')) === '15 points' && (await p.inputValue('#dayNote')) === '<b>Rode to school</b>', 'a tap shows the day and its note');
+    await p.click('[data-day="2026-07-09"]');
+    await p.fill('#dayNote', '  Rained all day  ');
+    await p.click('[data-day="2026-07-11"]');
+    let s = await p.S();
+    ok(s.log['2026-07-09'].n === 'Rained all day' && s.lifetime === 900 && (await p.inputValue('#dayNote')) === '', 'a note saves on leaving the box, on the right day');
+    await p.click('[data-day="2026-07-09"]');
+    await p.fill('#dayNote', '');
+    await p.locator('#dayNote').blur();
+    ok(!('n' in (await p.S()).log['2026-07-09']), 'an empty note is removed');
+    await p.evaluate(() => (window.print = () => {}));
+    await p.click('#printBtn');
+    ok((await p.locator('#report').textContent()).includes('<b>Rode to school</b>'), 'notes go on the weekly report, as plain text');
+    ok(await p.isDisabled('#calNext'), 'no next month yet');
+    for (let i = 0; i < 10; i++) await p.click('#calPrev');
+    ok((await p.tx('#calT')) === 'September 2025' && (await p.isDisabled('#calPrev')), 'goes back over a school year, to the first day logged');
+    ok(!(await p.S()).log['2024-01-01'], 'days over 400 days old are dropped');
+  },
+  async reminder() {
+    const p = await pg(null, { time: new Date('2026-07-11T17:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } });
+    await p.click('#remBtn');
+    ok((await p.getAttribute('#remGoogle', 'href')).includes('20260712T160000'), '4 PM has passed, so it starts tomorrow');
+    await p.fill('#remTime', '19:58');
+    ok(/20260711T195800%2F20260711T195900&recur=RRULE%3AFREQ%3DDAILY/.test(await p.getAttribute('#remGoogle', 'href')), 'Google Calendar gets the time');
+    const [d] = await Promise.all([p.waitForEvent('download'), p.click('#remFile')]),
+      ics = fs.readFileSync(await d.path(), 'utf8');
+    ok(d.suggestedFilename() === 'ecosphere-reminder.ics' && /DTSTART:20260711T195800\r\n/.test(ics) && /RRULE:FREQ=DAILY/.test(ics) && /BEGIN:VALARM/.test(ics), 'the file repeats daily with an alert');
+  },
+  async picture() {
+    for (const [name, st] of [
+      ['full', { lifetime: 900, level: 20, trees: Array.from({ length: 40 }, (_, i) => ['oak', 'birch', 'sakura', 'mangrove'][i % 4]), pets: ['bee', 'frog'] }],
+      ['empty', null],
+    ]) {
+      const p = await pg(st);
+      const [d] = await Promise.all([p.waitForEvent('download'), p.click('#picBtn')]);
+      const head = fs.readFileSync(await d.path());
+      ok(head.subarray(1, 4).toString() === 'PNG' && head.readUInt32BE(16) === 1600 && head.length > 20000, `${name} forest: a ${head.readUInt32BE(16)} px picture, ${Math.round(head.length / 1000)} KB`);
+    }
+  },
   async impact() {
     const p = await pg({
       points: 5,
@@ -1417,6 +1475,7 @@ const T = {
           '#meBtn',
           '#goalBtn',
           '.habit.add',
+          '#remBtn',
           '#aboutBtn',
           '#tourBtn',
           '#shopBtn',

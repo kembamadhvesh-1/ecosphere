@@ -10,6 +10,9 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - Up to 4 habits of your own (5 points each), favorites that come first, and **Log yesterday** for a day you forgot, which also repairs the streak
 - A weekly goal: one habit on 2 to 7 days, for 5 coins
 - A points chart for the last 7 days or 8 weeks, 21 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
+- A calendar of the past 400 days with a note for each day, which also goes on the weekly report
+- A daily reminder through Google, Apple or Outlook Calendar
+- **Save picture** makes an image of the forest to share, without a name on it
 - 12 rotating daily photo challenges, checked on the device by an image model (the photo is never uploaded)
 - 30 eco facts with sources and a daily quiz: 5 of 40 questions, no repeats within 8 days
 - 4 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align. The first 3 rounds of each pay every day.

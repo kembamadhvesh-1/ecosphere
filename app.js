@@ -876,7 +876,7 @@ const leagueText = v => String(v).replace(/[^\p{L}\d .&'-]/gu, '').replace(/^[ .
 // It stays in this browser: it's never sent and never goes into a backup.
 const AGE = 13;
 const ageOk = (s = S) => s.age === 'ok' || !!s.age && s.age <= dayStr().slice(0, 7);
-const LOG_DAYS = 60;
+const LOG_DAYS = 400, NOTE = 140; // days kept for the calendar, and letters in a day's note
 const count = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(Number(v)) || 0));
 const tally = o => o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).slice(0, 60).map(([k, v]) => [k, count(v)])) : {};
 // Reads saved data or a backup file. Anything missing or odd falls back to a safe value.
@@ -911,7 +911,7 @@ function clean(d) {
   s.log = {};
   const cutoff = dayStr(daysAgo(LOG_DAYS));
   if (d.log && typeof d.log === 'object') for (const [k, v] of Object.entries(d.log))
-    if (aDay(k) && k > cutoff && v) s.log[k] = {pts:count(v.pts), h:tally(v.h), g:tally(v.g), x:Array.isArray(v.x) ? v.x.slice(0, 4).map(x => String(x).slice(0, 20)) : []};
+    if (aDay(k) && k > cutoff && v) s.log[k] = {pts:count(v.pts), h:tally(v.h), g:tally(v.g), x:Array.isArray(v.x) ? v.x.slice(0, 4).map(x => String(x).slice(0, 20)) : [], ...(typeof v.n === 'string' && v.n.trim() ? {n:v.n.trim().slice(0, NOTE)} : {})};
   const g = d.goal, gn = g && count(g.n);
   s.goal = g && allHabits(s).some(h => h[2] === g.h) && gn > 1 && gn < 8 && aDay(g.from) ? {h:g.h, n:gn, from:g.from, off:g.off === true, paid:g.paid === true} : null;
   const st = d.stats || {};
@@ -1038,6 +1038,10 @@ function toast(msg, big = false, action = null) {
   while ($('toasts').children.length > 3) $('toasts').firstElementChild.remove();
   setTimeout(() => t.remove(), action ? 6000 : 3200);
   return t;
+}
+function download(blob, name) {
+  const a = document.createElement('a'), url = URL.createObjectURL(blob);
+  a.href = url; a.download = name; layer().append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 const open = id => { const d = $(id); if (!d.open) d.showModal(); };
 document.querySelectorAll('dialog').forEach(d => {
@@ -1190,6 +1194,7 @@ function gameOver(g, pts, coin, label) {
 let shownDay = dayStr();
 function newDay() {
   if (shownDay === dayStr() || document.querySelector('dialog[open]')) return;
+  if (calPick === shownDay) calPick = dayStr();
   shownDay = dayStr(); challenge = pickChallenge(); quiz = dailyQuiz(); picks = quiz.map(() => null); weekPick = byWeek ? 7 : 6; late = false; render();
 }
 setInterval(newDay, 30000);
@@ -1255,7 +1260,7 @@ function render() {
   $('quizBadge').className = 'pay' + (!qd || S.quizScore === 5 ? '' : ' plain');
   // the rest
   $('fTree').innerHTML = svg; $('fPts').textContent = `${points} / 100 pts`; $('fBar').style.transform = `scaleX(${points / 100})`;
-  renderHabits(); renderGoal(); renderWeek(); renderBadges();
+  renderHabits(); renderGoal(); renderWeek(); renderCal(); renderBadges();
   document.querySelectorAll('[data-game]').forEach(b => { const p = b.querySelector('.pay'); p.dataset.full ||= p.textContent; const on = paidLeft(b.dataset.game); p.textContent = on ? p.dataset.full : 'Practice only'; p.classList.toggle('plain', !on);
     const s = b.querySelector('small'); s.dataset.full ||= s.textContent; s.textContent = s.dataset.full + (topText(b.dataset.game) ? `. Best: ${topText(b.dataset.game)}` : ''); });
   renderForest(); renderRanks();
@@ -1502,7 +1507,7 @@ $('printBtn').onclick = () => {
   const goal = goalNow(), days = lastWeek(), date = d => d.toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'}), total = days.reduce((a, x) => a + x.log.pts, 0);
   $('report').innerHTML = `<h1>EcoSphere weekly report</h1>
     <p><b>${esc(S.name)}</b>${S.league ? `, ${esc(S.league)}` : ''}<br>${date(days[0].d)} to ${date(days[6].d)}</p>
-    <table><tr><th>Day</th><th>What I did</th><th>Points</th></tr>${days.map(({d, log}) => `<tr><td>${date(d)}</td><td>${esc(didOn(log)) || 'Nothing logged'}</td><td>${log.pts}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td><b>${total}</b></td></tr></table>
+    <table><tr><th>Day</th><th>What I did</th><th>Points</th></tr>${days.map(({d, log}) => `<tr><td>${date(d)}</td><td>${esc(didOn(log)) || 'Nothing logged'}${log.n ? `<br><i>${esc(log.n)}</i>` : ''}</td><td>${log.pts}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td><b>${total}</b></td></tr></table>
     <h2>Since I started</h2><p>${[`${sum(S.stats.habits)} habits logged`, `${S.trees.length} trees`, `best streak ${S.stats.best} days`, `${S.badges.length} badges`, ...impact().map(([what, n]) => `${n} ${what}`)].join(', ')}</p>
     ${goal ? `<h2>My goal this week</h2><p>${esc(goal.name)} on ${goal.n} days: ${goal.done} of ${goal.n} so far</p>` : ''}
     ${S.bio ? `<h2>My pledge</h2><p>${esc(S.bio)}</p>` : ''}
@@ -1515,6 +1520,69 @@ $('aboutBtn').onclick = () => {
   open('dAbout');
 };
 $('week').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { weekPick = +b.dataset.d; renderWeek(); } });
+/* ---------- calendar and day notes ---------- */
+let calPick = dayStr(), calMonth = null; // the open day, and the first of the month on show (null: the open day's month)
+const monthOf = s => { const d = dayOf(s); d.setDate(1); return d; };
+const shade = pts => pts >= 80 ? 3 : pts >= 40 ? 2 : pts ? 1 : 0;
+function renderCal() {
+  const first = calMonth || monthOf(calPick), y = first.getFullYear(), m = first.getMonth(), t = dayStr(), days = new Date(y, m + 1, 0).getDate();
+  const logged = Object.keys(S.log).filter(k => S.log[k].pts || S.log[k].n).sort(), key = d => dayStr(new Date(y, m, d));
+  $('calT').textContent = first.toLocaleDateString('en-US', {month:'long', year:'numeric'});
+  $('calPrev').disabled = key(1) <= (logged[0] || t); $('calNext').disabled = key(days) >= t;
+  let active = 0;
+  // The buttons stay in place while a month is open, because leaving the note box saves and redraws in the middle of the next tap
+  if ($('calDays').dataset.month !== key(1)) {
+    $('calDays').dataset.month = key(1);
+    $('calDays').innerHTML = '<span></span>'.repeat(first.getDay()) + Array.from({length:days}, (_, i) => `<button type="button" data-day="${key(i + 1)}">${i + 1}</button>`).join('');
+  }
+  for (const b of $('calDays').querySelectorAll('[data-day]')) {
+    const k = b.dataset.day, log = S.log[k], pts = log ? log.pts : 0, note = log && log.n;
+    if (pts) active++;
+    b.className = `s${shade(pts)}${k === t ? ' now' : ''}${note ? ' noted' : ''}`; b.disabled = k > t;
+    b.setAttribute('aria-pressed', k === calPick);
+    b.setAttribute('aria-label', `${dayOf(k).toLocaleDateString('en-US', {month:'long', day:'numeric'})}, ${pts ? `${pts} points` : 'no points'}${note ? ', has a note' : ''}`);
+  }
+  $('calSum').textContent = `${active} active day${active === 1 ? '' : 's'}. Stronger green means more points.`;
+  const log = S.log[calPick], what = log && didOn(log);
+  $('dayT').textContent = calPick === t ? 'Today' : dayOf(calPick).toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'});
+  $('dayPts').textContent = log && log.pts ? `${log.pts} points` : 'No points';
+  $('dayDid').textContent = what || (calPick === t ? 'Nothing logged yet' : 'Nothing logged');
+  if (document.activeElement !== $('dayNote') || $('dayNote').dataset.day !== calPick) { $('dayNote').value = log && log.n || ''; $('dayNote').dataset.day = calPick; }
+}
+const turnMonth = n => { const d = calMonth || monthOf(calPick); calMonth = new Date(d.getFullYear(), d.getMonth() + n, 1); renderCal(); };
+$('calPrev').onclick = () => turnMonth(-1);
+$('calNext').onclick = () => turnMonth(1);
+$('calDays').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) { calPick = b.dataset.day; renderCal(); } });
+// A note saves by itself when you leave the box, or the app
+document.addEventListener('visibilitychange', () => { if (document.hidden) $('dayNote').onchange(); });
+$('dayNote').onchange = () => {
+  const k = $('dayNote').dataset.day, text = $('dayNote').value.trim().slice(0, NOTE);
+  if (text === (S.log[k]?.n || '')) return;
+  if (text) today(k).n = text; else delete S.log[k].n;
+  save(); renderCal(); toast(text ? 'Note saved' : 'Note removed');
+};
+
+/* ---------- daily reminder ---------- */
+// The app can't send notifications without a server, so the student's own calendar does it
+const icsTime = (d, h, m) => dayStr(d).replace(/-/g, '') + 'T' + String(h).padStart(2, '0') + String(m).padStart(2, '0') + '00';
+function reminder() {
+  const [h, m] = ($('remTime').value || '16:00').split(':').map(Number), now = new Date(), start = new Date();
+  if (h * 60 + m <= now.getHours() * 60 + now.getMinutes()) start.setDate(start.getDate() + 1);
+  return {start:icsTime(start, h, m), end:icsTime(start, h, Math.min(59, m + 5)), title:'Log my eco habits', url:location.origin + location.pathname};
+}
+function remLink() {
+  const r = reminder();
+  $('remGoogle').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action:'TEMPLATE', text:r.title, details:r.url, dates:`${r.start}/${r.end}`, recur:'RRULE:FREQ=DAILY'});
+}
+$('remBtn').onclick = () => { remLink(); open('dRem'); };
+$('remTime').oninput = remLink;
+$('remFile').onclick = () => {
+  const r = reminder(), stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+  download(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EcoSphere//EN', 'BEGIN:VEVENT', `UID:${S.id}-reminder@ecosphere`, `DTSTAMP:${stamp}`, `DTSTART:${r.start}`, `DTEND:${r.end}`, 'RRULE:FREQ=DAILY',
+    `SUMMARY:${r.title}`, `DESCRIPTION:${r.url}`, `URL:${r.url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${r.title}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n')], {type:'text/calendar'}), 'ecosphere-reminder.ics');
+  toast('Open the file to add it to your calendar');
+};
+
 // Six at a glance: the two newest and the closest ones left. "Show all" lists every badge.
 let allBadges = false;
 function renderBadges() {
@@ -1612,6 +1680,47 @@ $('biomeTabs').addEventListener('click', e => {
 });
 $('nativeBtn').onclick = () => { S.nativeOnly = !S.nativeOnly; save(); render(); };
 $('previewBtn').onclick = () => { preview = !preview; toast(preview ? 'Previewing all 4 biomes.' : 'Biomes back to your level.'); render(); };
+
+// Draws the forest on show as a picture to save or share. There's no name on it.
+async function forestPicture() {
+  const box = $('scene'), s = box.getBoundingClientRect(), W = 1600, k = W / s.width, H = Math.round(s.height * k), foot = 170, out = [];
+  const at = e => { const r = e.getBoundingClientRect(); return {x:r.left - s.left, y:r.top - s.top, w:r.width, h:r.height}; };
+  const css = (e, name = 'backgroundColor', part = null) => getComputedStyle(e, part)[name], one = q => box.querySelector(q);
+  const oval = (r, c) => out.push(`<ellipse cx="${r.x + r.w / 2}" cy="${r.y + r.h / 2}" rx="${r.w / 2}" ry="${r.h / 2}" fill="${c}"/>`), pill = (x, y, w, h, c) => out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${c}"/>`);
+  for (const c of box.querySelectorAll('.cl')) { const r = at(c); pill(r.x, r.y, r.w, r.h, css(c)); pill(r.x + r.w * .22, r.y + r.h - 28, r.w * .45, 24, css(c)); }
+  oval(at(one('.h1')), css(one('.h1'))); oval(at(one('.h2')), css(one('.h2')));
+  const f = at($('field')), g = at(one('.gr')), curve = Math.min(28, f.h);
+  if (f.h) out.push(`<path d="M${f.x} ${f.y + f.h}V${f.y + curve}A${f.w / 2} ${curve} 0 0 1 ${f.x + f.w} ${f.y + curve}V${f.y + f.h}Z" fill="${css($('field'))}"/>`);
+  out.push(`<rect y="${g.y}" width="${s.width}" height="${g.h}" fill="${css(one('.gr'))}"/>`);
+  oval(at(one('.sun')), css(one('.sun')));
+  const front = [...$('forestTrees').children].sort((a, b) => a.style.zIndex - b.style.zIndex);
+  for (const e of [...$('forestBits').children, ...front, ...$('forestPets').children, ...$('forestWild').children]) {
+    const r = at(e); out.push(e.innerHTML.replace('<svg', `<svg x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"`));
+  }
+  out.push(`<rect width="${s.width}" height="${s.height}" fill="${css(box, 'backgroundColor', '::after')}"/>`);
+  const url = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${s.width} ${s.height}">${out.join('')}</svg>`], {type:'image/svg+xml'}));
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H + foot;
+    x.fillStyle = css(box); x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
+    x.fillStyle = '#0f3d2a'; x.fillRect(0, H, W, foot);
+    const kindsN = new Set(S.trees).size;
+    x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.font = '800 60px Gabarito, sans-serif'; x.fillText(`My forest: ${nTrees(S.trees.length)}`, 48, H + 60);
+    x.font = '500 34px Figtree, sans-serif'; x.fillText([`${kindsN} kind${kindsN === 1 ? '' : 's'} of tree`, `level ${S.level}`, `best streak ${S.stats.best} day${S.stats.best === 1 ? '' : 's'}`].join('  ·  '), 48, H + 122);
+    x.textAlign = 'right'; x.font = '800 44px Gabarito, sans-serif'; x.fillStyle = '#ffc93c'; x.fillText('EcoSphere', W - 48, H + foot / 2);
+    return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('no picture')), 'image/png'));
+  } finally { URL.revokeObjectURL(url); }
+}
+$('picBtn').onclick = async () => {
+  $('picBtn').disabled = true;
+  try {
+    const file = new File([await forestPicture()], `my-forest-${dayStr()}.png`, {type:'image/png'});
+    // iPads and phones open the share sheet, which has Save Image. Computers download it.
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files:[file]})) await navigator.share({files:[file]});
+    else { download(file, file.name); toast('Picture saved to your downloads'); }
+  } catch (e) { if (e.name !== 'AbortError') { console.warn('Picture failed', e); toast("The picture couldn't be made in this browser"); } }
+  $('picBtn').disabled = false;
+};
 
 /* ---------- shop ---------- */
 function renderShop() {
@@ -1814,8 +1923,7 @@ $('pJoinBtn').onclick = () => { shareStep(true); $('pMonth').focus(); };
 $('pAgeGo').onclick = checkAge;
 $('meBtn').onclick = openProfile;
 $('bkSave').onclick = () => {
-  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify({app:'ecosphere', v:1, saved:new Date().toISOString(), data:{...S, age:undefined}})], {type:'application/json'}));
-  a.href = url; a.download = `ecosphere-backup-${dayStr()}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+  download(new Blob([JSON.stringify({app:'ecosphere', v:1, saved:new Date().toISOString(), data:{...S, age:undefined}})], {type:'application/json'}), `ecosphere-backup-${dayStr()}.json`);
   toast('Backup downloaded');
 };
 let restored = null;

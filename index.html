@@ -41,7 +41,7 @@
 --bad-soft:#fdeceb;
 --warn-soft:#fff4d6;
 --ok-soft:#dcf1dc;
---quiz:#0f5488;
+--quiz:#0f5488;--day1:#c9e7c4;--day2:#8ccf86;
 /* one color per kind of habit: solid tile, pale tile, icon on the pale tile */
 --water:#1877b8;--water-t:#dceffa;--water-i:#12628f;
 --power:#ffc93c;--power-t:#fff0c2;--power-i:#805300;
@@ -69,7 +69,7 @@
 --bad-soft:#3a1715;
 --warn-soft:#3a2e0e;
 --ok-soft:#173a22;
---quiz:#12405f;
+--quiz:#12405f;--day1:#1f4a2c;--day2:#2f6f3b;
 --water-t:#12344a;--water-i:#7cc6f2;
 --power-t:#3d3110;--power-i:#ffd566;
 --reuse-t:#2d2350;--reuse-i:#bda6f5;
@@ -103,6 +103,7 @@ main:focus{outline:none}
 
 /* Everything you can press has a thick lower edge, and sinks onto it when pressed */
 .btn{--edge:var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;box-shadow:0 3px 0 var(--edge);transition:background-color .15s var(--ease),transform .1s var(--ease),box-shadow .1s var(--ease)}
+a.btn{color:inherit;text-decoration:none}
 .btn:hover:not(:disabled){background:var(--soft)}
 .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--edge)}
 .btn.go,.btn.gold{border-color:transparent;background-clip:border-box}
@@ -301,6 +302,22 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .got .disc{background:var(--sun);color:var(--sun-ink);box-shadow:inset 0 -6px 0 #e0a100}
 .badges b{display:block;line-height:20px}
 .badges small{display:block;font-size:13px;line-height:16px;color:var(--muted);margin-top:4px}
+/* a month of days, greener with more points, and the open day next to it */
+.cal{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px 32px}
+.cal-month{display:grid;gap:8px;align-content:start}
+.cal-top{display:flex;align-items:center;gap:4px}.cal-top h2{flex:1}.cal-top .x{margin:0}.x:disabled{opacity:.3}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-names{font-size:13px;line-height:20px;color:var(--muted);text-align:center}
+.cal-grid button{position:relative;min-height:46px;padding:0;border:2px solid transparent;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px;transition:border-color .15s var(--ease)}
+.cal-grid button:hover:not(:disabled){border-color:var(--leaf)}
+.cal-grid .s1{background:var(--day1)}.cal-grid .s2{background:var(--day2)}.cal-grid .s3{background:var(--leaf);color:var(--on-leaf)}
+.cal-grid button:disabled{background:none;color:var(--muted);font-weight:400}
+.cal-grid .now{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+.cal-grid button[aria-pressed=true]{border-color:var(--ink)}
+.cal-grid .noted::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 1.5px var(--sun-ink)}
+.cal-day{display:grid;gap:16px;align-content:start}
+.cal-day .pay{line-height:24px}
+textarea{font:inherit;color:inherit;resize:vertical}
 .backup{display:grid;gap:8px;padding-top:16px;border-top:2px solid var(--line)}
 .age{display:grid;gap:8px}.age .err{color:var(--bad)}.age .err:empty{display:none}
 .backup h3{font-size:18px}.backup p{font-size:14px;line-height:20px;color:var(--muted)}
@@ -396,8 +413,8 @@ dialog[open]{display:flex;flex-direction:column;animation:rise .3s var(--ease)}
 .df{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;padding:12px 20px 20px;border-top:2px solid var(--line)}
 .df .btn{flex:1 1 140px}
 label.f{display:grid;gap:4px;font-weight:500;font-size:14px}
-label.f input,label.f select{min-height:44px;font-size:16px;font-weight:400;padding:8px 12px;border:2px solid rgba(21,41,28,.5);border-radius:14px;background:var(--card)}
-@media screen and (prefers-color-scheme:dark){label.f input,label.f select{border:2px solid rgba(228,239,230,.4)}}
+label.f input,label.f select,label.f textarea{min-height:44px;width:100%;font-size:16px;font-weight:400;padding:8px 12px;border:2px solid rgba(21,41,28,.5);border-radius:14px;background:var(--card)}
+@media screen and (prefers-color-scheme:dark){label.f input,label.f select,label.f textarea{border:2px solid rgba(228,239,230,.4)}}
 label.check{display:flex;gap:12px;align-items:start;min-height:44px;font-weight:500;font-size:14px}
 label.check input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--leaf)}
 label.check small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
@@ -627,6 +644,10 @@ dialog .toasts{top:16px;bottom:auto}
 <symbol id="i-gamepad-2" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></symbol>
 <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></symbol>
 <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
 <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
@@ -731,7 +752,7 @@ dialog .toasts{top:16px;bottom:auto}
         <h1 id="fH">Your forest</h1>
         <p>Each full tree is planted here. More trees, and more kinds of them, bring in wild animals.<span id="biomeTip"> New biomes open at levels 10, 15 and 20.</span></p>
       </div>
-      <button class="btn gold" id="shopBtn" type="button">Open shop</button>
+      <div class="btns"><button class="btn" id="picBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Save picture</button><button class="btn gold" id="shopBtn" type="button">Open shop</button></div>
     </div>
     <div class="forest-tools"><div class="tabs" id="biomeTabs" role="tablist" aria-label="Biomes"></div>
       <button class="btn small" id="nativeBtn" type="button" aria-pressed="false">Native only</button>
@@ -782,7 +803,7 @@ dialog .toasts{top:16px;bottom:auto}
   </section>
 
   <div class="page" data-page="progress" hidden>
-    <div class="head"><div><h1>Your progress</h1></div><button class="btn" type="button" id="tourBtn">Replay tutorial</button></div>
+    <div class="head"><div><h1>Your progress</h1></div><div class="btns"><button class="btn" type="button" id="remBtn"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Daily reminder</button><button class="btn" type="button" id="tourBtn">Replay tutorial</button></div></div>
     <div class="cols">
       <section class="panel-card" aria-labelledby="weekT">
         <div class="head"><div><h2 id="weekT">Your week</h2><p id="weekSum">Points from the last 7 days</p></div><div class="btns"><button class="btn small" type="button" id="spanBtn" hidden>Last 8 weeks</button><button class="btn small" type="button" id="printBtn">Print report</button></div></div>
@@ -792,6 +813,18 @@ dialog .toasts{top:16px;bottom:auto}
       </section>
       <section class="panel-card impact" id="impact" aria-labelledby="iH" hidden><h2 id="iH">Your impact so far</h2><dl id="impactList"></dl><p>Estimates from the habits you logged, counting 1 mile for each walk or ride and 1 minute for each shorter shower.</p></section>
     </div>
+    <section class="panel-card cal" aria-labelledby="calT">
+      <div class="cal-month">
+        <div class="cal-top"><h2 id="calT" aria-live="polite">This month</h2><button class="x" type="button" id="calPrev" aria-label="Month before"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button class="x" type="button" id="calNext" aria-label="Next month"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
+        <div class="cal-grid cal-names" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div class="cal-grid" id="calDays" role="group" aria-labelledby="calT"></div>
+        <p class="note" id="calSum"></p>
+      </div>
+      <div class="cal-day">
+        <div aria-live="polite"><h3 id="dayT">Today</h3><p class="pay" id="dayPts"></p><p id="dayDid"></p></div>
+        <label class="f">Note for this day <small>It's saved here and goes on your weekly report</small><textarea id="dayNote" maxlength="140" rows="3" placeholder="What was easy? What was hard?"></textarea></label>
+      </div>
+    </section>
     <section class="panel-card" aria-labelledby="bH">
       <div class="head"><div><h2 id="bH">Badges</h2><p id="badgeSum">Each one pays 5 coins</p></div><button class="btn small" id="allBadgesBtn" type="button" aria-expanded="false" aria-controls="badges">Show all</button></div>
       <ul class="badges" id="badges"></ul>
@@ -949,6 +982,13 @@ dialog .toasts{top:16px;bottom:auto}
     <div><h4>Good to know</h4><p>Habits are logged on trust, and each one counts 3 times a day at most. Savings are estimates. The quiz facts link to their sources.</p></div>
     <p><a href="?example">See a grown forest</a></p>
   </div>
+</dialog>
+
+<!-- Reminder -->
+<dialog id="dRem" aria-labelledby="remT">
+  <div class="dh"><div><h3 id="remT" tabindex="-1" autofocus>Daily reminder</h3><p>Your calendar app can remind you to log your habits. To stop it, delete the event there.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db"><label class="f">What time?<input id="remTime" type="time" value="16:00"></label></div>
+  <div class="df"><a class="btn" id="remGoogle" target="_blank" rel="noopener">Google Calendar</a><button class="btn go" type="button" id="remFile">Apple or Outlook</button></div>
 </dialog>
 
 <!-- Your own habit -->
