@@ -312,6 +312,9 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .cal{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 32px}
 .cal-month{display:grid;gap:8px;align-content:start}
 .cal-top{display:flex;align-items:center;gap:4px}.cal-top h2{flex:1}.cal-top .x{margin:0}.x:disabled{opacity:.3}
+.notice{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--soft)}
+.notice h3{font-size:16px;line-height:20px}
+.notice ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px;font-size:14px;line-height:20px}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 @media (max-width:599px){.cal-grid{column-gap:3px}}
 .cal-names{font-size:13px;line-height:20px;color:var(--muted);text-align:center}
@@ -321,7 +324,7 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .cal-grid button:disabled{background:none;color:var(--muted);font-weight:400}
 .cal-grid .now{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
 .cal-grid .eco{border-color:var(--sun)}
-#calEco a{color:inherit;font-weight:600}
+#calEco a,#pjFrom a{color:inherit;font-weight:600}
 .cal-grid button[aria-pressed=true]{border-color:var(--ink)}
 .cal-grid .noted::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 1.5px var(--sun-ink)}
 .cal-day{display:grid;gap:16px;align-content:start}
@@ -536,6 +539,11 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .drop .tag{position:absolute;left:8px;top:8px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;line-height:20px;padding:4px 8px;border-radius:4px}
 .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .link{border:0;background:none;padding:12px;margin:-12px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.projs{display:grid;gap:10px}
+.steps{display:grid;gap:4px;margin-bottom:12px}
+.steps label.check{font-size:15px;line-height:22px;padding:8px 0}
+.steps input:checked+span{color:var(--muted)}
+#pjOne .f{margin-top:16px}#pjSays:not(:empty){margin-top:8px}
 .found{list-style:none;margin:16px 0;padding:0;display:grid;gap:8px}
 .found li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid var(--line);border-radius:14px}
 .found li>span:nth-child(2){flex:1}
@@ -769,6 +777,7 @@ dialog .toasts{top:16px;bottom:auto}
 <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/></symbol>
 <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294"/><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.465"/><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.465"/><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/></symbol>
 <symbol id="i-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+<symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
 <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
 <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
@@ -835,7 +844,8 @@ dialog .toasts{top:16px;bottom:auto}
       <button class="goal" id="findBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span><b>Find habits that fit you</b><small>7 quick questions, then 3 habits to start with</small></span></button></div>
       <div class="habits" id="habits" role="group" aria-labelledby="hH"></div>
       <button class="btn" type="button" id="moreBtn" aria-controls="habits" hidden></button>
-      <button class="habit k-water" type="button" id="showerBtn"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg></span><span><b>Shower timer</b><small>Beat your goal, then log a shorter shower</small></span><span class="end"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></button>
+      <div class="goals"><button class="habit k-water" type="button" id="showerBtn"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg></span><span><b>Shower timer</b><small>Beat your goal, then log a shorter shower</small></span><span class="end"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></button>
+      <button class="habit k-grow" type="button" id="projBtn"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-clipboard-list"/></svg></span><span><b>Home projects</b><small id="projSays"></small></span><span class="end"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></button></div>
 
       <div class="today">
         <div class="card photo" id="challenge">
@@ -938,6 +948,7 @@ dialog .toasts{top:16px;bottom:auto}
         <div class="head roomy"><div><h2 id="weekT">Your week</h2><p id="weekSum">Points from the last 7 days</p></div><div class="btns"><button class="btn small" type="button" id="spanBtn" hidden>Last 8 weeks</button><button class="btn small" type="button" id="codeBtn">Class code</button><button class="btn small" type="button" id="printBtn">Print report</button></div></div>
         <div class="week" id="week" role="group" aria-label="Points each day, last 7 days"></div>
         <p class="week-day" id="weekDay" aria-live="polite"></p>
+        <div class="notice" id="notice" hidden><h3>What your log shows</h3><ul id="noticeList"></ul></div>
         <p class="pledge" id="pledge"></p>
       </section>
       <section class="panel-card impact" id="impact" aria-labelledby="iH" hidden><h2 id="iH">Your impact so far</h2><dl id="impactList"></dl><p>Estimates from the habits you logged, counting 1 mile for each walk or ride and 1 minute for each shorter shower.</p></section>
@@ -1119,6 +1130,7 @@ dialog .toasts{top:16px;bottom:auto}
       <li>Give each student their own device or browser, because one browser keeps one forest.</li>
       <li>Ask students to use a nickname. No account or email is needed.</li>
       <li>On the first day, each student sets a goal for the week. Then they log habits and take the 5-question quiz each day.</li>
+      <li>For homework, give a <b>home project</b>, such as the leak hunt or the trash count. What the student found out goes on the report.</li>
       <li>At the end of the week, <b>Print report</b> under Your week makes a page to hand in or save as a PDF. For the whole class at once, <b>Class code</b> gives each student a short code to send you, and the class board adds them up.</li>
       <li>Talk about it: which habit was easiest to keep, and which one saved the most?</li></ol></div>
     <div><h4>What's saved</h4><p id="abSaved"></p></div>
@@ -1194,6 +1206,19 @@ dialog .toasts{top:16px;bottom:auto}
     <label class="f">How many days? <small>Start with a number you're sure you can do</small><select id="gDays"></select></label>
   </div>
   <div class="df"><button class="btn" type="button" id="gOff">No goal</button><button class="btn go" type="button" id="gSave">Set goal</button></div>
+</dialog>
+<dialog id="dProj" aria-labelledby="pjT">
+  <div class="dh"><div><h3 id="pjT" tabindex="-1" autofocus>Home projects</h3><p id="pjSub"></p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <div class="projs" id="pjList"></div>
+    <div id="pjOne" hidden>
+      <div id="pjSteps" class="steps"></div>
+      <p class="note" id="pjFrom"></p>
+      <label class="f">What did you find out? <small>It's saved here and goes on your weekly report</small><textarea id="pjNote" maxlength="200" rows="3"></textarea></label>
+      <p class="note" id="pjSays" role="status"></p>
+    </div>
+  </div>
+  <div class="df" id="pjFoot" hidden><button class="btn" type="button" id="pjBack">All projects</button><button class="btn go" type="button" id="pjDone">Finish project</button></div>
 </dialog>
 <dialog id="dFind" aria-labelledby="fiT">
   <div class="dh"><div><h3 id="fiT" tabindex="-1" autofocus>Find habits that fit you</h3><p>Answer for a normal week. Your answers aren't saved.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>

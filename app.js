@@ -1,5 +1,6 @@
 {
 const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const cite = (url, name) => `(<a href="${url}" target="_blank" rel="noopener">${name}</a>)`;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -748,6 +749,46 @@ const challenges = [
   {title:'Pick up litter',desc:'Put 3 pieces of litter in the right bin. Leave anything sharp for an adult',pts:30,icon:'trash-2',hint:'Show a trash can, bucket, broom, bag or the bottles you found',
    yes:[412,440,462,463,478,569,692,728,737,898,907]}
 ];
+// Things to find out at home, one step at a time. Finishing one needs every step and a sentence on what turned up, and pays once.
+const PROJ_PTS = 30, PROJ_COINS = 10, PROJ_NOTE = 200;
+const projects = {
+  leaks:{name:'Leak hunt', icon:'droplet', kind:'water', ask:'Is there a leak? Where?', from:cite('https://www.epa.gov/watersense/home-maintenance', 'EPA'), steps:[
+    'Ask an adult to show you the water meter. Write down the number.',
+    'Use no water for two hours, then read the meter again. If the number changed, there\'s probably a leak.',
+    'With an adult, put a few drops of food coloring in the toilet tank. Wait 10 minutes without flushing. Color in the bowl means a leak.',
+    'Flush right after, so the color doesn\'t stain.',
+    'Look for drips under each sink and at the hose outside.']},
+  energy:{name:'Energy check', icon:'lightbulb', kind:'power', ask:'What wastes the most energy at home?', from:cite('https://www.energystar.gov/saveathome/seal_insulate/identify-problems-you-want-fix/diy-checks-inspections', 'ENERGY STAR') + ' and ' + cite('https://www.energy.gov/management/osp/articles/sustainability-treasure-hunt-home?nrg_redirect=461091', 'U.S. Department of Energy'), steps:[
+    'Count the chargers that are plugged in with nothing on them. Unplug them.',
+    'Shut a window on a piece of paper. If it pulls out without tearing, air can leak there too.',
+    'Do the same with the fridge door. If the paper slides out easily, the seal is letting cold air out.',
+    'Hold a damp hand near the edges of doors and windows. A leak feels cool.',
+    'Show your family one thing you could fix together.']},
+  trash:{name:'Trash count', icon:'trash-2', kind:'waste', ask:'What did you throw away most?', steps:[
+    'For one whole day, write down everything you throw away.',
+    'Sort your list into recycling, compost and trash.',
+    'Look up what your town recycles. Fix your list if you got some wrong.',
+    'Circle what you threw away most.',
+    'Pick something reusable to use in its place, and try it for 3 days.']},
+  food:{name:'Food rescue', icon:'carrot', kind:'grow', ask:'What did you save from the trash?', from:cite('https://www.epa.gov/recycle/preventing-wasted-food-home', 'EPA') + ' and ' + cite('https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/food-product-dating', 'USDA'), steps:[
+    'Look through the fridge with an adult. List the food that needs to be used up this week.',
+    'Find a "Best if Used By" date. It\'s about flavor and quality. It isn\'t a safety date.',
+    'Plan one meal around the food on your list.',
+    'Freeze something that won\'t be eaten in time, such as bread or sliced fruit.',
+    'Compost the scraps, if you have somewhere to.']},
+  pollen:{name:'Pollinator patch', icon:'flower-2', kind:'grow', ask:'What did you plant, and what visited?', from:cite('https://www.fws.gov/story/how-build-pollinator-garden', 'U.S. Fish and Wildlife Service'), steps:[
+    'Find a spot with full or partial sun. A pot on a balcony works too.',
+    'Look up 3 wildflowers that are native to where you live.',
+    'Get seeds or plants that haven\'t been treated with pesticides.',
+    'Plant them. Then weed and water them for two weeks.',
+    'When something is in flower, watch for 10 minutes and count the insects.']},
+  route:{name:'Car-free route', icon:'bike', kind:'move', ask:'How long did it take? Would you do it again?', steps:[
+    'Pick a place your family usually drives to that\'s close enough to walk or bike.',
+    'Plan a safe way there with an adult. Look for sidewalks, crosswalks and quiet streets.',
+    'Get ready: a helmet if you bike, and shoes and a coat for the weather.',
+    'Go there without the car, with an adult if you need one.',
+    'Do it again on another day.']}
+};
 // Field guide: what each tree, pet and wild animal is like in real life, with a source
 const guide = {
   oak:['Oaks feed more than 1,000 kinds of moth and butterfly caterpillars.','https://www.nwf.org/Magazines/National-Wildlife/2024/Fall/Gardening/Planting-Oak-Trees','National Wildlife Federation'],
@@ -915,7 +956,7 @@ const FIREBASE_CONFIG = null;
 
 /* ---------- state ---------- */
 const KEY = 'ecosphere.v1';
-const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,eco:null,lastAction:null,rest:null,prev:null,own:[],pins:[],cards:{},codeName:'',extras:{},sound:false,shower:5,biome:'meadow',nativeOnly:false,
+const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,eco:null,lastAction:null,rest:null,prev:null,own:[],pins:[],cards:{},codeName:'',extras:{},projects:{},sound:false,shower:5,biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,quizSet:0,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
   goal:null,log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,goals:0,best:0},badges:[],
   age:'',share:false,listed:false,nick:'',name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
@@ -962,6 +1003,11 @@ function clean(d) {
   s.own.filter(o => !o.off).slice(OWN_MAX).forEach(o => { o.off = true; });
   s.pins = Array.isArray(d.pins) ? [...new Set(d.pins)].filter(id => habits.some(h => h[2] === id)) : [];
   s.extras = d.extras && typeof d.extras === 'object' ? Object.fromEntries(Object.keys(extras).filter(id => typeof d.extras[id] === 'boolean').map(id => [id, d.extras[id]])) : {};
+  s.projects = {};
+  if (d.projects && typeof d.projects === 'object') for (const [id, p] of Object.entries(projects)) {
+    const v = has(d.projects, id) && d.projects[id];
+    if (v && Array.isArray(v.s)) s.projects[id] = {s:[...new Set(v.s)].filter(i => Number.isInteger(i) && i >= 0 && i < p.steps.length).sort(), n:typeof v.n === 'string' ? v.n.slice(0, PROJ_NOTE) : '', d:aDay(v.d) ? v.d : null};
+  }
   s.sound = d.sound === true; s.shower = showerGoals.includes(d.shower) ? d.shower : 5;
   s.cards = {};
   if (d.cards && typeof d.cards === 'object') for (const x of quizPool) { const c = has(d.cards, x.id) && d.cards[x.id]; if (Array.isArray(c) && aDay(c[1])) s.cards[x.id] = [count(c[0], 5), c[1]]; }
@@ -1002,6 +1048,7 @@ const badges = [
   {id:'learn',name:'Quick study',icon:'brain',goal:20,desc:'Learn 20 quiz questions',now:() => learned()},
   {id:'learnall',name:'Top of the class',icon:'graduation-cap',goal:quizPool.length,desc:`Learn all ${quizPool.length} quiz questions`,now:() => learned()},
   {id:'proof',name:'Proof taker',icon:'camera',goal:10,desc:'Finish 10 challenges',now:() => S.stats.proofs},
+  {id:'projects',name:'Home scientist',icon:'clipboard-list',goal:3,desc:'Finish 3 home projects',now:() => Object.values(S.projects).filter(p => p.d).length},
   {id:'arcade',name:'Arcade regular',icon:'gamepad-2',goal:4,desc:'Win a coin in 4 different games',now:() => Object.values(S.stats.games).filter(Boolean).length},
   {id:'level',name:'Old growth',icon:'trophy',goal:30,from:1,desc:'Reach level 30',now:() => S.level},
   {id:'level60',name:'Ancient forest',icon:'tree-pine',goal:60,from:1,desc:'Reach level 60',now:() => S.level}
@@ -1019,7 +1066,7 @@ const example = new URLSearchParams(location.search).has('example');
 function exampleSave() {
   const kinds = ['oak','birch','oak','sakura','spruce','azalea','dark_oak','birch','jungle','pale_oak'], log = {};
   for (let i = 0; i < 60; i++) log[dayStr(daysAgo(i))] = {pts:55 + i * 37 % 60, h:{recycle:1 + i % 2, bike:1, [['droplet','carrot','glass-water','sprout','lightbulb'][i % 5]]:1}, g:{pipe:1}, x:i % 2 ? ['quiz'] : []};
-  return {points:60, lifetime:4360, level:44, coins:38, streak:23, lastAction:dayStr(), trees:Array.from({length:52}, (_, i) => kinds[i * 7 % 10]), pets:['bee','wolf','fox','parrot'], extras:{pond:true, bench:true, birdhouse:true}, activeTree:'sakura', goal:{h:'bike', n:5, from:dayStr(daysAgo(3))}, title:'Planet Protector',
+  return {points:60, lifetime:4360, level:44, coins:38, streak:23, lastAction:dayStr(), trees:Array.from({length:52}, (_, i) => kinds[i * 7 % 10]), pets:['bee','wolf','fox','parrot'], extras:{pond:true, bench:true, birdhouse:true}, projects:{leaks:{s:[0,1,2,3,4], n:'The upstairs toilet had a slow leak. We changed the flapper.', d:dayStr(daysAgo(9))}, trash:{s:[0,1], n:'', d:null}}, activeTree:'sakura', goal:{h:'bike', n:5, from:dayStr(daysAgo(3))}, title:'Planet Protector',
     cards:Object.fromEntries(quizPool.slice(0, 26).map((x, i) => [x.id, i < 17 ? [2 + i % 3, dayStr(daysAgo(1 + i % 4))] : [i % 2, dayStr(daysAgo(1))]])),
     name:'Example student', bio:'Bike to school twice a week', log, badges:['first','start','hundred','week','grove','woodland','wild','quiz','arcade','level','proof'],
     stats:{habits:{recycle:88, bike:60, droplet:31, carrot:14, 'glass-water':27, 'shopping-bag':16, 'shower-head':12, sprout:12, lightbulb:12}, games:{recycle:9, vampire:6, pipe:12, solar:7}, quiz:18, proofs:14, best:23, tops:{pipe:214, vampire:27, solar:148}}};
@@ -1343,7 +1390,7 @@ function render() {
   $('pracBtn').textContent = again ? `Practice (${again} due)` : 'Practice';
   // the rest
   $('fTree').innerHTML = svg; $('fPts').textContent = `${points} / 100 pts`; $('fBar').style.transform = `scaleX(${points / 100})`;
-  renderHabits(); renderGoal(); renderEco(); renderWeek(); renderCal(); renderBadges();
+  renderHabits(); renderGoal(); renderEco(); renderProj(); renderWeek(); renderCal(); renderBadges();
   document.querySelectorAll('[data-game]').forEach(b => { const p = b.querySelector('.pay'); p.dataset.full ||= p.textContent; const on = paidLeft(b.dataset.game); p.textContent = on ? p.dataset.full : 'Practice only'; p.classList.toggle('plain', !on);
     const s = b.querySelector('small'); s.dataset.full ||= s.textContent; s.textContent = s.dataset.full + (topText(b.dataset.game) ? `. Best: ${topText(b.dataset.game)}` : ''); });
   renderForest(); renderRanks();
@@ -1503,6 +1550,48 @@ function renderEco() {
   const d = daysAgo(-n), next = ecoDay(dayStr(d));
   $('calEco').innerHTML = `Next eco day: <a href="${next[2]}" target="_blank" rel="noopener">${next[0]}</a>, ${n === 1 ? 'tomorrow' : d.toLocaleDateString('en-US', {month:'long', day:'numeric'})}. Log ${ecoHabits(next)} that day for ${ECO_COINS} extra coins.`;
 }
+
+/* ---------- home projects ---------- */
+let projAt = null;
+const projOf = id => S.projects[id] || {s:[], n:'', d:null};
+function renderProj() {
+  const all = Object.entries(projects), done = all.filter(([id]) => projOf(id).d).length, x = projects[projAt];
+  const now = all.find(([id]) => !projOf(id).d && projOf(id).s.length);
+  $('projSays').textContent = now ? `${now[1].name}: ${projOf(now[0]).s.length} of ${now[1].steps.length} steps done` : done === all.length ? `All ${done} finished` : done ? `${done} of ${all.length} finished` : `${all.length} things to find out where you live`;
+  if (!$('dProj').open) return;
+  $('pjList').hidden = !!x; $('pjOne').hidden = $('pjFoot').hidden = !x;
+  $('pjT').textContent = x ? x.name : 'Home projects';
+  if (!x) {
+    $('pjSub').textContent = `Take as many days as you need. Finishing one pays ${PROJ_PTS} points and ${PROJ_COINS} coins.`;
+    redraw($('pjList'), all.map(([id, p]) => { const {s, d} = projOf(id); return `<button class="habit k-${p.kind}${d ? ' did' : ''}" type="button" data-proj="${id}"><span class="tile">${ic(p.icon)}</span><span><b>${p.name}</b><small>${d ? `Finished ${dayOf(d).toLocaleDateString('en-US', {month:'long', day:'numeric'})}` : s.length ? `${s.length} of ${p.steps.length} steps done` : `${p.steps.length} steps`}</small></span><span class="end">${ic(d ? 'check' : 'chevron-right')}</span></button>`; }).join(''));
+    return;
+  }
+  const {s, n, d} = projOf(projAt), left = x.steps.length - s.length;
+  $('pjSub').textContent = d ? `Finished ${dayOf(d).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})}` : 'Tick each step when you\'ve done it.';
+  redraw($('pjSteps'), x.steps.map((t, i) => `<label class="check"><input type="checkbox" data-step="${i}"${s.includes(i) ? ' checked' : ''}${d ? ' disabled' : ''}><span>${t}</span></label>`).join(''));
+  $('pjFrom').innerHTML = x.from ? `Steps based on advice from ${x.from.replace(/[()]/g, '')}.` : '';
+  $('pjNote').placeholder = x.ask; if (document.activeElement !== $('pjNote')) $('pjNote').value = n;
+  $('pjDone').hidden = !!d; $('pjSays').textContent = d ? '' : left ? `${left} step${left === 1 ? '' : 's'} to go.` : $('pjNote').value.trim() ? '' : 'Last thing: write what you found out.';
+}
+const openProj = id => { projAt = id; $('pjNote').blur(); renderProj(); $('pjT').focus({preventScroll:true}); };
+const setProj = change => { S.projects[projAt] = {...projOf(projAt), ...change}; };
+$('projBtn').onclick = () => { projAt = null; open('dProj'); renderProj(); };
+$('pjList').addEventListener('click', e => { const b = e.target.closest('[data-proj]'); if (b) openProj(b.dataset.proj); });
+$('pjBack').onclick = () => { const was = projAt; openProj(null); $('pjList').querySelector(`[data-proj=${was}]`).focus(); };
+$('pjSteps').addEventListener('change', e => {
+  const i = +e.target.dataset.step, {s} = projOf(projAt);
+  setProj({s:e.target.checked ? [...s, i].sort() : s.filter(x => x !== i)}); save(); renderProj();
+});
+$('pjNote').oninput = () => { setProj({n:$('pjNote').value.slice(0, PROJ_NOTE)}); save(); renderProj(); };
+$('pjDone').onclick = () => {
+  const x = projects[projAt], {s, n, d} = projOf(projAt);
+  if (d) return;
+  if (s.length < x.steps.length) return $('pjSteps').querySelector('input:not(:checked)').focus();
+  if (!n.trim()) return $('pjNote').focus();
+  setProj({d:dayStr()});
+  if (today().x.length < 4) today().x.push('home project');
+  reward(PROJ_PTS, PROJ_COINS, `${x.name} finished`); toast(`${x.name} finished: +${PROJ_COINS} coins`, true); boom(); openProj(projAt);
+};
 
 /* ---------- habit finder ---------- */
 // Answers go from the most room to change to the least. Each one points at the habit it would help with.
@@ -1671,9 +1760,28 @@ function renderWeek() {
     : `${weekPick === 6 ? 'Today' : d.toLocaleDateString('en-US', {weekday:'long'})}: ${didOn(log) || 'nothing logged' + (weekPick === 6 ? ' yet' : '')}`;
   if ($('weekDay').textContent !== text) $('weekDay').textContent = text;
   $('pledge').hidden = !S.bio; $('pledge').innerHTML = `My pledge: <b>${esc(S.bio)}</b>`;
+  const said = noticed(); $('notice').hidden = !said.length || byWeek; $('noticeList').innerHTML = said.map(x => `<li>${esc(x)}</li>`).join('');
   const did = impact();
   $('impact').hidden = !did.length;
   $('impactList').innerHTML = did.map(([what, n]) => `<div><dt>${what}</dt><dd>${n}</dd></div>`).join('');
+}
+// Up to three things worth knowing, once there are two weeks of days to compare
+function noticed() {
+  const keys = Object.keys(S.log).filter(k => sum(S.log[k].h)).sort(), out = [];
+  if (!keys.length || keys[0] > dayStr(daysAgo(14)) || S.lastAction < dayStr(daysAgo(6))) return out;
+  const between = (a, b) => { const h = {}; for (let i = a; i <= b; i++) for (const [id, n] of Object.entries(S.log[dayStr(daysAgo(i))]?.h || {})) h[id] = (h[id] || 0) + n; return h; };
+  const now = between(1, 7), before = between(8, 14), /* up to yesterday, because today isn't over */ diff = sum(now) - sum(before), list = liveHabits();
+  out.push(diff > 0 ? `${nHabits(diff)} more than the week before.` : diff < 0 ? `${nHabits(-diff)} fewer than the week before.` : 'The same number of habits as the week before.');
+  const up = list.map(h => [h[0], (now[h[2]] || 0) - (before[h[2]] || 0), now[h[2]] || 0]).sort((a, b) => b[1] - a[1])[0];
+  if (up[1] > 1) out.push(`${up[0]} went up the most: ${up[2]} times, from ${up[2] - up[1]}.`);
+  // The weekday with the most habits over the last 8 weeks, if it stands out
+  const days = [0, 0, 0, 0, 0, 0, 0], gone = {};
+  for (let i = 0; i < 56; i++) { const d = daysAgo(i), h = S.log[dayStr(d)]?.h || {}; days[d.getDay()] += sum(h); for (const id in h) gone[id] ??= i; }
+  const best = Math.max(...days), rest = (sum(days) - best) / 6;
+  if (keys.length > 13 && best > rest * 1.3) out.push(`${new Date(2026, 1, 1 + days.indexOf(best)).toLocaleDateString('en-US', {weekday:'long'})} is your busiest day.`);
+  const lost = list.filter(h => (S.stats.habits[h[2]] || 0) > 4 && (gone[h[2]] ?? 99) > 13).sort((a, b) => S.stats.habits[b[2]] - S.stats.habits[a[2]])[0];
+  if (lost) out.push(`You used to log "${lost[0]}" often, but not in the last two weeks.`);
+  return out.slice(0, 3);
 }
 $('spanBtn').onclick = () => { byWeek = !byWeek; weekPick = byWeek ? 7 : 6; renderWeek(); };
 $('printBtn').onclick = () => {
@@ -1683,6 +1791,7 @@ $('printBtn').onclick = () => {
     <table><tr><th>Day</th><th>What I did</th><th>Points</th></tr>${days.map(({d, log}) => `<tr><td>${date(d)}</td><td>${esc(didOn(log)) || 'Nothing logged'}${log.n ? `<br><i>${esc(log.n)}</i>` : ''}</td><td>${log.pts}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td><b>${total}</b></td></tr></table>
     <h2>Since I started</h2><p>${[`${sum(S.stats.habits)} habits logged`, `${S.trees.length} trees`, `best streak ${S.stats.best} days`, `${S.badges.length} badges`, ...impact().map(([what, n]) => `${n} ${what}`)].join(', ')}</p>
     ${goal ? `<h2>My goal this week</h2><p>${esc(goal.name)} on ${goal.n} days: ${goal.done} of ${goal.n} so far</p>` : ''}
+    ${Object.keys(projects).some(id => projOf(id).d) ? `<h2>Home projects I finished</h2>${Object.entries(projects).filter(([id]) => projOf(id).d).map(([id, p]) => `<p><b>${p.name}</b>, ${dayOf(projOf(id).d).toLocaleDateString('en-US', {month:'short', day:'numeric'})}: ${esc(projOf(id).n)}</p>`).join('')}` : ''}
     ${S.bio ? `<h2>My pledge</h2><p>${esc(S.bio)}</p>` : ''}
     <h2>What was easy, what was hard, and what I'll try next week</h2><div class="line"></div><div class="line"></div><div class="line"></div>
     <p>Habits are logged by the student. Savings are estimates.</p>`;
@@ -2582,7 +2691,6 @@ $('prClaim').onclick = () => {
 };
 
 /* ---------- arcade ---------- */
-const cite = (url, name) => `(<a href="${url}" target="_blank" rel="noopener">${name}</a>)`;
 const gameFacts = {
   face:`Food numbers are world averages ${cite('https://ourworldindata.org/grapher/ghg-per-kg-poore', 'Poore and Nemecek, 2018')}. Travel numbers are UK averages, where cars are smaller than in the U.S. ${cite('https://ourworldindata.org/grapher/carbon-footprint-travel-mode', 'Our World in Data')}.`,
   recycle:`Towns have different recycling rules, so check yours ${cite('https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables', 'EPA')}.`,

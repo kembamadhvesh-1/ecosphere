@@ -9,7 +9,8 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks (from 7 days on, one missed day a week is forgiven)
 - Up to 4 habits of your own (5 points each), favorites that come first, and **Log yesterday** for a day you forgot, which also repairs the streak
 - A weekly goal: one habit on 2 to 7 days, for 5 coins
-- A points chart for the last 7 days or 8 weeks, 23 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
+- A points chart for the last 7 days or 8 weeks, 24 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
+- A short summary of what the log shows, such as what went up and which weekday is busiest
 - A calendar of the past 400 days with a note for each day, which also goes on the weekly report
 - A daily reminder through Google, Apple or Outlook Calendar
 - **Save picture** makes an image of the forest to share, without a name on it
@@ -18,6 +19,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - Quiz practice with spaced repetition: missed questions come back sooner, and one counts as learned once it's been right on two different days
 - 5 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align, Footprint face-off. The first 3 rounds of each pay every day.
 - 16 eco days (World Water Day, Earth Day, Arbor Day and more) on the calendar, with 3 extra coins for a matching habit
+- 6 home projects, such as a leak hunt and an energy check: 5 steps each, a note on what you found, 30 points and 10 coins
 - Habit finder: 7 questions that pick 3 habits with the most room to change
 - A picture of any month to save or share (notes are left out)
 - A shower timer that chimes with a minute left and can log the habit when you beat your goal

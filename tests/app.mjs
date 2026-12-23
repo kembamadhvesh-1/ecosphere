@@ -786,6 +786,53 @@ const T = {
     await p.go('progress');
     ok(/Clean Energy, January 26/.test(await p.tx('#calEco')), 'next one is in the new year');
   },
+  async notice() {
+    const at = { time: new Date(2026, 6, 15, 16) }; // a Wednesday
+    const log = {};
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(2026, 6, 15 - i);
+      log[day(i, new Date(2026, 6, 15))] = { pts: 20, h: { recycle: 1, ...(i && i < 8 ? { bike: 1 } : {}), ...(i > 16 ? { sprout: 1 } : {}), ...(d.getDay() === 6 ? { droplet: 3 } : {}) }, g: {}, x: [] };
+    }
+    const st = { lifetime: 600, streak: 30, lastAction: '2026-07-15', log, badges: ['first'], stats: { habits: { recycle: 30, bike: 7, sprout: 13, droplet: 12 }, best: 30 } };
+    let p = await pg(st, at);
+    await p.go('progress');
+    const said = await p.locator('#noticeList li').allTextContents();
+    ok(said.join('|') === '7 habits more than the week before.|Walked or biked went up the most: 7 times, from 0.|Saturday is your busiest day.', said.join(' | '));
+    for (const k in log) log[k].h = { recycle: 1, ...(k < '2026-06-29' ? { sprout: 1 } : {}) };
+    p = await pg(st, at);
+    await p.go('progress');
+    ok(/The same number.*You used to log "Composted" often/s.test(await p.tx('#noticeList')), await p.tx('#noticeList'));
+    p = await pg({ ...st, log: Object.fromEntries(Object.entries(log).slice(0, 9)) }, at);
+    await p.go('progress');
+    ok(await p.isHidden('#notice'), 'nothing to say before two weeks');
+  },
+  async homeprojects() {
+    const p = await pg({ lifetime: 40, points: 40, coins: 0, badges: ['first'], projects: { leaks: { s: [0, 0, 9, 'x', 1], n: 5, d: '2999-01-01' }, nope: { s: [] } } }, { time: new Date(2026, 6, 10, 16) });
+    ok(/Leak hunt: 2 of 5/.test(await p.tx('#projBtn')), 'picks up where it was, without the broken parts');
+    await p.click('#projBtn');
+    await p.click('[data-proj=trash]');
+    await p.click('#pjDone');
+    ok((await p.S()).coins === 0, 'needs every step');
+    for (let i = 0; i < 5; i++) await p.check(`[data-step="${i}"]`);
+    ok(/write what you found/.test(await p.tx('#pjSays')), 'then asks what turned up');
+    await p.click('#pjDone');
+    ok((await p.S()).coins === 0 && (await p.evaluate(() => document.activeElement.id)) === 'pjNote', 'and needs an answer');
+    await p.fill('#pjNote', '<b>Snack</b> bags');
+    await p.uncheck('[data-step="4"]');
+    await p.check('[data-step="4"]');
+    await p.click('#pjDone');
+    let s = await p.S();
+    ok(s.coins === 10 && s.points === 70 && s.projects.trash.d === '2026-07-10', '30 points and 10 coins');
+    ok((await p.isHidden('#pjDone')) && (await p.isDisabled('[data-step="0"]')), 'pays once');
+    await p.click('#pjBack');
+    ok(/Finished July 10/.test(await p.tx('[data-proj=trash]')), 'shows as finished');
+    await p.reload();
+    await p.evaluate(() => (window.print = () => {}));
+    await p.click('#printBtn');
+    const r = await p.evaluate(() => document.getElementById('report').innerHTML);
+    ok(r.includes('Trash count') && r.includes('&lt;b&gt;Snack&lt;/b&gt; bags') && r.includes('home project'), 'goes on the report as plain text');
+    ok(!('nope' in (await p.S()).projects), 'unknown projects are dropped');
+  },
   async finder() {
     const p = await pg({}, { time: new Date(2026, 6, 10, 16) });
     const answer = async list => {
@@ -1540,7 +1587,7 @@ const T = {
     await q.go('forest');
     ok(await q.isHidden('#picBtn'), 'no picture of an empty forest');
     await p.click('#allBadgesBtn');
-    ok((await p.locator('.badges li').count()) === 23 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 23');
+    ok((await p.locator('.badges li').count()) === 24 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 24');
   },
   async blocked() {
     const c = await b.newContext({ serviceWorkers: 'block' });
@@ -1863,6 +1910,7 @@ const T = {
           '#codeBtn',
           '#showerBtn',
           '#findBtn',
+          '#projBtn',
           '#aboutBtn',
           '#tourBtn',
           '#shopBtn',
