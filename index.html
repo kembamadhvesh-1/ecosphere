@@ -566,6 +566,9 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .card-item.bad{border-color:var(--bad);background:var(--bad-soft)}
 .bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bins .btn{flex-direction:column;gap:8px;min-height:72px}
+#rrBins{grid-template-columns:repeat(4,minmax(0,1fr))}
+#rrBins p{grid-column:1/-1;margin:4px 0 0;color:var(--muted);font-size:15px;text-align:center}
+@media (max-width:479px){#rrBins{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #spCtl .btn{min-height:48px}
 #spSky{cursor:pointer;touch-action:manipulation}
 .game-fact a{color:inherit}
@@ -772,6 +775,11 @@ dialog .toasts{top:16px;bottom:auto}
 <symbol id="i-shrimp" viewBox="0 0 24 24"><path d="M10 2a3.28 3.28 0 0 0 3.227 1.798l6.17-.561A1 1 0 1 1 19.614 8H8.5a6.44 6.44 0 0 0-5.63 9.75A6.5 6.5 0 0 0 8.5 21c1.38 0 2-.5 2.5-1"/><path d="M10 8a8.5 8.5 0 0 0 0 8"/><path d="M11 22c-.5-.5-1.12-1-2.5-1a1 1 0 0 1 0-5H12a7 7 0 0 0 7-7V8"/><path d="M13 12h.01"/><path d="M8 16c-2 0-4.5-4-4-6"/></symbol>
 <symbol id="i-cheese" viewBox="0 0 24 24"><path d="M14 11a3 3 0 0 1-6 0 5 5 0 0 1 6 0"/><path d="M14.292 2.436a1.55 1.55 0 0 1 1.463-.088l.278.13A10.33 10.33 0 0 1 22 11v8a2 2 0 0 1-2 2h-1.75a.28.28 0 0 1-.265-.25 2 2 0 0 0-3.97 0 .28.28 0 0 1-.265.25H4a2 2 0 0 1-2-2v-.75a.28.28 0 0 1 .25-.265 2 2 0 0 0-.046-3.975.21.21 0 0 1-.204-.214v-2.678a2 2 0 0 1 .952-1.703l6.062-3.732a.3.3 0 0 1 .27-.002A2.5 2.5 0 0 0 13 3.5l-.002-.104a.3.3 0 0 1 .122-.24z"/><path d="M22 11h-8"/><path d="M8 11H2"/></symbol>
 <symbol id="i-soup" viewBox="0 0 24 24"><path d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62"/><path d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62"/><path d="M19.5 12 22 6"/><path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"/><path d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62"/><path d="M7 21h10"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24">  <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol>
+<symbol id="i-battery" viewBox="0 0 24 24">  <path d="M22 14v-4"/><rect x="2" y="6" width="16" height="12" rx="2"/></symbol>
+<symbol id="i-bone" viewBox="0 0 24 24">  <path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></symbol>
+<symbol id="i-laptop" viewBox="0 0 24 24">  <path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24">  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
 <symbol id="i-wheat" viewBox="0 0 24 24"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/></symbol>
 <symbol id="i-grape" viewBox="0 0 24 24"><path d="M22 5V2l-5.89 5.89"/><circle cx="16.6" cy="15.89" r="3"/><circle cx="8.11" cy="7.4" r="3"/><circle cx="12.35" cy="11.65" r="3"/><circle cx="13.91" cy="5.85" r="3"/><circle cx="18.15" cy="10.09" r="3"/><circle cx="6.56" cy="13.2" r="3"/><circle cx="10.8" cy="17.44" r="3"/><circle cx="5" cy="19" r="3"/></symbol>
 <symbol id="i-citrus" viewBox="0 0 24 24"><path d="M21.66 17.67a1.08 1.08 0 0 1-.04 1.6A12 12 0 0 1 4.73 2.38a1.1 1.1 0 0 1 1.61-.04z"/><path d="M19.65 15.66A8 8 0 0 1 8.35 4.34"/><path d="m14 10-5.5 5.5"/><path d="M14 17.85V10H6.15"/></symbol>
@@ -1284,6 +1292,8 @@ dialog .toasts{top:16px;bottom:auto}
         <button class="btn" type="button" data-bin="recycle"><svg class="ic" aria-hidden="true"><use href="#i-recycle"/></svg>Recycle</button>
         <button class="btn" type="button" data-bin="compost"><svg class="ic" aria-hidden="true"><use href="#i-sprout"/></svg>Compost</button>
         <button class="btn" type="button" data-bin="trash"><svg class="ic" aria-hidden="true"><use href="#i-trash-2"/></svg>Trash</button>
+        <button class="btn" type="button" data-bin="drop"><svg class="ic" aria-hidden="true"><use href="#i-map-pin"/></svg>Drop-off</button>
+        <p>Drop-off means a store or a town site that collects it.</p>
       </div>
       <div class="banner ok" id="rrEnd" hidden><b id="rrEndT">Round done</b><span id="rrEndD"></span><button class="btn go small" type="button" id="rrAgain" aria-describedby="rrEndT rrEndD">Play again</button></div>
     </div>

@@ -924,7 +924,11 @@ const sortItems = [
   ['book-open','Old magazine','recycle','Shiny paper is still paper.',1],['package','Cereal box','recycle','Take the plastic bag out first.'],
   ['milk','Empty glass bottle','recycle','Glass can be recycled over and over.'],['carrot','Carrot tops','compost','Vegetable scraps are "greens" for compost.'],
   ['sprout','Grass clippings','compost','Fresh clippings are "greens" for compost.'],['banana','Orange peel','compost','Fruit scraps are "greens" for compost.'],
-  ['coffee','Broken ceramic mug','trash','Ceramic isn\'t glass, so it can\'t go in with bottles and jars.',1],['utensils','Plastic fork','trash','Plastic utensils can\'t be recycled.',1]
+  ['coffee','Broken ceramic mug','trash','Ceramic isn\'t glass, so it can\'t go in with bottles and jars.',1],['utensils','Plastic fork','trash','Plastic utensils can\'t be recycled.',1],
+  ['mail','Envelope with a plastic window','recycle','Mail can go in, even with the window.',1],['milk','Empty water bottle, cap on','recycle','The cap can stay on the bottle.',1],
+  ['coffee','Paper tea bag, no staple','compost','Tea bags count as "greens" in a compost pile.',1],['bone','Chicken bones','trash','Meat, fish and bones don\'t belong in a home compost pile.',1],
+  ['shopping-bag','Plastic grocery bag','drop','It can be recycled, but not in the bin at home. Many grocery stores take them.',1],['package','Clean plastic wrap from a pack of paper towels','drop','Many stores that take plastic bags take wrap too.',1],
+  ['battery','Rechargeable battery','drop','Most batteries don\'t belong in the trash or the recycling bin.',1],['laptop','Broken laptop','drop','Electronics go to a collection site, never in the recycling bin.']
 ];
 // Avatars are saved as these characters (also on the leaderboard) and drawn as pixel art.
 const pixels = (rows, c) => `<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges">${rows.map((l, y) => [...l].map((k, x) => c[k] ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${c[k]}"/>` : '').join('')).join('')}</svg>`;
@@ -2740,7 +2744,7 @@ function nextRR() {
   refocus();
 }
 let rrAt = 0;
-const bins = {recycle:'recycling', compost:'compost', trash:'the trash'};
+const bins = {recycle:'in recycling', compost:'in compost', trash:'in the trash', drop:'to a drop-off'};
 $('rrCard').onclick = () => { if (busy && performance.now() - rrAt > 300) nextRR(); };
 $('rrBins').addEventListener('click', e => {
   const b = e.target.closest('[data-bin]'); if (!b) return;
@@ -2748,8 +2752,8 @@ $('rrBins').addEventListener('click', e => {
   busy = true; rrAt = performance.now();
   const [, n, bin, why] = deck[di], ok = b.dataset.bin === bin;
   play(ok ? 'right' : 'wrong');
-  if (ok) good++; else rrMissed.push(`${n.toLowerCase()} in ${bins[bin]}`);
-  $('rrFb').textContent = `${ok ? 'Right.' : `Not quite, it goes in ${bins[bin]}.`} ${why}`;
+  if (ok) good++; else rrMissed.push(`${n.toLowerCase()} ${bins[bin]}`);
+  $('rrFb').textContent = `${ok ? 'Right.' : `Not quite, it goes ${bins[bin]}.`} ${why}`;
   $('rrFb').style.color = ok ? 'var(--leaf)' : 'var(--bad)';
   $('rrCard').className = 'card-item ' + (ok ? 'good' : 'bad');
   $('rrScore').textContent = `Score ${good}`;

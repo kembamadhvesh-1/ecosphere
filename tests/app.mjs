@@ -1155,6 +1155,7 @@ const T = {
   async recycle() {
     const items = eval(fs.readFileSync(code, 'utf8').match(/const sortItems = (\[[\s\S]*?\n\]);/)[1]);
     ok(items.every((x) => x[3]) && items.filter((x) => x[4]).length >= 4, 'every item says why');
+    ok(['recycle', 'compost', 'trash', 'drop'].every((b) => items.filter((x) => x[2] === b).length >= 4), 'enough items for each bin');
     const p = await pg();
     await p.click('[data-game="recycle"]');
     const play = async (right) => {
