@@ -291,6 +291,14 @@ const T = {
     s = await p.S();
     ok(s.level === 5 && s.points === 10, 'survives reload');
   },
+  async backout() {
+    const p = await pg({ lifetime: 10, badges: ['first'] });
+    await p.go('forest');
+    await p.click('#shopBtn');
+    await p.goBack();
+    await p.waitForTimeout(150);
+    ok((await p.isHidden('#dShop')) && (await p.isVisible('#habits')), 'the back button closes an open window');
+  },
   async title() {
     const p = await pg({ lifetime: 390, level: 4, points: 95, trees: ['oak', 'oak', 'oak'], badges: ['first'] });
     await p.click('[data-h="0"]');

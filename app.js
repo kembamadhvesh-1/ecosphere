@@ -1554,6 +1554,8 @@ function showPage() {
   const hash = location.hash.slice(1), page = hash ? hash : 'today';
   if (!pages.includes(page) || page === document.body.dataset.on) return; // links to a spot on the page
   document.body.dataset.on = page;
+  // The back button can change the page behind an open window, so close it
+  document.querySelectorAll('dialog[open]:not(#dTour)').forEach(d => d.close());
   if (late || editing) { late = editing = false; renderHabits(); }
   document.querySelectorAll('[data-page]').forEach(p => { p.hidden = p.dataset.page !== page; });
   [...$('nav').children].forEach(a => { if (a.hash === '#' + page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
