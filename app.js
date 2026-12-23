@@ -749,6 +749,8 @@ const facts = {
   idling:['Energy and emissions', '<strong>Idling:</strong> leaving a car engine running for just 10 seconds uses more fuel than turning it off and on again (<a href="https://www.energy.gov/cmei/vehicles/articles/fotw-1239-may-23-2022-idling-engine-little-10-seconds-will-use-more-fuel" target="_blank" rel="noopener">Energy.gov</a>).'],
   transport:['Energy and emissions', '<strong>Getting around:</strong> transportation made 28% of U.S. greenhouse gas emissions in 2022, more than any other part of the economy (<a href="https://www.epa.gov/greenvehicles/fast-facts-transportation-greenhouse-gas-emissions" target="_blank" rel="noopener">EPA</a>).'],
   renewable:['Energy and emissions', '<strong>Clean power:</strong> about 21% of U.S. electricity came from renewable sources in 2023 (<a href="https://www.eia.gov/tools/faqs/faq.php?id=427&amp;t=2" target="_blank" rel="noopener">EIA</a>).'],
+  miles:['Energy and emissions', '<strong>Food miles:</strong> what you eat usually matters more than how far it traveled. For most foods, transport makes less than 10% of the greenhouse gas (<a href="https://ourworldindata.org/food-choice-vs-eating-local" target="_blank" rel="noopener">Our World in Data</a>).'],
+  cows:['Energy and emissions', '<strong>Cows and methane:</strong> one cow burps out about 220 lbs of methane, a greenhouse gas, every year (<a href="https://www.ucdavis.edu/food/news/making-cattle-more-sustainable" target="_blank" rel="noopener">UC Davis</a>).'],
   beef:['Water', '<strong>Food and water:</strong> 1 lb of beef takes about 1,800 gallons of water; 1 lb of vegetables takes about 39 (<a href="https://www.weforum.org/stories/nature-and-biodiversity/water-footprint-food-sustainability" target="_blank" rel="noopener">World Economic Forum</a>).'],
   leaks:['Water', '<strong>Leaks:</strong> the average family can waste 9,400 gallons of water a year from leaks at home (<a href="https://www.epa.gov/watersense/statistics-and-facts" target="_blank" rel="noopener">EPA</a>).'],
   shower:['Water', '<strong>Showers:</strong> a standard showerhead uses 2.5 gallons of water a minute. Ones with the WaterSense label use 2 or less (<a href="https://www.epa.gov/watersense/showerheads" target="_blank" rel="noopener">EPA</a>).'],
@@ -767,6 +769,9 @@ const facts = {
   heat:['Nature', '<strong>Ocean heat:</strong> the ocean has taken in about 90% of the extra heat from global warming over the past century (<a href="https://science.nasa.gov/earth/explore/earth-indicators/ocean-warming/" target="_blank" rel="noopener">NASA</a>).'],
   peat:['Nature', '<strong>Peatlands:</strong> these wetlands cover about 3% of the land on Earth but store twice as much carbon as all the world\'s forests (<a href="https://www.unep.org/news-and-stories/story/peatlands-store-twice-much-carbon-all-worlds-forests" target="_blank" rel="noopener">UN Environment Programme</a>).'],
   shade:['Nature', '<strong>City trees:</strong> a review of 308 studies found that urban forests were 3°F cooler on average than parts of the city without plants (<a href="https://www.epa.gov/heatislands/benefits-trees-and-vegetation" target="_blank" rel="noopener">EPA</a>).'],
+  rain:['Nature', '<strong>Rainforests:</strong> cover only 2–6% of Earth\'s surface, but more than half of the world\'s plant and animal species live in them (<a href="https://education.nationalgeographic.org/resource/rain-forest/" target="_blank" rel="noopener">National Geographic</a>).'],
+  frogs:['Nature', '<strong>Amphibians:</strong> 41% of the frogs, salamanders and other amphibians that scientists checked are threatened with extinction (<a href="https://www.npr.org/2023/10/04/1203120401/scientists-looked-at-nearly-every-known-amphibian-type-theyre-not-doing-great" target="_blank" rel="noopener">NPR, 2023</a>).'],
+  bees:['Nature', '<strong>Native bees:</strong> the U.S. has about 4,000 native kinds. In almost all crops, they do most of the pollinating or add to what honey bees do (<a href="https://www.usgs.gov/faqs/what-role-native-bees-united-states" target="_blank" rel="noopener">USGS</a>).'],
   pollen:['Nature', '<strong>Pollinators:</strong> up to 35% of the world\'s food crops need animals like bees to reproduce (<a href="https://www.fws.gov/our-work/pollinators/pollinators-benefit-agriculture" target="_blank" rel="noopener">U.S. Fish and Wildlife Service</a>).']
 };
 // Each question names its fact with f. The first answer is the right one; they get shuffled.
@@ -810,12 +815,19 @@ const quizPool = [
   {f:'peat',q:'How much carbon do peatlands store, compared with all the forests on Earth?',o:['Twice as much','Half as much','About the same']},
   {f:'peat',q:'How much of the land on Earth is peatland?',o:['About 3%','About 20%','About 40%']},
   {f:'shade',q:'How much cooler are urban forests than parts of a city without plants?',o:['About 3°F','About 15°F','About 30°F']},
-  {f:'pollen',q:'How many of the world\'s food crops need animals like bees to reproduce?',o:['Up to 35%','Up to 5%','Up to 95%']}
+  {f:'pollen',q:'How many of the world\'s food crops need animals like bees to reproduce?',o:['Up to 35%','Up to 5%','Up to 95%']},
+  {f:'miles',q:'For most foods, how much of the greenhouse gas comes from transporting them?',o:['Less than 10%','About half','Over 90%']},
+  {f:'cows',q:'How much methane does one cow burp out in a year?',o:['About 220 lbs','About 2 lbs','About 20 lbs']},
+  {f:'rain',q:'How many of the world\'s plant and animal species live in rainforests?',o:['More than half','About 1 in 20','About 1 in 5']},
+  {f:'frogs',q:'How many of the amphibian species that scientists checked are threatened with extinction?',o:['41%','4%','14%']},
+  {f:'bees',q:'About how many native kinds of bees does the U.S. have?',o:['4,000','40','400']}
 ];
+// A question's id is its fact and its place among that fact's questions, so add new ones after the old ones
+quizPool.forEach((x, i) => { x.id = `${x.f}.${quizPool.slice(0, i + 1).filter(y => y.f === x.f).length}`; });
 // 5 a day, with no repeats until all have been asked
 function dailyQuiz(n = dayNum()) {
   const days = quizPool.length / 5, today = shuffle(quizPool, seeded(Math.floor(n / days))).slice(n % days * 5, n % days * 5 + 5), rnd = seeded(n + 1e6);
-  return today.map(x => { const o = shuffle(x.o, rnd); return {f:x.f, q:x.q, o, a:o.indexOf(x.o[0])}; });
+  return today.map(x => { const o = shuffle(x.o, rnd); return {id:x.id, f:x.f, q:x.q, o, a:o.indexOf(x.o[0])}; });
 }
 // icon, name, bin, why, and 1 for the ones people often get wrong. Checked against EPA's recycling and home composting pages and county recycling guides.
 const sortItems = [
@@ -862,7 +874,7 @@ const FIREBASE_CONFIG = null;
 
 /* ---------- state ---------- */
 const KEY = 'ecosphere.v1';
-const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,rest:null,prev:null,own:[],pins:[],biome:'meadow',nativeOnly:false,
+const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,rest:null,prev:null,own:[],pins:[],cards:{},biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,quizSet:0,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
   goal:null,log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,goals:0,best:0},badges:[],
   age:'',share:false,listed:false,nick:'',name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
@@ -906,6 +918,8 @@ function clean(d) {
     .slice(-24).map(o => ({id:o.id, name:o.name.trim().slice(0, 24), kind:o.kind, off:o.off === true}));
   s.own.filter(o => !o.off).slice(OWN_MAX).forEach(o => { o.off = true; });
   s.pins = Array.isArray(d.pins) ? [...new Set(d.pins)].filter(id => habits.some(h => h[2] === id)) : [];
+  s.cards = {};
+  if (d.cards && typeof d.cards === 'object') for (const x of quizPool) { const c = has(d.cards, x.id) && d.cards[x.id]; if (Array.isArray(c) && aDay(c[1])) s.cards[x.id] = [count(c[0], 5), c[1]]; }
   const pv = d.prev;
   s.prev = pv && aDay(pv.day) ? {day:pv.day, streak:count(pv.streak), last:aDay(pv.last) ? pv.last : null, rest:aDay(pv.rest) ? pv.rest : null} : null;
   s.log = {};
@@ -940,8 +954,10 @@ const badges = [
   {id:'pets',name:'Full burrow',icon:'paw-print',goal:8,desc:'Adopt all 8 pets',now:() => new Set(S.pets).size},
   {id:'quiz',name:'Fact finder',icon:'book-open',goal:5,desc:'Ace 5 daily quizzes',now:() => S.stats.quiz},
   {id:'quiz25',name:'Fact master',icon:'book-open',goal:25,desc:'Ace 25 daily quizzes',now:() => S.stats.quiz},
+  {id:'learn',name:'Quick study',icon:'brain',goal:20,desc:'Learn 20 quiz questions',now:() => learned()},
+  {id:'learnall',name:'Top of the class',icon:'graduation-cap',goal:quizPool.length,desc:`Learn all ${quizPool.length} quiz questions`,now:() => learned()},
   {id:'proof',name:'Proof taker',icon:'camera',goal:10,desc:'Finish 10 challenges',now:() => S.stats.proofs},
-  {id:'arcade',name:'Arcade regular',icon:'gamepad-2',goal:4,desc:'Win a coin in all 4 games',now:() => Object.values(S.stats.games).filter(Boolean).length},
+  {id:'arcade',name:'Arcade regular',icon:'gamepad-2',goal:4,desc:'Win a coin in 4 different games',now:() => Object.values(S.stats.games).filter(Boolean).length},
   {id:'level',name:'Old growth',icon:'trophy',goal:30,desc:'Reach level 30',now:() => S.level},
   {id:'level60',name:'Ancient forest',icon:'tree-pine',goal:60,desc:'Reach level 60',now:() => S.level}
 ];
@@ -958,6 +974,7 @@ function exampleSave() {
   const kinds = ['oak','birch','oak','sakura','spruce','azalea','dark_oak','birch','jungle','pale_oak'], log = {};
   for (let i = 0; i < 60; i++) log[dayStr(daysAgo(i))] = {pts:55 + i * 37 % 60, h:{recycle:1 + i % 2, bike:1, [['droplet','carrot','glass-water','sprout','lightbulb'][i % 5]]:1}, g:{pipe:1}, x:i % 2 ? ['quiz'] : []};
   return {points:60, lifetime:4360, level:44, coins:38, streak:23, lastAction:dayStr(), trees:Array.from({length:52}, (_, i) => kinds[i * 7 % 10]), pets:['bee','wolf','fox','parrot'], activeTree:'sakura', goal:{h:'bike', n:5, from:dayStr(daysAgo(3))}, title:'Planet Protector',
+    cards:Object.fromEntries(quizPool.slice(0, 26).map((x, i) => [x.id, i < 17 ? [2 + i % 3, dayStr(daysAgo(1 + i % 4))] : [i % 2, dayStr(daysAgo(1))]])),
     name:'Example student', bio:'Bike to school twice a week', log, badges:['first','start','hundred','week','grove','woodland','wild','quiz','arcade','level','proof'],
     stats:{habits:{recycle:88, bike:60, droplet:31, carrot:14, 'glass-water':27, 'shopping-bag':16, 'shower-head':12, sprout:12, lightbulb:12}, games:{recycle:9, vampire:6, pipe:12, solar:7}, quiz:18, proofs:14, best:23, tops:{pipe:214, vampire:27, solar:148}}};
 }
@@ -1172,9 +1189,10 @@ function reward(pts, coins, label) {
 }
 // Personal bests: most plugs in Vampire power, fastest time (kept in tenths of a second) in the others
 let gameStart = 0;
-const topText = g => { const v = S.stats.tops[g]; return !v ? '' : g === 'vampire' ? `${v} unplugged` : `${(v / 10).toFixed(1)} s`; };
+const highest = {vampire:' unplugged', face:' of 8'}; // these games keep the highest score, the others the fastest time
+const topText = g => { const v = S.stats.tops[g]; return !v ? '' : highest[g] ? v + highest[g] : `${(v / 10).toFixed(1)} s`; };
 function record(g, value) {
-  const old = S.stats.tops[g], better = value > 0 && (!old || (g === 'vampire' ? value > old : value < old));
+  const old = S.stats.tops[g], better = value > 0 && (!old || (highest[g] ? value > old : value < old));
   if (better) { S.stats.tops[g] = value; save(); render(); }
   return better ? `New best: ${topText(g)}. ` : old ? `Your best is ${topText(g)}. ` : '';
 }
@@ -1209,7 +1227,7 @@ function render() {
   if (!titleOk(S.title)) S.title = bestTitle();
   if (!biomeOpen(S.biome)) S.biome = 'meadow';
   // header
-  $('streak').textContent = `${streakNow()}-day streak`;
+  $('streak').innerHTML = `${streakNow()}<span class="long">-day streak</span>`;
   $('streak').title = S.lastAction >= dayStr() ? 'Safe for today' : streakNow() ? 'Log a habit today to keep it' : 'Log a habit to start a streak';
   $('coinBtn').setAttribute('aria-label', `${S.coins} coins, open shop`);
   $('coins').textContent = $('coins2').textContent = $('shopCoins').textContent = S.coins;
@@ -1258,6 +1276,8 @@ function render() {
   const qd = S.quizDate === dayStr();
   $('quizBadge').textContent = !qd ? '+1 coin' : S.quizScore === 5 ? '5/5, coin earned' : `${S.quizScore}/5 today`;
   $('quizBadge').className = 'pay' + (!qd || S.quizScore === 5 ? '' : ' plain');
+  const again = quizPool.filter(x => S.cards[x.id] && due(x)).length;
+  $('pracBtn').textContent = again ? `Practice (${again} due)` : 'Practice';
   // the rest
   $('fTree').innerHTML = svg; $('fPts').textContent = `${points} / 100 pts`; $('fBar').style.transform = `scaleX(${points / 100})`;
   renderHabits(); renderGoal(); renderWeek(); renderCal(); renderBadges();
@@ -1968,7 +1988,7 @@ function renderQuiz() {
     let c = '';
     if (locked) c = oi === x.a ? 'right' : sel[qi] === oi ? 'wrong' : '';
     return `<button type="button" data-q="${qi}" data-o="${oi}" class="${c}" aria-pressed="${sel[qi] === oi}" ${locked ? 'disabled' : ''}><strong>${'ABC'[oi]}</strong><span>${o}</span></button>`;
-  }).join('')}</div>`).join('');
+  }).join('')}${locked && sel.length && sel[qi] !== x.a ? `<p class="why">${facts[x.f][1]}</p>` : ''}</div>`).join('');
   $('quizJump').textContent = locked ? 'Skip to my answers' : 'Skip to the questions';
   $('quizDone').textContent = locked ? 'Close' : 'Submit answers';
 }
@@ -1983,13 +2003,68 @@ $('quizDone').onclick = () => {
   if (miss > -1) { toast(`Answer question ${miss + 1} first`); $('quizQs').children[miss].scrollIntoView({block:'center', behavior: reduced ? 'auto' : 'smooth'}); return; }
   const score = quiz.filter((x, i) => picks[i] === x.a).length;
   S.quizDate = shownDay; S.quizScore = score; S.quizPicks = [...picks]; S.quizSet = quizPool.length;
-  if (score === 5) { S.coins++; S.stats.quiz++; toast('5 of 5. You earned a coin.', true); boom(); checkBadges(); }
+  quiz.forEach((x, i) => grade(x, picks[i] === x.a));
+  if (score === 5) { S.coins++; S.stats.quiz++; toast('5 of 5. You earned a coin.', true); boom(); }
   else toast(`${score} of 5. You need all 5 for the coin. Try again tomorrow.`);
-  save(); render(); renderQuiz();
+  checkBadges(); save(); render(); renderQuiz();
   $('quizLock').scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
 };
 $('quizJump').onclick = () => $(S.quizDate === shownDay ? 'quizLock' : 'quizQs').scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
 $('quizBtn').onclick = () => { if (S.quizDate !== shownDay) picks = quiz.map(() => null); renderQuiz(); open('dQuiz'); };
+
+/* ---------- quiz practice ---------- */
+// Spaced repetition: a right answer moves a question up a box, so it waits longer. A miss sends it back to box 0.
+// S.cards holds [box, day it was last answered]. Practice pays no points, only two badges.
+const waits = [0, 1, 3, 7, 21, 60];
+const dueOn = ([box, day]) => dayBefore(day, -waits[box]);
+const due = x => { const c = S.cards[x.id]; return !c || dueOn(c) <= dayStr(); };
+const learned = () => Object.values(S.cards).filter(c => c[0] > 1).length;
+function grade(x, right) {
+  const c = S.cards[x.id];
+  if (!right) S.cards[x.id] = [0, dayStr()]; else if (due(x)) S.cards[x.id] = [Math.min(5, c ? c[0] + 1 : 1), dayStr()];
+}
+let round = [], ri = 0, asked = 0, firstTry = 0, answered = false;
+const boxOf = x => S.cards[x.id] ? S.cards[x.id][0] : 9; // missed ones first, new ones last
+function startPrac() {
+  round = shuffle(quizPool.filter(due)).sort((a, b) => boxOf(a) - boxOf(b)).slice(0, 10); ri = 0; asked = round.length; firstTry = 0;
+  drawPrac();
+}
+function drawPrac() {
+  const x = round[ri], done = !x, n = learned(), all = quizPool.length;
+  answered = false;
+  $('pcKnown').textContent = `${n} of ${all} learned`; $('pcBar').style.transform = `scaleX(${n / all})`;
+  $('pcNum').textContent = done ? '' : ri < asked ? `Question ${ri + 1} of ${asked}` : 'One you missed';
+  $('pcQ').hidden = done; $('pcEnd').hidden = !done; $('pcWhy').innerHTML = ''; $('pcWhy').hidden = true;
+  if (done) {
+    const next = quizPool.map(x => dueOn(S.cards[x.id] || [0, dayStr()])).sort()[0], more = next <= dayStr();
+    $('pcEndT').textContent = !asked ? 'All caught up' : firstTry === asked ? `All ${asked} right the first time` : `${firstTry} of ${asked} right the first time`;
+    $('pcEndD').textContent = more ? 'There are more to practice.' : `Nothing left to practice today. The next one comes back ${next === dayBefore(dayStr(), -1) ? 'tomorrow' : 'on ' + dayOf(next).toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'})}.`;
+    $('pcNext').parentElement.hidden = false; $('pcNext').textContent = more ? 'Practice more' : 'Close';
+    if (asked) $('pcEnd').focus({preventScroll:true});
+    return;
+  }
+  $('pcNext').parentElement.hidden = true; $('pcNext').textContent = 'Next question';
+  $('pcQ').innerHTML = `<p id="pcAsk" tabindex="-1">${x.q}</p>` + shuffle(x.o).map((o, i) => `<button type="button" data-a="${x.o.indexOf(o)}"><strong>${'ABC'[i]}</strong><span>${o}</span></button>`).join('');
+  if (ri) $('pcAsk').focus({preventScroll:true});
+}
+$('pcQ').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || answered) return;
+  const x = round[ri], right = b.dataset.a === '0';
+  answered = true; grade(x, right);
+  if (ri < asked) { if (right) firstTry++; else round.push(x); } // missed ones get one more try at the end
+  $('pcQ').querySelectorAll('button').forEach(a => { a.disabled = true; if (a.dataset.a === '0') a.className = 'right'; else if (a === b) a.className = 'wrong'; });
+  $('pcWhy').hidden = false; $('pcWhy').innerHTML = `<b>${right ? 'Right.' : `Not quite. It's ${x.o[0].replace(/^[A-Z](?=[a-z])/, l => l.toLowerCase())}.`}</b>${facts[x.f][1]}`;
+  if (ri + 1 >= round.length) $('pcNext').textContent = 'Finish';
+  $('pcNext').parentElement.hidden = false; $('pcNext').focus({preventScroll:true});
+  $('pcWhy').scrollIntoView({block:'nearest', behavior: reduced ? 'auto' : 'smooth'});
+  checkBadges(); save(); render();
+  const n = learned(); $('pcKnown').textContent = `${n} of ${quizPool.length} learned`; $('pcBar').style.transform = `scaleX(${n / quizPool.length})`;
+});
+$('pcNext').onclick = () => {
+  if (round[ri]) { ri++; return drawPrac(); }
+  if (quizPool.some(due)) startPrac(); else $('dPrac').close();
+};
+$('pracBtn').onclick = () => { startPrac(); open('dPrac'); };
 
 /* ---------- photo proof ---------- */
 let unreadable = null, photoUrl = null, photoOk = null, model = null, modelLoad = null, misses = 0;
@@ -2144,6 +2219,7 @@ $('prClaim').onclick = () => {
 /* ---------- arcade ---------- */
 const cite = (url, name) => `(<a href="${url}" target="_blank" rel="noopener">${name}</a>)`;
 const gameFacts = {
+  face:`Food numbers are world averages ${cite('https://ourworldindata.org/grapher/ghg-per-kg-poore', 'Poore and Nemecek, 2018')}. Travel numbers are UK averages, where cars are smaller than in the U.S. ${cite('https://ourworldindata.org/grapher/carbon-footprint-travel-mode', 'Our World in Data')}.`,
   recycle:`Towns have different recycling rules, so check yours ${cite('https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables', 'EPA')}.`,
   vampire:`Things on standby use about 5–10% of a home's electricity ${cite('https://standby.lbl.gov/node/7', 'Lawrence Berkeley National Laboratory')}.`,
   pipe:`A faucet that drips once a second can waste over 3,000 gallons a year ${cite('https://www.epa.gov/watersense/fix-leak-week', 'EPA')}.`,
@@ -2155,7 +2231,7 @@ function showGame(t) {
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
   $('gameFact').innerHTML = gameFacts[t];
-  ({recycle:startRR, vampire:resetVamp, pipe:startPipe, solar:startSolar})[t]();
+  ({recycle:startRR, vampire:resetVamp, pipe:startPipe, solar:startSolar, face:startFace})[t]();
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showGame(b.dataset.tab));
 document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => { open('dGames'); showGame(b.dataset.game); });
@@ -2383,6 +2459,58 @@ addEventListener('keydown', e => {
   if (!$('dGames').open || tab !== 'solar' || e.target.closest('input,select,[role=tablist]')) return;
   if (e.key === 'ArrowLeft') $('spL').click(); else if (e.key === 'ArrowRight') $('spR').click();
 });
+
+// footprint face-off
+// CO₂e for 1 lb of food, in lbs (Poore and Nemecek 2018), and for one person going 1 mile, in grams (UK government 2022, per km x 1.609)
+const eats = [['beef','Beef',99.5],['candy','Dark chocolate',46.7],['coffee','Coffee',28.5],['shrimp','Farmed shrimp',26.9],['cheese','Cheese',23.9],['fish','Farmed fish',13.6],['ham','Pork',12.3],['drumstick','Chicken',9.9],['egg','Eggs',4.7],['soup','Rice',4.5],['milk','Milk',3.2],
+  ['wheat','Wheat flour',1.6],['grape','Grapes',1.5],['bean','Peas',1],['banana','Bananas',.86],['apple','Apples',.43],['carrot','Carrots',.43],['citrus','Oranges',.39]].map(x => ['eat', ...x]);
+const rides = [['plane','Short flight',396],['car','Gas car, driving alone',274],['motorbike','Motorbike',183],['bus','City bus',155],['car-zap','Electric car',76],['train-front','Train',57],['tram-front','Streetcar',46],['bus-front','Long-distance bus',44]].map(x => ['ride', ...x]);
+let ff = [], fi = 0, fGood = 0;
+// 5 food rounds and 3 travel rounds. The gap between the two gets smaller: 5 times or more, then 2 to 5, then under 2.
+function newFaces() {
+  const used = {}, out = [];
+  for (let r = 0; r < 8; r++) {
+    const list = r === 1 || r === 4 || r === 6 ? rides : eats, [lo, hi] = r < 3 ? [5, 1e3] : r < 6 ? [2, 5] : [1.3, 2], pairs = [];
+    for (const a of list) for (const b of list) if (a[3] / b[3] >= lo && a[3] / b[3] < hi) pairs.push([a, b]);
+    const uses = p => (used[p[0][2]] || 0) + (used[p[1][2]] || 0), pair = shuffle(pairs).sort((p, q) => uses(p) - uses(q))[0];
+    for (const x of pair) used[x[2]] = (used[x[2]] || 0) + 1;
+    out.push(shuffle(pair));
+  }
+  return out;
+}
+const unit = ([kind]) => kind === 'eat' ? '1 lb' : '1 mile';
+function startFace() {
+  ff = newFaces(); fi = 0; fGood = 0;
+  const refocus = swapFocus('ffEnd', () => $('ffDuel').firstElementChild);
+  $('ffDuel').hidden = $('ffAsk').hidden = $('ffFb').hidden = false; $('ffEnd').hidden = true; drawFace(); refocus();
+}
+function drawFace() {
+  $('ffNum').textContent = `Round ${fi + 1} of 8`; $('ffScore').textContent = `Score ${fGood}`; $('ffNext').hidden = true;
+  $('ffAsk').textContent = ff[fi][0][0] === 'eat' ? 'Which food makes more greenhouse gas?' : 'Which trip makes more greenhouse gas per person?'; $('ffFb').textContent = 'Tap the one with the bigger footprint.';
+  $('ffDuel').innerHTML = ff[fi].map((x, i) => `<button type="button" data-ff="${i}">${ic(x[1])}<b>${x[2]}</b><small>${unit(x)}</small><span class="amt ask"><i></i><span aria-hidden="true">? ${x[0] === 'eat' ? 'lbs' : 'g'} of CO₂e</span></span></button>`).join('');
+}
+$('ffDuel').addEventListener('click', e => {
+  const b = e.target.closest('[data-ff]'); if (!b || b.disabled) return;
+  const pair = ff[fi], [big, small] = [...pair].sort((x, y) => y[3] - x[3]), right = pair[b.dataset.ff] === big, k = big[3] / small[3];
+  if (right) fGood++;
+  [...$('ffDuel').children].forEach((c, i) => {
+    const x = pair[i]; c.disabled = true;
+    c.className = (x === big ? 'more ' : '') + (c === b ? right ? 'right' : 'wrong' : '');
+    c.querySelector('.amt').className = 'amt'; c.querySelector('.amt').innerHTML = `<i style="width:${Math.max(3, x[3] / big[3] * 100)}%"></i>${x[0] === 'eat' ? `${x[3] < 10 ? +x[3].toFixed(1) : Math.round(x[3])} lbs` : `${x[3]} g`} of CO₂e`;
+  });
+  const say = x => { const n = x[2].split(',')[0].toLowerCase(); return x[0] === 'eat' ? n : `${/^e/.test(n) ? 'an' : 'a'} ${n}`; };
+  $('ffFb').textContent = `${right ? 'Right.' : `Not quite, it's ${say(big)}.`} That's about ${k < 3 ? +k.toFixed(1) : Math.round(k)} times as much as ${say(small)}.`;
+  $('ffScore').textContent = `Score ${fGood}`; $('ffNext').textContent = fi < 7 ? 'Next' : 'Finish'; $('ffNext').hidden = false; $('ffNext').focus({preventScroll:true});
+});
+$('ffNext').onclick = () => {
+  if (++fi < 8) { drawFace(); return $('ffDuel').firstElementChild.focus({preventScroll:true}); }
+  const coin = fGood >= 7 ? 1 : 0;
+  $('ffDuel').hidden = $('ffAsk').hidden = $('ffFb').hidden = $('ffNext').hidden = true; $('ffEnd').hidden = false;
+  $('ffEndT').textContent = coin ? 'Sharp eye' : 'Round done';
+  $('ffEndD').textContent = `You got ${fGood} of 8. ` + record('face', fGood) + gameOver('face', fGood * 2, coin, 'Footprint face-off');
+  $('ffAgain').focus({preventScroll:true});
+};
+$('ffAgain').onclick = startFace;
 
 addEventListener('storage', e => { if (e.key === KEY && !example) location.reload(); });
 levelUp(); checkBadges();

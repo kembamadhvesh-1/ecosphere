@@ -14,8 +14,9 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - A daily reminder through Google, Apple or Outlook Calendar
 - **Save picture** makes an image of the forest to share, without a name on it
 - 12 rotating daily photo challenges, checked on the device by an image model (the photo is never uploaded)
-- 30 eco facts with sources and a daily quiz: 5 of 40 questions, no repeats within 8 days
-- 4 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align. The first 3 rounds of each pay every day.
+- 35 eco facts with sources and a daily quiz: 5 of 45 questions, no repeats within 9 days
+- Quiz practice with spaced repetition: missed questions come back sooner, and one counts as learned once it's been right on two different days
+- 5 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align, Footprint face-off. The first 3 rounds of each pay every day.
 - Shop with 12 trees and 8 pets, 4 biomes and profile titles
 - 6 wild animals that move in as the forest gets bigger and more mixed
 - Personal bests in every game, and a sourced fact for each

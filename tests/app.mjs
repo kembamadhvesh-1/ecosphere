@@ -510,7 +510,7 @@ const T = {
   async quizwin() {
     const src = fs.readFileSync(code, 'utf8');
     const pool = eval(src.match(/const quizPool = (\[[\s\S]*?\n\]);/)[1]);
-    ok(pool.length === 40 && pool.every((x) => x.o.length === 3 && new Set(x.o).size === 3), '40 questions');
+    ok(pool.length === 45 && pool.every((x) => x.o.length === 3 && new Set(x.o).size === 3), '45 questions');
     const p = await pg();
     await p.click('#quizBtn');
     for (let i = 0; i < 5; i++) {
@@ -535,15 +535,15 @@ const T = {
     )();
     let g = true,
       pos = [0, 0, 0];
-    for (let n = 20000; n < 20400; n += 8) {
-      const a = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => fn(n + k));
-      if (new Set(a.map((x) => x.q)).size !== 40) g = false;
+    for (let n = 19998; n < 20403; n += 9) {
+      const a = [0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap((k) => fn(n + k));
+      if (new Set(a.map((x) => x.q)).size !== 45) g = false;
       a.forEach((x) => {
         pos[x.a]++;
         if (pool.find((y) => y.q === x.q).o[0] !== x.o[x.a]) g = false;
       });
     }
-    ok(g, 'no repeats in 8 days, answers right');
+    ok(g, 'no repeats in 9 days, answers right');
     console.log('     answer spread', pos.join('/'));
   },
   async focus() {
@@ -727,6 +727,86 @@ const T = {
     ok(!bad, '40 more puzzles can all be solved');
     await p.keyboard.press('Escape');
     ok((await p.locator('[data-game="pipe"] .pay').innerText()) === 'Practice only', 'card says practice');
+  },
+  // Questions come back after 1, 3, 7... days, misses right away
+  async practice() {
+    const at = (n) => new Date(2026, 6, 10 + n, 16);
+    const p = await pg({ lifetime: 10, badges: ['first'], cards: { 'led.1': [0, '2026-07-10'], 'tree.1': [1, '2026-07-09'], 'food.1': [1, '2026-07-10'], 'zzz.1': [3, '2026-07-01'], 'pizza.1': 'x', 'cans.1': [99, '2027-01-01'] } }, { time: at(0) });
+    ok((await p.tx('#pracBtn')) === 'Practice (2 due)', 'practice button ' + (await p.tx('#pracBtn')));
+    await p.click('#pracBtn');
+    ok((await p.tx('#pcKnown')) === '0 of 45 learned' && (await p.tx('#pcNum')) === 'Question 1 of 10', 'starts at question 1 of 10');
+    ok(/LED/.test(await p.tx('#pcAsk')), 'a missed question comes first');
+    await p.click('#pcQ [data-a="1"]');
+    ok(/^Not quite\. It's up to/i.test(await p.tx('#pcWhy')) && (await p.locator('#pcWhy a').count()) > 0, 'a miss shows the fact and its source');
+    await p.click('#pcNext');
+    ok(/mature tree/.test(await p.tx('#pcAsk')), 'then one that is due');
+    for (let i = 0; i < 9; i++) {
+      await p.click('#pcQ [data-a="0"]');
+      await p.click('#pcNext');
+    }
+    ok((await p.tx('#pcNum')) === 'One you missed' && /LED/.test(await p.tx('#pcAsk')), 'the miss comes back at the end');
+    await p.click('#pcQ [data-a="0"]');
+    await p.click('#pcNext');
+    ok(/^9 of 10 right the first time/.test(await p.tx('#pcEnd')) && (await p.tx('#pcNext')) === 'Practice more', 'end of a round');
+    let s = await p.S();
+    ok(s.cards['led.1'].join() === '1,2026-07-10' && s.cards['tree.1'].join() === '2,2026-07-10' && s.cards['food.1'].join() === '1,2026-07-10', 'boxes ' + JSON.stringify(s.cards));
+    ok(!s.cards['zzz.1'] && Object.values(s.cards).every((c) => Array.isArray(c) && c[0] <= 2 && c[1] === '2026-07-10') && s.points === 0, 'odd cards are dropped, practice pays no points');
+    for (let i = 0; i < 150 && (await p.tx('#pcNext')) !== 'Close'; i++) {
+      if (await p.locator('#pcQ [data-a="0"]:enabled').isVisible()) await p.click('#pcQ [data-a="0"]');
+      else await p.click('#pcNext');
+    }
+    await p.clock.runFor(1000);
+    ok(/comes back tomorrow/.test(await p.tx('#pcEnd')), 'says when the next one is due: ' + (await p.tx('#pcEnd')));
+    await p.click('#pcNext');
+    ok((await p.tx('#pracBtn')) === 'Practice' && (await p.isHidden('#dPrac')), 'nothing due');
+    await p.clock.setFixedTime(at(1));
+    await p.reload();
+    ok((await p.tx('#pracBtn')) === 'Practice (44 due)', 'due again the next day: ' + (await p.tx('#pracBtn')));
+    await p.click('#pracBtn');
+    for (let i = 0; i < 99 && Object.values((s = await p.S()).cards).filter((c) => c[0] > 1).length < 20; i++) {
+      if (await p.locator('#pcQ [data-a="0"]:enabled').isVisible()) await p.click('#pcQ [data-a="0"]');
+      else await p.click('#pcNext');
+    }
+    ok(s.badges.includes('learn') && !s.badges.includes('learnall'), 'badge for 20 learned');
+    // the daily quiz counts too
+    await p.keyboard.press('Escape');
+    const before = JSON.stringify(s.cards);
+    await p.click('#quizBtn');
+    for (let i = 0; i < 5; i++) await p.locator('#quizQs .q').nth(i).locator('button').first().click();
+    await p.click('#quizDone');
+    s = await p.S();
+    ok(JSON.stringify(s.cards) !== before, 'the daily quiz moves questions too');
+    ok((await p.locator('#quizQs .why').count()) === 5 - s.quizScore, 'missed quiz questions show why');
+  },
+  async face() {
+    const src = fs.readFileSync(code, 'utf8');
+    const val = Object.fromEntries([...eval(src.match(/const eats = (\[[\s\S]*?\]\])/)[1]), ...eval(src.match(/const rides = (\[[\s\S]*?\]\])/)[1])].map((x) => [x[1], x[2]]));
+    const p = await pg();
+    await p.click('[data-game="face"]');
+    const play = async (right) => {
+      const gaps = [],
+        pairs = [];
+      for (let i = 0; i < 8; i++) {
+        const names = await p.locator('#ffDuel b').allInnerTexts(),
+          [a, b] = names.map((n) => val[n]);
+        gaps.push(Math.max(a, b) / Math.min(a, b));
+        pairs.push([...names].sort().join('/'));
+        await p.click(`[data-ff="${a > b === right(i) ? 0 : 1}"]`);
+        ok((await p.tx('#ffFb')).startsWith(right(i) ? 'Right.' : 'Not quite') && !/undefined|NaN/.test(await p.tx('.game-panel[data-panel=face]')), `${names.join(' or ')}: ${await p.tx('#ffFb')}`);
+        ok((await p.evaluate(() => document.activeElement.id)) === 'ffNext', 'focus moves to Next');
+        await p.click('#ffNext');
+      }
+      return { gaps, pairs };
+    };
+    const { gaps, pairs } = await play((i) => i !== 7);
+    ok(gaps.slice(0, 3).every((g) => g >= 5) && gaps.slice(6).every((g) => g < 2) && new Set(pairs).size === 8, 'gets harder, no pair twice ' + gaps.map((g) => g.toFixed(1)));
+    const end = await p.tx('#ffEnd');
+    ok(/You got 7 of 8\. New best: 7 of 8\. \+14 pts and 1 coin/.test(end), 'face-off ' + end);
+    await p.click('#ffAgain');
+    await play(() => false);
+    ok(/You got 0 of 8\. Your best is 7 of 8\. No points this time/.test(await p.tx('#ffEnd')), 'a miss of everything ' + (await p.tx('#ffEnd')));
+    const s = await p.S();
+    ok(s.stats.tops.face === 7 && s.stats.games.face === 1 && s.points === 14, 'saved');
   },
   async recycle() {
     const items = eval(fs.readFileSync(code, 'utf8').match(/const sortItems = (\[[\s\S]*?\n\]);/)[1]);
@@ -1156,7 +1236,7 @@ const T = {
       'earned first, then the closest',
     );
     await p.click('#allBadgesBtn');
-    ok((await p.locator('.badges li').count()) === 21 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 18');
+    ok((await p.locator('.badges li').count()) === 23 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 23');
   },
   async blocked() {
     const c = await b.newContext({ serviceWorkers: 'block' });
@@ -1481,17 +1561,27 @@ const T = {
           '#shopBtn',
           '#allRanksBtn',
           '#quizBtn',
+          '#pracBtn',
           '#chBtn',
           '[data-game=recycle]',
           '[data-game=vampire]',
           '[data-game=pipe]',
           '[data-game=solar]',
+          '[data-game=face]',
         ]) {
           await p.click(s);
           await p.waitForTimeout(50);
           await run(s);
           await p.keyboard.press('Escape');
         }
+        await p.click('#pracBtn');
+        await p.locator('#pcQ button').first().click();
+        await run('practice answer');
+        await p.keyboard.press('Escape');
+        await p.click('[data-game=face]');
+        await p.locator('#ffDuel button').first().click();
+        await run('face-off answer');
+        await p.keyboard.press('Escape');
         await p.click('#editBtn');
         await run('editing favorites');
       }),
