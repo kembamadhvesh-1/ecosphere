@@ -17,7 +17,9 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - 35 eco facts with sources and a daily quiz: 5 of 45 questions, no repeats within 9 days
 - Quiz practice with spaced repetition: missed questions come back sooner, and one counts as learned once it's been right on two different days
 - 5 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align, Footprint face-off. The first 3 rounds of each pay every day.
-- Shop with 12 trees and 8 pets, 4 biomes and profile titles
+- A shower timer that chimes with a minute left and can log the habit when you beat your goal
+- Sounds, off until they're turned on in the profile
+- Shop with 12 trees, 8 pets and 8 extras for looks (pond, bench, wind turbine and more), 4 biomes and profile titles
 - 6 wild animals that move in as the forest gets bigger and more mixed
 - A field guide to all 26 trees, pets and wild animals: each one found opens a real fact with its source
 - Personal bests in every game, and a sourced fact for each
@@ -43,7 +45,9 @@ These are the things only a real iPad can show:
 2. Open **Add photo proof**. It should offer the camera and the photo library.
 3. Turn on Airplane Mode and open the app again. It should still load.
 4. Play Solar align and Vampire power with your fingers, and turn the iPad during a round.
-5. Try dark mode, and **Print report** on the Progress page.
+5. Open **Shower timer**, set 3 minutes and let it run out. You should hear both chimes, and the screen should stay on.
+6. On the Forest page, **Save picture** should open the share sheet. On Progress, **Daily reminder > Apple or Outlook** should offer to add an event.
+7. Try dark mode, and **Print report** on the Progress page.
 
 ## Files
 

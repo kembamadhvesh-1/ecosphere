@@ -734,6 +734,87 @@ const T = {
     await p.keyboard.press('Escape');
     ok((await p.locator('[data-game="pipe"] .pay').innerText()) === 'Practice only', 'card says practice');
   },
+  async shower() {
+    const p = await pg({ lifetime: 10, badges: ['first'], shower: 4 }, { time: new Date(2026, 6, 10, 16) });
+    await p.evaluate(() => {
+      window.notes = 0;
+      const real = AudioContext.prototype.createOscillator;
+      AudioContext.prototype.createOscillator = function () {
+        window.notes++;
+        return real.call(this);
+      };
+    });
+    const notes = () => p.evaluate(() => window.notes);
+    await p.click('#showerBtn');
+    ok((await p.tx('#shTime')) === '4:00' && /about 10 gallons/.test(await p.tx('#shSays')), 'starts from the saved goal');
+    await p.click('[data-min="3"]');
+    ok((await p.S()).shower === 3 && (await p.tx('#shTime')) === '3:00' && /7\.5 gallons/.test(await p.tx('#shSays')), 'a new goal is saved');
+    await p.click('#shGo');
+    const n0 = await notes();
+    await p.clock.runFor(125000);
+    ok(/One minute left/.test(await p.tx('#shSays')) && (await notes()) > n0, 'chimes with a minute left');
+    await p.clock.runFor(25000);
+    await p.click('#shGo');
+    ok(/^2:30 and about 6(\.5)? gallons\. That's 0:30 under your goal/.test(await p.tx('#shSays')), await p.tx('#shSays'));
+    await p.click('#shGo');
+    let s = await p.S();
+    ok(s.points === 10 && s.stats.habits['shower-head'] === 1 && (await p.isHidden('#dShower')), 'logs the habit');
+    await p.click('.toast button');
+    ok((await p.S()).points === 0, 'which can be undone');
+    await p.click('#showerBtn');
+    await p.click('#shGo');
+    const n1 = await notes();
+    await p.clock.runFor(200000);
+    ok((await p.tx('#shTime')) === '+0:20' && /turn the water off/.test(await p.tx('#shSays')) && (await notes()) > n1, 'counts past the goal');
+    await p.click('#shGo');
+    ok(/over your goal/.test(await p.tx('#shSays')) && (await p.tx('#shGo')) === 'Close', 'over the goal has nothing to log');
+    await p.click('#shAgain');
+    await p.click('#shGo');
+    await p.clock.runFor(5000);
+    await p.click('#shGo');
+    ok(/under a minute/.test(await p.tx('#shSays')) && (await p.tx('#shGo')) === 'Close', '5 seconds is not a shower');
+    await p.click('#shAgain');
+    await p.click('#shGo');
+    await p.keyboard.press('Escape');
+    const n2 = await notes();
+    await p.clock.runFor(300000);
+    ok((await notes()) === n2, 'closing stops the timer');
+  },
+  async extras() {
+    const p = await pg({ lifetime: 400, level: 4, coins: 50, trees: ['oak', 'birch', 'oak', 'oak'], badges: ['first'], extras: { pond: 'yes', nothing: true, bench: false } });
+    await p.click('#shopBtn');
+    await p.click('[data-shop=extras]');
+    ok((await p.locator('#shopGrid .item').count()) === 8 && (await p.isDisabled('[data-buy=windmill]')), '8 extras');
+    await p.click('[data-buy=pond]');
+    let s = await p.S();
+    ok(s.coins === 5 && s.extras.pond === true && s.extras.bench === false && !('nothing' in s.extras) && s.trees.length === 4, 'bought ' + JSON.stringify(s.extras));
+    ok((await p.tx('#rate')) === '5' && (await p.locator('.extra').count()) === 1, 'shows in the forest and pay stays the same');
+    await p.click('[data-show=pond]');
+    ok((await p.locator('.extra').count()) === 0 && (await p.S()).coins === 5, 'put away');
+    await p.click('[data-show=bench]');
+    ok((await p.locator('.extra').getAttribute('title')) === 'Park bench', 'put back');
+    await p.reload();
+    ok((await p.locator('.extra').count()) === 1, 'kept');
+  },
+  async sounds() {
+    const p = await pg({ lifetime: 10, badges: ['first'] });
+    await p.evaluate(() => {
+      window.notes = 0;
+      const real = AudioContext.prototype.createOscillator;
+      AudioContext.prototype.createOscillator = function () {
+        window.notes++;
+        return real.call(this);
+      };
+    });
+    await p.click('[data-h="0"]');
+    ok((await p.evaluate(() => window.notes)) === 0, 'silent until turned on');
+    await p.click('#meBtn');
+    await p.check('#pSound');
+    await p.click('#pSave');
+    const n = await p.evaluate(() => window.notes);
+    await p.click('[data-h="0"]');
+    ok(n > 0 && (await p.evaluate(() => window.notes)) > n && (await p.S()).sound === true, 'then habits play a sound');
+  },
   async classes() {
     const p = await pg({ lifetime: 400, level: 4, trees: ['oak', 'birch', 'oak'], streak: 3, lastAction: day(), badges: ['first'], log: { [day()]: { pts: 25, h: { recycle: 1, bike: 1 }, n: 'secret note' }, [day(6)]: { pts: 10, h: { recycle: 1 } }, [day(7)]: { pts: 90, h: { bike: 3 } } } });
     await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -1661,6 +1742,7 @@ const T = {
           '.habit.add',
           '#remBtn',
           '#codeBtn',
+          '#showerBtn',
           '#aboutBtn',
           '#tourBtn',
           '#shopBtn',
@@ -1695,6 +1777,10 @@ const T = {
         await p.fill('#clIn', [mk({ id: 1 }) + ' Ana', mk({ id: 2, day: 5 }) + ' Ben'].join('\n'));
         await p.click('#clAdd');
         await run('class board');
+        await p.keyboard.press('Escape');
+        await p.click('#shopBtn');
+        await p.click('[data-shop=extras]');
+        await run('extras in the shop');
         await p.keyboard.press('Escape');
         await p.click('#wildRow [data-sp=deer]');
         await run('field guide page');

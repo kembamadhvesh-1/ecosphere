@@ -669,6 +669,18 @@ const pets = {
   axolotl:{name:'Lush axolotl',cost:50,home:'Forest ponds',svg:svgPetAxolotl},
   mooshroom:{name:'Mooshroom',cost:60,home:'Ancient oak groves',svg:svgPetMooshroom}
 };
+// Extras: one of each, for looks only. w is the width in the scene, x where it stands in %, back how far up the field (0 is the front).
+const extra = (h, art) => `<svg viewBox="0 0 64 ${h}">${art}</svg>`;
+const extras = {
+  beehotel:{name:'Bee hotel',cost:15,desc:'Holes for bees that live alone',w:44,x:15,back:0,svg:extra(64, '<rect x="29" y="44" width="6" height="20" fill="#6d4526"/><path d="M32,4L58,20V26H6V20Z" fill="#8a3b22"/><rect x="11" y="24" width="42" height="26" fill="#c98f52"/><rect x="11" y="36" width="42" height="2" fill="#8d5c2f"/><g fill="#4a2a18"><circle cx="17" cy="30" r="2.5"/><circle cx="25" cy="30" r="2.5"/><circle cx="33" cy="30" r="2.5"/><circle cx="41" cy="30" r="2.5"/><circle cx="48" cy="30" r="2.5"/><circle cx="19" cy="43" r="3"/><circle cx="28" cy="43" r="3"/><circle cx="37" cy="43" r="3"/><circle cx="46" cy="43" r="3"/></g>')},
+  birdhouse:{name:'Birdhouse',cost:20,desc:'A dry spot for a nest',w:42,x:84,back:0,svg:extra(84, '<rect x="29" y="44" width="6" height="40" fill="#6d4526"/><rect x="16" y="20" width="32" height="30" fill="#3b9bd9"/><path d="M32,2L56,22H8Z" fill="#c5375a"/><circle cx="32" cy="32" r="6.5" fill="#12324a"/><rect x="29" y="42" width="6" height="3" fill="#ffc93c"/>')},
+  barrel:{name:'Rain barrel',cost:25,desc:'Saves rain for the garden',w:42,x:39,back:0,svg:extra(64, '<path d="M10,8H54Q60,34 54,62H10Q4,34 10,8Z" fill="#2f7f9e"/><g fill="#1d5870"><rect x="7" y="18" width="50" height="4"/><rect x="7" y="48" width="50" height="4"/></g><ellipse cx="32" cy="8" rx="22" ry="5" fill="#7cc4ee"/><path d="M30,40h10v5h-4v5h-6z" fill="#ffc93c"/>')},
+  bench:{name:'Park bench',cost:30,desc:'A place to sit and look around',w:74,x:64,back:0,svg:extra(40, '<g fill="#35433c"><rect x="8" y="22" width="4" height="18"/><rect x="52" y="22" width="4" height="18"/></g><g fill="#c98f52"><rect x="2" y="2" width="60" height="6" rx="1"/><rect x="2" y="11" width="60" height="6" rx="1"/><rect x="0" y="22" width="64" height="7" rx="1"/></g>')},
+  lamp:{name:'Solar lamp',cost:40,desc:'Charges by day, glows in dark mode',w:44,x:27,back:0,svg:extra(110, '<circle class="glow" cx="32" cy="28" r="28" fill="#ffe28a" fill-opacity=".75" opacity="0"/><rect x="29" y="40" width="6" height="70" fill="#35433c"/><rect x="24" y="104" width="16" height="6" fill="#35433c"/><rect x="22" y="18" width="20" height="24" rx="3" fill="#ffe28a"/><path d="M18,18H46L42,12H22Z" fill="#35433c"/><path d="M12,4H52L48,12H16Z" fill="#1c4f9c"/><path d="M26,4L25,12M38,4L39,12" stroke="#8fb8ee" stroke-width="1.5"/>')},
+  pond:{name:'Pond',cost:45,desc:'Water for everything that lives here',w:130,x:50,back:0,svg:extra(20, '<ellipse cx="32" cy="10" rx="32" ry="10" fill="#8a7a5c"/><ellipse cx="32" cy="10" rx="29" ry="8" fill="#3b9bd9"/><ellipse cx="25" cy="8" rx="13" ry="2.5" fill="#8fd0f2"/><g fill="#5fae5d"><ellipse cx="45" cy="12" rx="5" ry="1.8"/><ellipse cx="38" cy="14.5" rx="3.5" ry="1.3"/></g><circle cx="46" cy="10.8" r="1.3" fill="#f7c1d9"/>')},
+  greenhouse:{name:'Greenhouse',cost:75,desc:'Grows food before spring is here',w:96,x:91,back:.55,svg:extra(52, '<path d="M4,22L32,2L60,22V52H4Z" fill="#dff3f7"/><path d="M8,52V44h20v8zM36,52V42h20v10z" fill="#5fae5d"/><g fill="#c5375a"><circle cx="13" cy="42" r="2"/><circle cx="22" cy="43" r="2"/><circle cx="43" cy="40" r="2"/><circle cx="51" cy="41" r="2"/></g><path d="M4,22L32,2L60,22V52H4ZM4,22H60M18,12V52M46,12V52M32,2V52M4,37H60" fill="none" stroke="#5b8f86" stroke-width="2.5"/>')},
+  windmill:{name:'Wind turbine',cost:100,desc:'Turns wind into electricity',w:92,x:9,back:.8,svg:extra(120, '<path d="M30,24H34L37,120H27Z" fill="#e6edf0"/><path d="M34,24L37,120H32V24Z" fill="#c3d0d6"/><g class="blades"><g fill="#fff" stroke="#b7c6cd" stroke-width=".8"><path d="M30.500,22L32,0L34,22Z"/><path d="M30.500,22L32,0L34,22Z" transform="rotate(120 32 22)"/><path d="M30.500,22L32,0L34,22Z" transform="rotate(240 32 22)"/></g></g><circle cx="32" cy="22" r="3.500" fill="#8fa3ac"/>')}
+};
 const biomes = {
   meadow:{name:'Temperate meadow',short:'Meadow',level:1,trees:['oak','birch','dark_oak','sakura','azalea'],pets:['bee','wolf']},
   taiga:{name:'Alpine taiga',short:'Taiga',level:10,trees:['spruce','mega_spruce','pale_oak'],pets:['fox']},
@@ -903,7 +915,7 @@ const FIREBASE_CONFIG = null;
 
 /* ---------- state ---------- */
 const KEY = 'ecosphere.v1';
-const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,rest:null,prev:null,own:[],pins:[],cards:{},codeName:'',biome:'meadow',nativeOnly:false,
+const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,rest:null,prev:null,own:[],pins:[],cards:{},codeName:'',extras:{},sound:false,shower:5,biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,quizSet:0,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
   goal:null,log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,goals:0,best:0},badges:[],
   age:'',share:false,listed:false,nick:'',name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
@@ -919,6 +931,7 @@ const AGE = 13;
 const ageOk = (s = S) => s.age === 'ok' || !!s.age && s.age <= dayStr().slice(0, 7);
 const LOG_DAYS = 400, NOTE = 140; // days kept for the calendar, and letters in a day's note
 const codeName = v => String(v).replace(/[^\p{L}\d .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim(); // the name on a class code
+const showerGoals = [3, 4, 5, 6, 8]; // minutes
 const count = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(Number(v)) || 0));
 const tally = o => o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).slice(0, 60).map(([k, v]) => [k, count(v)])) : {};
 // Reads saved data or a backup file. Anything missing or odd falls back to a safe value.
@@ -948,6 +961,8 @@ function clean(d) {
     .slice(-24).map(o => ({id:o.id, name:o.name.trim().slice(0, 24), kind:o.kind, off:o.off === true}));
   s.own.filter(o => !o.off).slice(OWN_MAX).forEach(o => { o.off = true; });
   s.pins = Array.isArray(d.pins) ? [...new Set(d.pins)].filter(id => habits.some(h => h[2] === id)) : [];
+  s.extras = d.extras && typeof d.extras === 'object' ? Object.fromEntries(Object.keys(extras).filter(id => typeof d.extras[id] === 'boolean').map(id => [id, d.extras[id]])) : {};
+  s.sound = d.sound === true; s.shower = showerGoals.includes(d.shower) ? d.shower : 5;
   s.cards = {};
   if (d.cards && typeof d.cards === 'object') for (const x of quizPool) { const c = has(d.cards, x.id) && d.cards[x.id]; if (Array.isArray(c) && aDay(c[1])) s.cards[x.id] = [count(c[0], 5), c[1]]; }
   const pv = d.prev;
@@ -996,6 +1011,7 @@ const wildHere = () => { const have = forestCounts(); return wildlife.filter(a =
 function checkBadges() {
   const fresh = badges.filter(b => !S.badges.includes(b.id) && b.now() >= b.goal);
   for (const b of fresh) { S.badges.push(b.id); S.coins += 5; }
+  if (fresh.length) play('badge');
   if (fresh.length) toast(`${fresh.length === 1 ? 'Badge' : 'Badges'} earned: ${fresh.map(b => b.name).join(', ')} (+${fresh.length * 5} coins)`, true);
 }
 // ?example shows a forest after 60 days. It never reads or writes the real save.
@@ -1003,7 +1019,7 @@ const example = new URLSearchParams(location.search).has('example');
 function exampleSave() {
   const kinds = ['oak','birch','oak','sakura','spruce','azalea','dark_oak','birch','jungle','pale_oak'], log = {};
   for (let i = 0; i < 60; i++) log[dayStr(daysAgo(i))] = {pts:55 + i * 37 % 60, h:{recycle:1 + i % 2, bike:1, [['droplet','carrot','glass-water','sprout','lightbulb'][i % 5]]:1}, g:{pipe:1}, x:i % 2 ? ['quiz'] : []};
-  return {points:60, lifetime:4360, level:44, coins:38, streak:23, lastAction:dayStr(), trees:Array.from({length:52}, (_, i) => kinds[i * 7 % 10]), pets:['bee','wolf','fox','parrot'], activeTree:'sakura', goal:{h:'bike', n:5, from:dayStr(daysAgo(3))}, title:'Planet Protector',
+  return {points:60, lifetime:4360, level:44, coins:38, streak:23, lastAction:dayStr(), trees:Array.from({length:52}, (_, i) => kinds[i * 7 % 10]), pets:['bee','wolf','fox','parrot'], extras:{pond:true, bench:true, birdhouse:true}, activeTree:'sakura', goal:{h:'bike', n:5, from:dayStr(daysAgo(3))}, title:'Planet Protector',
     cards:Object.fromEntries(quizPool.slice(0, 26).map((x, i) => [x.id, i < 17 ? [2 + i % 3, dayStr(daysAgo(1 + i % 4))] : [i % 2, dayStr(daysAgo(1))]])),
     name:'Example student', bio:'Bike to school twice a week', log, badges:['first','start','hundred','week','grove','woodland','wild','quiz','arcade','level','proof'],
     stats:{habits:{recycle:88, bike:60, droplet:31, carrot:14, 'glass-water':27, 'shopping-bag':16, 'shower-head':12, sprout:12, lightbulb:12}, games:{recycle:9, vampire:6, pipe:12, solar:7}, quiz:18, proofs:14, best:23, tops:{pipe:214, vampire:27, solar:148}}};
@@ -1049,6 +1065,21 @@ const coinRate = () => {
 };
 const biomeOpen = id => preview || S.level >= biomes[id].level;
 // Leaf confetti
+// Sounds are off until they're turned on in the profile. Each is a few notes: [pitch in Hz, start in seconds].
+const tunes = {log:[[523, 0], [784, .07]], grow:[[523, 0], [659, .1], [784, .2], [1047, .3]], badge:[[784, 0], [1047, .1], [1319, .2]], buy:[[659, 0], [880, .08]], right:[[784, 0]], wrong:[[233, 0], [196, .12]], soon:[[880, 0], [880, .25]], time:[[1047, 0], [784, .2], [1047, .4], [784, .6]]};
+let audio = null;
+function play(name, always = false) {
+  if (!S.sound && !always) return;
+  try {
+    audio ||= new AudioContext(); audio.resume();
+    for (const [hz, at] of tunes[name]) {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + .02 + at;
+      o.type = 'triangle'; o.frequency.value = hz;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(always ? .5 : .16, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + .35);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .4);
+    }
+  } catch (e) { console.warn('No sound', e); }
+}
 function boom() {
   if (reduced) return;
   const c = document.createElement('canvas'), x = c.getContext('2d'), w = c.width = innerWidth, h = c.height = innerHeight;
@@ -1138,6 +1169,7 @@ function gain(pts, label, before = null, day = dayStr()) {
   }
   S.lifetime += pts + bonus; S.points += pts + bonus;
   today(day).pts += pts + bonus;
+  play(S.points >= 100 ? 'grow' : 'log');
   const note = toast(`${label}: +${pts} pts`, false, before && {label:'Undo', run:takeBack});
   levelUp(); checkBadges();
   save(); render();
@@ -1403,19 +1435,24 @@ $('oOff').onclick = () => {
 $('habits').addEventListener('click', e => {
   if (e.target.closest('[data-add]')) return openOwn();
   const b = e.target.closest('[data-h]'); if (!b) return;
-  const [n, p, id] = habitOf(b), day = logDay(), done = S.log[day]?.h[id] || 0;
+  const [n, p, id] = habitOf(b), day = logDay();
   if (editing) {
     if (isOwn(id)) return openOwn(id);
     S.pins = S.pins.includes(id) ? S.pins.filter(x => x !== id) : [...S.pins, id]; showAll = false;
     save(); renderHabits(); return;
   }
-  if (done >= DAILY_LIMIT) { toast(`${n} counts ${DAILY_LIMIT} times a day.${late ? '' : ' Come back tomorrow.'}`); return; }
+  if (!logHabit([n, p, id], day)) return;
+  if (!reduced) { const f = document.createElement('span'); f.className = 'float'; f.textContent = `+${p}`; b.append(f); setTimeout(() => f.remove(), 900); }
+});
+function logHabit([n, p, id], day) {
+  const done = S.log[day]?.h[id] || 0, late = day !== dayStr();
+  if (done >= DAILY_LIMIT) { toast(`${n} counts ${DAILY_LIMIT} times a day.${late ? '' : ' Come back tomorrow.'}`); return false; }
   const before = JSON.stringify(S);
   today(day).h[id] = done + 1; S.stats.habits[id] = (S.stats.habits[id] || 0) + 1;
   checkGoal(); gain(p, late ? `${n} yesterday` : n, before, day);
   if (!canPersist) { canPersist = true; navigator.storage?.persist?.().catch(() => {}); }
-  if (!reduced) { const f = document.createElement('span'); f.className = 'float'; f.textContent = `+${p}`; b.append(f); setTimeout(() => f.remove(), 900); }
-});
+  return true;
+}
 let canPersist = false;
 if ('IntersectionObserver' in window) {
   const seen = {};
@@ -1570,6 +1607,48 @@ $('aboutBtn').onclick = () => {
   open('dAbout');
 };
 $('week').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { weekPick = +b.dataset.d; renderWeek(); } });
+/* ---------- shower timer ---------- */
+// Counts from the clock, not from ticks, so it's right even if the screen went to sleep
+const sh = {from:0, tick:null, rung:0, lock:null, took:0};
+const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const shHabit = habits.find(h => h[2] === 'shower-head');
+function drawShower() {
+  const goal = S.shower * 60, on = !!sh.tick, t = on ? Math.floor((Date.now() - sh.from) / 1000) : sh.took, left = goal - t;
+  $('shTime').textContent = left < 0 ? `+${clock(-left)}` : clock(left);
+  $('shFill').style.transform = `translateY(${124 - 120 * Math.max(0, left) / goal}px)`;
+  $('shClock').className = 'drop-clock' + (left < 0 ? ' over' : left > goal * .45 ? ' full' : '');
+  if (on && left <= 60 && sh.rung < 1 && goal > 60) { sh.rung = 1; play('soon', true); $('shSays').textContent = 'One minute left.'; }
+  if (on && left <= 0 && sh.rung < 2) { sh.rung = 2; play('time', true); $('shSays').textContent = 'Time to turn the water off.'; }
+}
+function stopShower() { clearInterval(sh.tick); sh.tick = null; sh.lock?.release?.().catch(() => {}); sh.lock = null; }
+function resetShower() {
+  stopShower(); sh.took = 0; sh.rung = 0;
+  $('shMins').innerHTML = showerGoals.map(m => `<button type="button" data-min="${m}" aria-pressed="${m === S.shower}" aria-label="${m} minutes">${m}</button>`).join('');
+  $('shSet').hidden = false; $('shAgain').hidden = true; $('shGo').dataset.step = 'start'; $('shGo').textContent = 'Start';
+  $('shSays').textContent = `A standard showerhead uses 2.5 gallons a minute, so ${S.shower} minutes is about ${+(S.shower * 2.5).toFixed(1)} gallons.`;
+  drawShower();
+}
+$('showerBtn').onclick = () => { resetShower(); open('dShower'); };
+$('shMins').addEventListener('click', e => { const b = e.target.closest('[data-min]'); if (b) { S.shower = +b.dataset.min; save(); resetShower(); $('shMins').querySelector('[aria-pressed=true]').focus(); } });
+$('shGo').onclick = async () => {
+  const step = $('shGo').dataset.step;
+  if (step === 'start') {
+    sh.from = Date.now(); sh.tick = setInterval(drawShower, 250); play('log', true); // the first sound has to come from a tap, or the later ones stay silent
+    $('shSet').hidden = true; $('shGo').dataset.step = 'stop'; $('shGo').textContent = 'Water is off'; $('shSays').textContent = 'Running. It chimes with a minute left, and again when time is up.';
+    drawShower();
+    try { const lock = await navigator.wakeLock?.request('screen'); if (sh.tick) sh.lock = lock; else lock?.release(); } catch {} // keeps the screen on where it can
+  } else if (step === 'stop') {
+    const t = sh.took = Math.floor((Date.now() - sh.from) / 1000), gap = S.shower * 60 - t, gal = s => { const g = Math.round(s / 60 * 2.5 * 2) / 2; return `about ${g} gallon${g === 1 ? '' : 's'}`; };
+    stopShower(); drawShower(); $('shAgain').hidden = false;
+    const real = t >= 60, won = real && gap >= 0;
+    $('shSays').textContent = !real ? "That was under a minute, so it doesn't count as a shower." : `${clock(t)} and ${gal(t)}. ` + (won ? gap >= 12 ? `That's ${clock(gap)} under your goal, ${gal(gap)} less.` : 'Right on your goal.' : `That's ${clock(-gap)} over your goal. Try again next time.`);
+    $('shGo').dataset.step = won ? 'log' : 'close'; $('shGo').textContent = won ? `Log it, +${shHabit[1]}` : 'Close';
+  } else { $('dShower').close(); if (step === 'log') logHabit(shHabit, dayStr()); }
+};
+$('shAgain').onclick = resetShower;
+$('dShower').addEventListener('close', stopShower);
+document.addEventListener('visibilitychange', () => { if (sh.tick && !document.hidden) { drawShower(); navigator.wakeLock?.request('screen').then(l => { if (sh.tick) sh.lock = l; else l.release(); }).catch(() => {}); } });
+
 /* ---------- class codes and class board ---------- */
 // A class code is a week's totals in 16 letters and digits: no list of habits, no notes. The last bits are a check that catches typos.
 // The student sends it to the teacher themselves, and the board that reads it saves only to the teacher's browser.
@@ -1776,7 +1855,8 @@ function renderForest() {
   const box = $('scene'), w = box.clientWidth || 800, tall = box.clientHeight || 400, cap = Math.max(30, Math.min(90, Math.round(w / 13))), shown = ts.slice(-cap), part = v => v % 1, petX = k => 6 + 88 * part(k * .618 + .15);
   const deep = Math.round(tall * .36 * Math.min(1, Math.max(.1, (shown.length - 3) / 25)));
   drawSeason(shown.length > 3 ? deep : 0);
-  const sig = [S.biome, S.nativeOnly, S.trees, S.pets, w].join('|');
+  const out = Object.keys(extras).filter(id => S.extras[id]), wide = Math.min(1, w / 640);
+  const sig = [S.biome, S.nativeOnly, S.trees, S.pets, out, w].join('|');
   if (sig !== forestSig) {
     const grew = forestSig !== null && S.trees.length === forestSize + 1;
     forestSig = sig; forestSize = S.trees.length;
@@ -1784,18 +1864,18 @@ function renderForest() {
     $('forestTrees').innerHTML = shown.map(({t, k}) => {
       const back = part(k * .7549 + .1), x = 5 + 90 * part(k * .61803 + .3);
       return `<div class="${grew && k === S.trees.length - 1 ? 'new' : ''}" data-sp="${t}" title="${trees[t].name} tree #${k + 1}" style="left:${x.toFixed(1)}%;bottom:${Math.round(8 + back * deep)}px;z-index:${100 - Math.round(back * 100)};transform:translateX(-50%) scale(${(1.1 - back * .45 * Math.min(1, deep / 96) - (k % 3) * .06).toFixed(2)})">${trees[t].svg}</div>`;
-    }).join('');
+    }).join('') + out.map(id => { const e = extras[id]; return `<div class="extra" title="${e.name}" style="width:${Math.round(e.w * (.7 + .3 * wide))}px;left:${e.x}%;bottom:${Math.round(3 + e.back * deep)}px;z-index:${e.back ? 100 - Math.round(e.back * 100) : 101};transform:translateX(-50%)">${e.svg}</div>`; }).join('');
     $('forestPets').innerHTML = ps.slice(-24).map(({p, k}) =>
       `<div data-sp="${p}" title="${pets[p].name}" style="left:${petX(k).toFixed(1)}%;bottom:${pets[p].fly ? 64 + k % 3 * 20 : 2 + k % 2 * 4}px">${pets[p].svg}</div>`).join('');
   }
   const have = forestCounts(), here = wildHere();
   const next = wildlife.filter(a => have[a.of] < a.need).sort((a, b) => (a.need - have[a.of]) - (b.need - have[b.of]))[0];
-  const wildSig = here.length + '|' + w + '|' + ps.map(x => x.k);
+  const wildSig = here.length + '|' + w + '|' + ps.map(x => x.k) + '|' + out;
   if (wildSig !== wildShown) {
     if (wildShown && here.length > wildShown.split('|')[0]) toast(`A wild ${here.find(a => !wildNames.includes(a.name)).name} moved into your forest`, true);
     wildShown = wildSig; wildNames = here.map(a => a.name);
     // Put each animal in the nearest free spot, so none sits on a pet or another animal. If the scene is full, take the roomiest one.
-    const taken = ps.slice(-24).map(({p, k}) => ({x:petX(k), s:44, air:!!pets[p].fly}));
+    const taken = ps.slice(-24).map(({p, k}) => ({x:petX(k), s:44, air:!!pets[p].fly})).concat(out.filter(id => !extras[id].back).map(id => ({x:extras[id].x, s:extras[id].w, air:false})));
     const spots = here.map(a => {
       const air = a.y > 20, edge = Math.ceil(a.s / 2 / w * 100);
       const room = x => Math.min(0, ...taken.filter(o => o.air === air).map(o => Math.abs(o.x - x) * w / 100 - (o.s + a.s) / 2 + 4));
@@ -1901,6 +1981,11 @@ $('picBtn').onclick = async () => {
 /* ---------- shop ---------- */
 function renderShop() {
   document.querySelectorAll('[data-shop]').forEach(b => b.setAttribute('aria-selected', b.dataset.shop === shopTab));
+  if (shopTab === 'extras') return redraw($('shopGrid'), Object.entries(extras).map(([id, x]) => {
+    const mine = has(S.extras, id), on = S.extras[id];
+    return `<div class="item${on ? ' on' : ''}"><div class="pic">${x.svg}</div><b>${x.name}</b><small>${x.desc}</small><small>${mine ? `<strong>${on ? 'In your forest' : 'Put away'}</strong>` : ''}</small>
+      ${mine ? `<button class="btn small" type="button" data-show="${id}" aria-label="${on ? 'Put away' : 'Put back'}: ${x.name.toLowerCase()}">${on ? 'Put away' : 'Put back'}</button>` : `<button class="btn small" type="button" data-buy="${id}" aria-label="Buy ${x.cost} coins, ${x.name.toLowerCase()}" ${S.coins < x.cost ? 'disabled' : ''}>Buy <span class="coin"></span>${x.cost}</button>`}</div>`;
+  }).join(''));
   const list = shopTab === 'pets' ? pets : trees;
   redraw($('shopGrid'), Object.entries(list).map(([id, x]) => {
     const owned = shopTab === 'pets' ? S.pets.filter(p => p === id).length : S.trees.filter(t => t === id).length;
@@ -1916,11 +2001,15 @@ function renderShop() {
 $('shopGrid').addEventListener('click', e => {
   const g = e.target.closest('[data-grow]');
   if (g) { S.activeTree = g.dataset.grow; save(); render(); toast(`Now growing: ${trees[S.activeTree].name.toLowerCase()} tree`); return; }
+  const put = e.target.closest('[data-show]');
+  if (put) { S.extras[put.dataset.show] = !S.extras[put.dataset.show]; save(); render(); return; }
   const b = e.target.closest('[data-buy]'); if (!b) return;
-  const id = b.dataset.buy, isPet = shopTab === 'pets', x = isPet ? pets[id] : trees[id];
+  const id = b.dataset.buy, isPet = shopTab === 'pets', isExtra = shopTab === 'extras', x = isExtra ? extras[id] : isPet ? pets[id] : trees[id];
+  if (isExtra && has(S.extras, id)) return;
   if (S.coins < x.cost) { toast(`You need ${x.cost} coins for this.`); return; }
-  S.coins -= x.cost;
-  if (isPet) { S.pets.push(id); toast(`Adopted ${x.name.toLowerCase()}. Full trees now pay ${coinRate()} coins.`, true); }
+  S.coins -= x.cost; play('buy');
+  if (isExtra) { S.extras[id] = true; toast(`The ${x.name.toLowerCase()} is in your forest.`, true); }
+  else if (isPet) { S.pets.push(id); toast(`Adopted ${x.name.toLowerCase()}. Full trees now pay ${coinRate()} coins.`, true); }
   else { S.trees.push(id); S.activeTree = id; toast(`Planted a ${x.name.toLowerCase()} tree. Full trees now pay ${coinRate()} coins.`, true); }
   save(); render();
 });
@@ -2064,7 +2153,7 @@ function checkAge() {
 function openProfile() {
   pickAv = S.avatar; pickNick = S.nick; $('pNick').textContent = pickNick;
   $('avatars').innerHTML = avatars.map((a, k) => `<button type="button" data-av="${a}" aria-pressed="${a === pickAv}" aria-label="${avatarNames[k]}">${face(a)}</button>`).join('');
-  $('pName').value = S.name; $('pBio').value = S.bio; $('pShare').checked = S.share; $('pShareWrap').hidden = !FIREBASE_CONFIG || example;
+  $('pName').value = S.name; $('pBio').value = S.bio; $('pShare').checked = S.share; $('pSound').checked = S.sound; $('pShareWrap').hidden = !FIREBASE_CONFIG || example;
   $('pMonth').innerHTML = '<option value="">Month</option>' + Array.from({length:12}, (_, k) => `<option value="${k + 1}">${new Date(2000, k, 1).toLocaleString('en-US', {month:'long'})}</option>`).join('');
   $('pYear').innerHTML = '<option value="">Year</option>' + Array.from({length:100}, (_, k) => `<option>${new Date().getFullYear() - k}</option>`).join('');
   $('pAgeErr').textContent = ''; shareStep();
@@ -2087,12 +2176,12 @@ $('avatars').addEventListener('click', e => {
 $('pLeague').onchange = () => { $('pCustomWrap').hidden = $('pLeague').value !== 'custom'; if (!$('pCustomWrap').hidden) $('pCustom').focus(); };
 $('pSave').onclick = () => {
   if (!$('pAge').hidden && ($('pMonth').value || $('pYear').value) && !checkAge()) return; // picked a date but didn't press Continue
-  S.avatar = pickAv; S.share = $('pShare').checked && ageOk(); S.nick = pickNick;
+  S.avatar = pickAv; S.share = $('pShare').checked && ageOk(); S.nick = pickNick; S.sound = $('pSound').checked;
   S.name = $('pName').value.trim() || 'Eco Explorer';
   S.title = titleOk($('pTitle').value) ? $('pTitle').value : bestTitle();
   S.bio = $('pBio').value.trim() || 'Making every day Earth Day';
   S.league = leagueText($('pLeague').value === 'custom' ? $('pCustom').value : $('pLeague').value);
-  $('dProfile').close(); save(); render(); toast('Profile saved');
+  $('dProfile').close(); save(); render(); play('log'); toast('Profile saved');
 };
 $('pNewNick').onclick = () => { $('pNick').textContent = pickNick = newNick(); };
 $('pJoinBtn').onclick = () => { shareStep(true); $('pMonth').focus(); };
@@ -2206,7 +2295,7 @@ function drawPrac() {
 $('pcQ').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || answered) return;
   const x = round[ri], right = b.dataset.a === '0';
-  answered = true; grade(x, right);
+  answered = true; grade(x, right); play(right ? 'right' : 'wrong');
   if (ri < asked) { if (right) firstTry++; else round.push(x); } // missed ones get one more try at the end
   $('pcQ').querySelectorAll('button').forEach(a => { a.disabled = true; if (a.dataset.a === '0') a.className = 'right'; else if (a === b) a.className = 'wrong'; });
   $('pcWhy').hidden = false; $('pcWhy').innerHTML = `<b>${right ? 'Right.' : `Not quite. It's ${x.o[0].replace(/^[A-Z](?=[a-z])/, l => l.toLowerCase())}.`}</b>${facts[x.f][1]}`;
@@ -2430,6 +2519,7 @@ $('rrBins').addEventListener('click', e => {
   if (busy) return $('rrCard').onclick(); // a tap skips the explanation
   busy = true; rrAt = performance.now();
   const [, n, bin, why] = deck[di], ok = b.dataset.bin === bin;
+  play(ok ? 'right' : 'wrong');
   if (ok) good++; else rrMissed.push(`${n.toLowerCase()} in ${bins[bin]}`);
   $('rrFb').textContent = `${ok ? 'Right.' : `Not quite, it goes in ${bins[bin]}.`} ${why}`;
   $('rrFb').style.color = ok ? 'var(--leaf)' : 'var(--bad)';
@@ -2649,6 +2739,7 @@ $('ffDuel').addEventListener('click', e => {
   const b = e.target.closest('[data-ff]'); if (!b || b.disabled) return;
   const pair = ff[fi], [big, small] = [...pair].sort((x, y) => y[3] - x[3]), right = pair[b.dataset.ff] === big, k = big[3] / small[3];
   if (right) fGood++;
+  play(right ? 'right' : 'wrong');
   [...$('ffDuel').children].forEach((c, i) => {
     const x = pair[i]; c.disabled = true;
     c.className = (x === big ? 'more ' : '') + (c === b ? right ? 'right' : 'wrong' : '');

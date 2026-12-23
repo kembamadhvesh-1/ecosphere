@@ -1,6 +1,6 @@
 # Tests
 
-These open the app in Chromium and check habits, undo, your own habits, favorites, logging yesterday, levels, old and damaged saves, midnight, time zones, fast taps, the weekly goal, the calendar and its notes, the reminder, class codes and the class board, the forest picture, coming back after a break, the quiz and its practice mode, daily challenges, shop, backups, wildlife, the field guide, all 5 games, offline mode, updates, attack attempts, the tutorial, the leaderboard and its age question (with a stand-in for Firebase), keyboard-only play, the four pages and their links, accessibility and screen widths from 320 to 1440 px.
+These open the app in Chromium and check habits, undo, your own habits, favorites, logging yesterday, levels, old and damaged saves, midnight, time zones, fast taps, the weekly goal, the calendar and its notes, the reminder, class codes and the class board, the forest picture, the shower timer, extras, sounds, coming back after a break, the quiz and its practice mode, daily challenges, shop, backups, wildlife, the field guide, all 5 games, offline mode, updates, attack attempts, the tutorial, the leaderboard and its age question (with a stand-in for Firebase), keyboard-only play, the four pages and their links, accessibility and screen widths from 320 to 1440 px.
 
 ```
 cd tests
