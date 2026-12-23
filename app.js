@@ -1003,8 +1003,8 @@ const badges = [
   {id:'learnall',name:'Top of the class',icon:'graduation-cap',goal:quizPool.length,desc:`Learn all ${quizPool.length} quiz questions`,now:() => learned()},
   {id:'proof',name:'Proof taker',icon:'camera',goal:10,desc:'Finish 10 challenges',now:() => S.stats.proofs},
   {id:'arcade',name:'Arcade regular',icon:'gamepad-2',goal:4,desc:'Win a coin in 4 different games',now:() => Object.values(S.stats.games).filter(Boolean).length},
-  {id:'level',name:'Old growth',icon:'trophy',goal:30,desc:'Reach level 30',now:() => S.level},
-  {id:'level60',name:'Ancient forest',icon:'tree-pine',goal:60,desc:'Reach level 60',now:() => S.level}
+  {id:'level',name:'Old growth',icon:'trophy',goal:30,from:1,desc:'Reach level 30',now:() => S.level},
+  {id:'level60',name:'Ancient forest',icon:'tree-pine',goal:60,from:1,desc:'Reach level 60',now:() => S.level}
 ];
 const forestCounts = () => ({trees:S.trees.length, kinds:new Set(S.trees).size});
 const wildHere = () => { const have = forestCounts(); return wildlife.filter(a => have[a.of] >= a.need); };
@@ -1900,7 +1900,7 @@ $('remFile').onclick = () => {
 // Six at a glance: the two newest and the closest ones left. "Show all" lists every badge.
 let allBadges = false;
 function renderBadges() {
-  const has = b => S.badges.includes(b.id), share = b => b.now() / b.goal;
+  const has = b => S.badges.includes(b.id), share = b => (b.now() - (b.from || 0)) / b.goal; // everyone starts at level 1, so that's no progress yet
   const next = badges.filter(b => !has(b)).sort((a, b) => share(b) - share(a));
   const newest = S.badges.slice(next.length ? -2 : -6).reverse().map(id => badges.find(b => b.id === id));
   $('badgeSum').textContent = `${S.badges.length} of ${badges.length} earned, 5 coins each`;
@@ -1972,6 +1972,7 @@ function renderForest() {
     $('forestWild').innerHTML = here.map((a, i) => `<div data-sp="${a.name}" title="Wild ${a.name}" style="left:${spots[i]}%;bottom:${a.y > 20 ? Math.round(a.y / 320 * tall) : a.y}px;width:${a.s}px;height:${a.s}px">${a.svg}</div>`).join('');
   }
   redraw($('wildRow'), wildlife.map(a => `<button type="button" data-sp="${a.name}" aria-label="Wild ${a.name}, ${here.includes(a) ? 'lives here' : 'not here yet'}"${here.includes(a) ? ' class="on"' : ''}>${a.svg}</button>`).join(''));
+  $('picBtn').hidden = !S.trees.length && !S.pets.length;
   $('guideBtn').textContent = `Field guide ${species().filter(x => x.found).length}/${species().length}`;
   $('wildLine').textContent = (here.length ? `Wildlife here: ${wildNames.join(', ')}. ` : '') + (next ? `${next.name === 'owl' ? 'An' : 'A'} ${next.name} moves in ${next.of === 'trees' ? `at ${next.need} trees` : `once you have ${next.need} kinds of trees`} (${have[next.of]} so far).` : 'All 6 wild animals live here.');
   const hidden = ts.length - shown.length;

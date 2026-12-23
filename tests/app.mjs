@@ -1534,6 +1534,11 @@ const T = {
       /First seed/.test(await p.tx('.badges li >> nth=0')) && /Good start|Grove/.test(await p.tx('.badges li >> nth=1')),
       'earned first, then the closest',
     );
+    const q = await pg({});
+    await q.go('progress');
+    ok((await q.tx('.badges li >> nth=0')).startsWith('First seed'), 'the first badge to aim for is the easiest');
+    await q.go('forest');
+    ok(await q.isHidden('#picBtn'), 'no picture of an empty forest');
     await p.click('#allBadgesBtn');
     ok((await p.locator('.badges li').count()) === 23 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 23');
   },
@@ -1639,7 +1644,7 @@ const T = {
   async picture() {
     for (const [name, st] of [
       ['full', { lifetime: 900, level: 20, trees: Array.from({ length: 40 }, (_, i) => ['oak', 'birch', 'sakura', 'mangrove'][i % 4]), pets: ['bee', 'frog'] }],
-      ['empty', null],
+      ['small', { lifetime: 100, level: 2, trees: ['oak'], badges: ['first'] }],
     ]) {
       const p = await pg(st);
       const [d] = await Promise.all([p.waitForEvent('download'), p.click('#picBtn')]);
