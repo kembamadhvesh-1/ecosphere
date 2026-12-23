@@ -915,7 +915,7 @@ const FIREBASE_CONFIG = null;
 
 /* ---------- state ---------- */
 const KEY = 'ecosphere.v1';
-const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,rest:null,prev:null,own:[],pins:[],cards:{},codeName:'',extras:{},sound:false,shower:5,biome:'meadow',nativeOnly:false,
+const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,eco:null,lastAction:null,rest:null,prev:null,own:[],pins:[],cards:{},codeName:'',extras:{},sound:false,shower:5,biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,quizSet:0,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
   goal:null,log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,goals:0,best:0},badges:[],
   age:'',share:false,listed:false,nick:'',name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
@@ -953,7 +953,7 @@ function clean(d) {
   s.nativeOnly = !!d.nativeOnly; s.age = d.age === 'ok' || /^\d{4}-\d\d$/.test(d.age) ? d.age : ''; s.share = d.share === true && ageOk(s); s.listed = d.listed === true; s.nick = nickOk(d.nick) ? d.nick : newNick();
   // Dates can be a day ahead after flying west or fixing a wrong clock. Anything later is a mistake.
   const latest = dayStr(daysAgo(-1)), aDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && v <= latest;
-  for (const k of ['lastAction','rest','quizDate','challengeDate']) if (!aDay(s[k])) s[k] = null;
+  for (const k of ['lastAction','rest','eco','quizDate','challengeDate']) if (!aDay(s[k])) s[k] = null;
   s.quizPicks = Array.isArray(d.quizPicks) ? d.quizPicks.slice(0, 5).map(v => count(v, 2)) : null; s.quizSet = count(d.quizSet);
   s.quizScore = s.quizScore === null ? null : count(s.quizScore, 5);
   const names = new Set();
@@ -1343,7 +1343,7 @@ function render() {
   $('pracBtn').textContent = again ? `Practice (${again} due)` : 'Practice';
   // the rest
   $('fTree').innerHTML = svg; $('fPts').textContent = `${points} / 100 pts`; $('fBar').style.transform = `scaleX(${points / 100})`;
-  renderHabits(); renderGoal(); renderWeek(); renderCal(); renderBadges();
+  renderHabits(); renderGoal(); renderEco(); renderWeek(); renderCal(); renderBadges();
   document.querySelectorAll('[data-game]').forEach(b => { const p = b.querySelector('.pay'); p.dataset.full ||= p.textContent; const on = paidLeft(b.dataset.game); p.textContent = on ? p.dataset.full : 'Practice only'; p.classList.toggle('plain', !on);
     const s = b.querySelector('small'); s.dataset.full ||= s.textContent; s.textContent = s.dataset.full + (topText(b.dataset.game) ? `. Best: ${topText(b.dataset.game)}` : ''); });
   renderForest(); renderRanks();
@@ -1451,7 +1451,7 @@ function logHabit([n, p, id], day) {
   if (done >= DAILY_LIMIT) { toast(`${n} counts ${DAILY_LIMIT} times a day.${late ? '' : ' Come back tomorrow.'}`); return false; }
   const before = JSON.stringify(S);
   today(day).h[id] = done + 1; S.stats.habits[id] = (S.stats.habits[id] || 0) + 1;
-  checkGoal(); gain(p, late ? `${n} yesterday` : n, before, day);
+  checkGoal(); if (!late) checkEco(id); gain(p, late ? `${n} yesterday` : n, before, day);
   if (!canPersist) { canPersist = true; navigator.storage?.persist?.().catch(() => {}); }
   return true;
 }
@@ -1463,6 +1463,45 @@ if ('IntersectionObserver' in window) {
     $('follow').classList.toggle('on', seen.habits && !seen.xp);
   }, {rootMargin:'-64px 0px 0px'});
   watch.observe($('xp')); watch.observe($('habits'));
+}
+
+/* ---------- eco days ---------- */
+// Dates and names from the United Nations list of international days, plus two American ones.
+// Logging one of the habits on the day itself pays 3 coins, once. An empty list means any habit counts.
+const UN = 'https://www.un.org/en/observances/', ECO_COINS = 3;
+const ecoDays = {
+  '01-26':['International Day of Clean Energy', ['lightbulb','unplug'], UN + 'clean-energy-day'],
+  '02-02':['World Wetlands Day', ['droplet','trash-2'], UN + 'world-wetlands-day'],
+  '03-03':['World Wildlife Day', ['trash-2','flower-2'], UN + 'world-wildlife-day'],
+  '03-21':['International Day of Forests', ['newspaper','package'], 'https://www.fao.org/international-day-of-forests/en'],
+  '03-22':['World Water Day', ['droplet','shower-head'], UN + 'water-day'],
+  '03-30':['International Day of Zero Waste', ['shopping-bag','glass-water'], UN + 'zero-waste-day'],
+  '04-22':['Earth Day', [], UN + 'earth-day'],
+  '05-20':['World Bee Day', ['flower-2'], 'https://www.fao.org/world-bee-day/en'],
+  '06-03':['World Bicycle Day', ['bike'], UN + 'bicycle-day'],
+  '06-05':['World Environment Day', [], UN + 'environment-day'],
+  '06-08':['World Oceans Day', ['trash-2','glass-water'], UN + 'oceans-day'],
+  '09-07':['International Day of Clean Air', ['bike','lightbulb'], 'https://www.cleanairblueskies.org/'],
+  '09-29':['International Day of Awareness of Food Loss and Waste', ['sprout'], UN + 'end-food-waste-day/'],
+  '11-15':['America Recycles Day', ['recycle','newspaper'], 'https://www.epa.gov/circulareconomy/america-recycles-day'],
+  '12-05':['World Soil Day', ['sprout'], UN + 'world-soil-day']
+};
+const arborDay = ['National Arbor Day', ['flower-2','newspaper'], 'https://www.ag.ndsu.edu/df/ndfs/arbor-day'];
+// Takes a day like 2026-04-24. Arbor Day is the last Friday in April.
+const ecoDay = k => { const d = dayOf(k); return d.getMonth() === 3 && d.getDay() === 5 && d.getDate() > 23 ? arborDay : has(ecoDays, k.slice(5)) ? ecoDays[k.slice(5)] : null; };
+const ecoHabits = ([, ids]) => ids.length ? ids.map(id => habitBy(id)[0]).join(' or ') : 'any habit';
+const theDay = e => (/^International/.test(e[0]) ? 'the ' : '') + e[0];
+function checkEco(id) {
+  const e = ecoDay(dayStr());
+  if (!e || S.eco === dayStr() || e[1].length && !e[1].includes(id)) return;
+  S.eco = dayStr(); S.coins += ECO_COINS; toast(`${e[0]}: +${ECO_COINS} coins`, true);
+}
+function renderEco() {
+  const t = dayStr(), e = ecoDay(t), box = $('ecoDay'), html = !e ? '' : `${ic('leaf')}<span><b>Today is ${theDay(e)}</b><small>${S.eco === t ? `You did your part: +${ECO_COINS} coins` : `Log ${ecoHabits(e)} today for ${ECO_COINS} extra coins`}</small></span><a href="${e[2]}" target="_blank" rel="noopener">About it</a>`;
+  box.hidden = !e; if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
+  let n = 1; while (!ecoDay(dayStr(daysAgo(-n)))) n++;
+  const d = daysAgo(-n), next = ecoDay(dayStr(d));
+  $('calEco').innerHTML = `Next eco day: <a href="${next[2]}" target="_blank" rel="noopener">${next[0]}</a>, ${n === 1 ? 'tomorrow' : d.toLocaleDateString('en-US', {month:'long', day:'numeric'})}. Log ${ecoHabits(next)} that day for ${ECO_COINS} extra coins.`;
 }
 
 /* ---------- habit finder ---------- */
@@ -1810,15 +1849,15 @@ function renderCal() {
   for (const b of $('calDays').querySelectorAll('[data-day]')) {
     const k = b.dataset.day, log = S.log[k], pts = log ? log.pts : 0, note = log && log.n;
     if (pts) active++;
-    b.className = `s${shade(pts)}${k === t ? ' now' : ''}${note ? ' noted' : ''}`; b.disabled = k > t;
+    b.className = `s${shade(pts)}${k === t ? ' now' : ''}${note ? ' noted' : ''}${ecoDay(k) ? ' eco' : ''}`; b.disabled = k > t;
     b.setAttribute('aria-pressed', k === calPick);
-    b.setAttribute('aria-label', `${dayOf(k).toLocaleDateString('en-US', {month:'long', day:'numeric'})}, ${pts ? `${pts} points` : 'no points'}${note ? ', has a note' : ''}`);
+    b.setAttribute('aria-label', `${dayOf(k).toLocaleDateString('en-US', {month:'long', day:'numeric'})}, ${pts ? `${pts} points` : 'no points'}${note ? ', has a note' : ''}${ecoDay(k) ? `, ${ecoDay(k)[0]}` : ''}`);
   }
   $('calPic').hidden = !active;
   $('calSum').textContent = `${active} active day${active === 1 ? '' : 's'}. Stronger green means more points.`;
   const log = S.log[calPick], what = log && didOn(log);
   $('dayT').textContent = calPick === t ? 'Today' : dayOf(calPick).toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'});
-  $('dayPts').textContent = log && log.pts ? `${log.pts} points` : 'No points';
+  $('dayPts').textContent = (ecoDay(calPick) ? `${ecoDay(calPick)[0]}. ` : '') + (log && log.pts ? `${log.pts} points` : 'No points');
   $('dayDid').textContent = what || (calPick === t ? 'Nothing logged yet' : 'Nothing logged');
   if (document.activeElement !== $('dayNote') || $('dayNote').dataset.day !== calPick) { $('dayNote').value = log && log.n || ''; $('dayNote').dataset.day = calPick; }
 }

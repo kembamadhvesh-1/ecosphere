@@ -342,7 +342,7 @@ const T = {
     await p.locator('[data-h="0"]').click();
     ok((await p.tx('#streak')) === '5-day streak', 'streak 5');
     await p.click('#quizBtn');
-    ok((await p.locator('.q').count()) === 5, '5 questions');
+    ok((await p.locator('#quizQs .q').count()) === 5, '5 questions');
   },
   async goal() {
     const bike = { pts: 15, h: { bike: 1 }, g: {}, x: [] };
@@ -419,7 +419,7 @@ const T = {
           [...document.querySelectorAll('.top button, .top a, main button')]
             .filter((e) => e.getClientRects().length && e.closest('.week') === null)
             .map((e) => [e.textContent.trim().slice(0, 20), e.getBoundingClientRect()])
-            .filter(([, r]) => r.width < 43.9 || r.height < 43.9)
+            .filter(([t, r]) => r.height < 43.9 || r.width < (/^\d+$/.test(t) ? 30 : 43.9)) // seven days have to fit across a phone
             .map(([t]) => t),
         );
         ok(!small.length, `${w}: ${name} buttons are at least 44 px ${small}`);
@@ -743,6 +743,40 @@ const T = {
     ok(!bad, '40 more puzzles can all be solved');
     await p.keyboard.press('Escape');
     ok((await p.locator('[data-game="pipe"] .pay').innerText()) === 'Practice only', 'card says practice');
+  },
+  async ecodays() {
+    const at = (m, d, save = {}, y = 2027) => pg({ lifetime: 40, coins: 10, badges: ['first'], ...save }, { time: new Date(y, m - 1, d, 12) });
+    let p = await at(3, 22);
+    ok(/Today is World Water Day/.test(await p.tx('#ecoDay')) && /Saved water or Shorter shower/.test(await p.tx('#ecoDay')), 'named on the day');
+    await p.click('[data-h="0"]');
+    ok((await p.S()).coins === 10, 'another habit pays nothing extra');
+    await p.click('[data-h="2"]');
+    let s = await p.S();
+    ok(s.coins === 13 && s.eco === '2027-03-22' && /You did your part/.test(await p.tx('#ecoDay')), '3 coins for a matching habit');
+    await p.click('[data-h="2"]');
+    ok((await p.S()).coins === 13, 'only once');
+    await p.go('progress');
+    ok((await p.locator('#calDays .eco').count()) === 4 && /Zero Waste, March 30/.test(await p.tx('#calEco')), 'marked on the calendar');
+    p = await at(3, 22);
+    await p.click('[data-h="2"]');
+    await p.click('.toast button');
+    s = await p.S();
+    ok(s.coins === 10 && !s.eco, 'undo takes the coins back');
+    p = await at(4, 30);
+    ok(/Arbor Day/.test(await p.tx('#ecoDay')), 'last Friday in April 2027');
+    p = await at(4, 24, {}, 2026);
+    ok(/Arbor Day/.test(await p.tx('#ecoDay')), 'last Friday in April 2026');
+    p = await at(4, 22);
+    await p.click('[data-h="12"]');
+    ok((await p.S()).coins === 13, 'any habit counts on Earth Day');
+    p = await at(3, 23, { log: { '2027-03-20': { pts: 10, h: { recycle: 1 }, g: {}, x: [] } } });
+    ok(await p.isHidden('#ecoDay'), 'gone the day after');
+    await p.click('#lateBtn');
+    await p.click('[data-h="2"]');
+    ok((await p.S()).coins === 10, 'logging yesterday pays no eco day coins');
+    p = await at(12, 31);
+    await p.go('progress');
+    ok(/Clean Energy, January 26/.test(await p.tx('#calEco')), 'next one is in the new year');
   },
   async finder() {
     const p = await pg({}, { time: new Date(2026, 6, 10, 16) });

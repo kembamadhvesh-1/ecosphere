@@ -198,6 +198,8 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 
 /* weekly goal */
 .goal{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:2px dashed var(--line);border-radius:18px;background:none;text-align:left;transition:background-color .15s var(--ease)}
+.goal.eco{border:2px solid var(--sun);background:var(--card)}
+.goal.eco a{font-size:13px;padding:12px 0;font-weight:600;color:var(--ink);white-space:nowrap}
 .goals{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 .goal:hover{background:var(--soft)}
 .goal .ic{width:24px;height:24px;color:var(--leaf)}
@@ -307,16 +309,19 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .badges b{display:block;line-height:20px}
 .badges small{display:block;font-size:13px;line-height:16px;color:var(--muted);margin-top:4px}
 /* a month of days, greener with more points, and the open day next to it */
-.cal{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px 32px}
+.cal{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 32px}
 .cal-month{display:grid;gap:8px;align-content:start}
 .cal-top{display:flex;align-items:center;gap:4px}.cal-top h2{flex:1}.cal-top .x{margin:0}.x:disabled{opacity:.3}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+@media (max-width:599px){.cal-grid{column-gap:3px}}
 .cal-names{font-size:13px;line-height:20px;color:var(--muted);text-align:center}
 .cal-grid button{position:relative;min-height:46px;padding:0;border:2px solid transparent;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px;transition:border-color .15s var(--ease)}
 .cal-grid button:hover:not(:disabled){border-color:var(--leaf)}
 .cal-grid .s1{background:var(--day1)}.cal-grid .s2{background:var(--day2)}.cal-grid .s3{background:var(--leaf);color:var(--on-leaf)}
 .cal-grid button:disabled{background:none;color:var(--muted);font-weight:400}
 .cal-grid .now{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+.cal-grid .eco{border-color:var(--sun)}
+#calEco a{color:inherit;font-weight:600}
 .cal-grid button[aria-pressed=true]{border-color:var(--ink)}
 .cal-grid .noted::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 1.5px var(--sun-ink)}
 .cal-day{display:grid;gap:16px;align-content:start}
@@ -824,6 +829,7 @@ dialog .toasts{top:16px;bottom:auto}
         <h2 id="hH">What did you do today?</h2>
         <p id="hSub">Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.</p>
       </div><div class="btns"><button class="btn small" type="button" id="lateBtn" hidden>Log yesterday</button><button class="btn small" type="button" id="editBtn" hidden>Edit list</button></div></div>
+      <div class="goal eco" id="ecoDay" hidden></div>
       <div class="goals"><button class="goal" id="goalBtn" type="button"></button>
       <button class="goal" id="findBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span><b>Find habits that fit you</b><small>7 quick questions, then 3 habits to start with</small></span></button></div>
       <div class="habits" id="habits" role="group" aria-labelledby="hH"></div>
@@ -941,6 +947,7 @@ dialog .toasts{top:16px;bottom:auto}
         <div class="cal-grid cal-names" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
         <div class="cal-grid" id="calDays" role="group" aria-labelledby="calT"></div>
         <p class="note" id="calSum"></p>
+        <p class="note" id="calEco"></p>
         <button class="btn small" type="button" id="calPic"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Save this month as a picture</button>
       </div>
       <div class="cal-day">
