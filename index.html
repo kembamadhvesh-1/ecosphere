@@ -696,6 +696,15 @@ dialog .toasts{top:16px;bottom:auto}
  #report th:last-child,#report td:last-child{text-align:right;padding-right:0}
  #report .line{border-bottom:1px solid #999;height:26pt}
 }
+/* High contrast mode drops background colors, so what only a color shows needs help */
+@media (forced-colors:active){
+  .coin,.xp span,.xp i,.follow i,.follow i b,.dots i,.pips i,.week i,.learned,.learned i,.disc,.drop-clock,.duel i,.scene,.tile{forced-color-adjust:none}
+  .xp span,.learned{outline:1px solid CanvasText}
+  .week i{opacity:1}
+  .cal-grid .s1,.cal-grid .s2,.cal-grid .s3{border-color:CanvasText}
+  .cal-grid button[aria-pressed=true],.tabs button[aria-selected=true],.nav a[aria-current],button[aria-pressed=true]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:Highlight}
+  .week button[aria-pressed=true]{background:none!important;color:CanvasText!important;outline:2px solid Highlight}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
