@@ -223,6 +223,26 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .habit.did .tile{background:var(--c);color:#fff}
 .habit[aria-disabled=true]{background:none;box-shadow:none;cursor:default}
 .habit[aria-disabled=true]:active{transform:none}
+.habit .mark{display:none;color:var(--muted)}
+.habit.pin b::after{content:"";display:inline-block;width:14px;height:14px;margin-left:6px;vertical-align:-1px;background:var(--sun);clip-path:polygon(50% 2%,63% 36%,98% 38%,70% 60%,80% 95%,50% 75%,20% 95%,30% 60%,2% 38%,37% 36%)}
+.habit.add{border-style:dashed;background:none;box-shadow:none}
+.habit.add:hover{background:var(--soft);border-color:var(--line)}
+.habit.add .tile{background:var(--soft);color:var(--muted)}
+.editing .habit .end,.editing .habit.pin b::after{display:none}
+.editing .habit .mark{display:block}
+.editing .habit.pin{border-color:var(--leaf)}
+.editing .habit.pin .mark{color:var(--leaf)}.editing .habit.pin .mark .ic{fill:var(--sun);stroke:var(--sun-ink)}
+.own{display:flex;flex-direction:column;min-height:0}
+.err{color:var(--bad);font-size:14px;font-weight:600}.err:empty{display:none}
+.kinds{margin:0;padding:0;border:0}
+.kinds legend{padding:0 0 8px;font-weight:500;font-size:14px}
+.kinds>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.kinds label{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 10px 6px 6px;border:2px solid var(--line);border-radius:14px;font-size:15px;font-weight:600;line-height:18px;cursor:pointer}
+.kinds input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.kinds .tile{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;background:var(--t);color:var(--i)}
+.kinds label:has(:checked){border-color:var(--c);background:var(--soft)}
+.kinds input:checked+.tile{background:var(--c);color:#fff}.k-power input:checked+.tile{color:var(--sun-ink)}
+.kinds input:focus-visible+.tile{outline:3px solid var(--ink);outline-offset:3px}
 .k-water{--c:var(--water);--t:var(--water-t);--i:var(--water-i)}
 .k-power{--c:var(--power);--t:var(--power-t);--i:var(--power-i)}
 .k-reuse{--c:var(--reuse);--t:var(--reuse-t);--i:var(--reuse-i)}
@@ -607,6 +627,9 @@ dialog .toasts{top:16px;bottom:auto}
 <symbol id="i-gamepad-2" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></symbol>
 <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></symbol>
 <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
 <symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
 </svg>
@@ -665,10 +688,11 @@ dialog .toasts{top:16px;bottom:auto}
     <div class="side">
       <div class="head"><div>
         <h2 id="hH">What did you do today?</h2>
-        <p>Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.</p>
-      </div></div>
+        <p id="hSub">Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.</p>
+      </div><div class="btns"><button class="btn small" type="button" id="lateBtn" hidden>Log yesterday</button><button class="btn small" type="button" id="editBtn" hidden>Edit list</button></div></div>
       <button class="goal" id="goalBtn" type="button"></button>
       <div class="habits" id="habits" role="group" aria-labelledby="hH"></div>
+      <button class="btn" type="button" id="moreBtn" aria-controls="habits" hidden></button>
       <div class="today">
         <div class="card photo" id="challenge">
           <div class="task">
@@ -925,6 +949,19 @@ dialog .toasts{top:16px;bottom:auto}
     <div><h4>Good to know</h4><p>Habits are logged on trust, and each one counts 3 times a day at most. Savings are estimates. The quiz facts link to their sources.</p></div>
     <p><a href="?example">See a grown forest</a></p>
   </div>
+</dialog>
+
+<!-- Your own habit -->
+<dialog id="dOwn" aria-labelledby="oT">
+  <div class="dh"><div><h3 id="oT" tabindex="-1">Add your own habit</h3><p>Worth 5 points, up to 3 times a day. You can have 4 at once.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <form class="own" id="oForm" novalidate>
+    <div class="db">
+      <label class="f">What do you do?<input id="oName" maxlength="24" autocomplete="off" placeholder="Fed the birds" aria-describedby="oErr"></label>
+      <p class="err" id="oErr" role="alert"></p>
+      <fieldset class="kinds"><legend>What kind of habit is it?</legend><div id="oKinds"></div></fieldset>
+    </div>
+    <div class="df"><button class="btn" type="button" id="oOff" hidden>Remove</button><button class="btn go" type="submit" id="oSave">Add habit</button></div>
+  </form>
 </dialog>
 
 <!-- Milestone -->

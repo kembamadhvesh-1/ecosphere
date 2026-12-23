@@ -112,6 +112,7 @@ async function born(p, months, now = Date.now()) {
 async function pg(state, o = {}) {
   const c = await b.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: o.sw ? 'allow' : 'block', acceptDownloads: true, ...o.ctx });
   const p = await c.newPage();
+  p.setDefaultTimeout(20000);
   p.on('pageerror', (e) => {
     bad++;
     console.log('FAIL pageerror', e.message);
@@ -153,6 +154,107 @@ const T = {
     ok((await h.innerText()).includes('Done') && (await h.getAttribute('aria-disabled')) === 'true', 'shows Done');
     ok((await p.tx('#weekDay')).includes('Walked or biked ×3'), 'week line');
     ok((await p.tx('#weekSum')).startsWith('45 points'), 'week sum');
+  },
+  async own() {
+    const p = await pg({ lifetime: 100, coins: 0, badges: ['first'], log: { [day(2)]: { pts: 10, h: { recycle: 1 } } } });
+    const add = async (name, kind) => {
+      await p.click('.habit.add');
+      await p.fill('#oName', name);
+      await p.click(`.kinds label.k-${kind}`);
+      await p.keyboard.press('Enter');
+    };
+    await p.click('.habit.add');
+    await p.click('#oSave');
+    ok(/Give your habit a name/.test(await p.tx('#oErr')), 'an own habit needs a name');
+    await p.fill('#oName', 'recycled');
+    await p.click('#oSave');
+    ok(/already on your list/.test(await p.tx('#oErr')), 'and one that is not listed yet');
+    await p.click('#dOwn [data-close]');
+    await add('<b>Fed birds</b>', 'grow');
+    ok((await p.tx('.habit >> nth=0')).includes('<b>Fed birds</b>') && (await p.locator('.habit.k-grow >> nth=0').count()), 'it goes first, as plain text');
+    await p.click('.habit >> nth=0');
+    let s = await p.S();
+    const { id } = s.own[0];
+    ok(s.points === 5 && s.log[day()].h[id] === 1 && s.stats.habits[id] === 1, 'logging it pays 5 points');
+    ok((await p.locator('#weekDay').textContent()).includes('<b>Fed birds</b>'), 'the week names it');
+    await p.click('#goalBtn');
+    await p.selectOption('#gHabit', id);
+    await p.click('#gSave');
+    ok((await p.tx('#goalBtn')).includes('<b>fed birds</b>') && !(await p.locator('#goalBtn b b').count()), 'it can be the weekly goal');
+    for (const n of ['Two', 'Three', 'Four']) await add(n, 'water');
+    ok(!(await p.locator('.habit.add').count()), '4 at most');
+    await p.reload();
+    await p.click('#editBtn');
+    await p.click(`[data-h="${id}"]`);
+    await p.click('#oOff');
+    s = await p.S();
+    ok(s.own[0].off && s.goal.off && !(await p.locator(`[data-h="${id}"]`).count()), 'removing it also ends its goal');
+    ok((await p.locator('#weekDay').textContent()).includes('Fed birds'), 'and keeps the day it was logged');
+    await p.click('#editBtn');
+    await add('<B>fed birds</B>', 'move');
+    s = await p.S();
+    ok(s.own.length === 4 && s.own[0].id === id && !s.own[0].off, 'adding it again picks up its history');
+  },
+  async favorites() {
+    const p = await pg({ lifetime: 100, badges: ['first'], log: { [day(2)]: { pts: 10, h: { recycle: 1 } } } });
+    const shown = () => p.locator('.habit:visible').count();
+    ok((await shown()) === 16 && !(await p.isVisible('#moreBtn')), 'all habits show at first');
+    await p.click('#editBtn');
+    for (const k of [14, 12, 3]) await p.click(`[data-h="${k}"]`);
+    ok((await p.getAttribute('[data-h="14"]', 'aria-pressed')) === 'true' && (await p.S()).points === 0, 'tapping while editing picks a favorite and logs nothing');
+    ok((await p.getAttribute('.habit >> nth=0', 'data-h')) === '0', 'nothing moves while editing');
+    await p.click('#editBtn');
+    ok((await shown()) === 3 && (await p.tx('.habit >> nth=0')).includes('Reusable bag'), '3 favorites, the rest folded away');
+    await p.click('#moreBtn');
+    ok((await shown()) === 16, 'the button shows the rest');
+    await p.click('[data-h="0"]');
+    await p.click('#moreBtn');
+    ok((await shown()) === 4, 'one logged today stays in view');
+    await p.reload();
+    ok((await shown()) === 4 && (await p.S()).pins.length === 3, 'favorites are saved');
+  },
+  async late() {
+    const at = { time: new Date('2026-07-11T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } };
+    const q = await pg(null, at);
+    await q.click('[data-h="0"]');
+    ok(!(await q.isVisible('#lateBtn')), 'nothing to add to yesterday on the first day');
+    // 5 days, then nothing on the 10th
+    const st = { lifetime: 500, coins: 0, streak: 5, lastAction: '2026-07-09', badges: ['first'], log: { '2026-07-09': { pts: 10, h: { recycle: 1 } } } };
+    let p = await pg(st, at);
+    await p.click('#lateBtn');
+    ok(/yesterday/.test(await p.tx('#hH')) && /Friday/.test(await p.tx('#hSub')), 'says which day it is');
+    await p.click('[data-h="1"]');
+    let s = await p.S();
+    ok(s.streak === 6 && s.lastAction === '2026-07-10' && s.log['2026-07-10'].h.bike === 1 && !s.log['2026-07-11'], 'yesterday counts, and keeps the streak');
+    await p.click('#lateBtn');
+    await p.click('[data-h="0"]');
+    s = await p.S();
+    ok(s.streak === 7 && s.lifetime === 500 + 15 + 10 + 50 && s.log['2026-07-11'].h.recycle === 1, 'then today makes 7, with the bonus');
+    // today first, which starts over at 1, then yesterday
+    p = await pg(st, at);
+    await p.click('[data-h="0"]');
+    ok((await p.S()).streak === 1, 'a missed day starts over');
+    await p.click('#lateBtn');
+    await p.click('[data-h="1"]');
+    s = await p.S();
+    ok(s.streak === 7 && s.lifetime === 500 + 10 + 15 + 50, 'adding yesterday afterwards repairs it, with the bonus');
+    await p.click('[data-h="2"]');
+    ok((await p.S()).streak === 7 && (await p.S()).lifetime === 500 + 10 + 15 + 50 + 10, 'and only once');
+    await p.click('.toast button');
+    await p.waitForTimeout(50);
+    ok((await p.S()).log['2026-07-10'].h.droplet === undefined, 'undo works for yesterday too');
+    await p.go('games');
+    await p.go('today');
+    ok(/today/.test(await p.tx('#hH')), 'leaving the page goes back to today');
+    // a forgiven day is given back when it turns out it wasn't missed
+    p = await pg({ ...st, streak: 20 }, at);
+    await p.click('[data-h="0"]');
+    ok((await p.S()).streak === 21 && (await p.S()).rest === '2026-07-10', 'from 7 days on a missed day is forgiven');
+    const paid = (await p.S()).lifetime;
+    await p.click('#lateBtn');
+    await p.click('[data-h="0"]');
+    s = await p.S();
+    ok(s.streak === 22 && s.rest === null && s.lifetime === paid + 10 + 50, 'logging it later counts it and frees the rest day');
   },
   async level() {
     const p = await pg({
@@ -1314,6 +1416,7 @@ const T = {
         for (const s of [
           '#meBtn',
           '#goalBtn',
+          '.habit.add',
           '#aboutBtn',
           '#tourBtn',
           '#shopBtn',
@@ -1330,6 +1433,8 @@ const T = {
           await run(s);
           await p.keyboard.press('Escape');
         }
+        await p.click('#editBtn');
+        await run('editing favorites');
       }),
     );
   },

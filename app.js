@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+const dayBefore = (s, n = 1) => { const [y, m, d] = s.split('-'); return dayStr(new Date(y, m - 1, d - n)); };
 const dayNum = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); // whole days, safe across clock changes
 const shuffle = (list, rnd = Math.random) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
@@ -700,6 +701,13 @@ const habits = [
   ['Unplugged devices',5,'unplug','Standby is 5–10% of home power'],['Plant-based meal',10,'carrot','About 3 lbs less CO₂e'],['Reused packaging',5,'package','One less box in the trash'],
   ['Planted flowers',15,'flower-2','Food for pollinators'],['Recycled paper',5,'newspaper','Paper kept out of the landfill'],['Bought secondhand',15,'shirt','700 gal saved per cotton T-shirt']
 ];
+// Habits a student adds: up to 4 at a time, 5 points each. Their names stay on this device.
+// Removed ones are kept with `off`, so old days still know what they were called.
+const OWN_MAX = 4, OWN_PTS = 5;
+const kindInfo = {waste:['Waste','recycle'], reuse:['Reuse','shopping-bag'], water:['Water','droplet'], power:['Energy','lightbulb'], move:['Travel','bike'], grow:['Food and nature','sprout']};
+const ownHabit = o => [o.name, OWN_PTS, o.id, 'Your own habit', kindInfo[o.kind][1]];
+const allHabits = (s = S) => [...habits, ...s.own.map(ownHabit)];
+const liveHabits = () => [...habits, ...S.own.filter(o => !o.off).map(ownHabit)];
 // yes / no: image model classes (line numbers from 0 in photo-check/labels.json) that match, or that rule a photo out
 const span = (a, b) => Array.from({length:b - a + 1}, (_, i) => a + i);
 const challenges = [
@@ -854,7 +862,7 @@ const FIREBASE_CONFIG = null;
 
 /* ---------- state ---------- */
 const KEY = 'ecosphere.v1';
-const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,rest:null,biome:'meadow',nativeOnly:false,
+const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,rest:null,prev:null,own:[],pins:[],biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,quizSet:0,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
   goal:null,log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,goals:0,best:0},badges:[],
   age:'',share:false,listed:false,nick:'',name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
@@ -893,12 +901,19 @@ function clean(d) {
   for (const k of ['lastAction','rest','quizDate','challengeDate']) if (!aDay(s[k])) s[k] = null;
   s.quizPicks = Array.isArray(d.quizPicks) ? d.quizPicks.slice(0, 5).map(v => count(v, 2)) : null; s.quizSet = count(d.quizSet);
   s.quizScore = s.quizScore === null ? null : count(s.quizScore, 5);
+  const names = new Set();
+  s.own = (Array.isArray(d.own) ? d.own : []).filter(o => o && /^own-[a-z0-9]{1,10}$/.test(o.id) && has(kindInfo, o.kind) && typeof o.name === 'string' && o.name.trim() && !names.has(o.id) && names.add(o.id))
+    .slice(-24).map(o => ({id:o.id, name:o.name.trim().slice(0, 24), kind:o.kind, off:o.off === true}));
+  s.own.filter(o => !o.off).slice(OWN_MAX).forEach(o => { o.off = true; });
+  s.pins = Array.isArray(d.pins) ? [...new Set(d.pins)].filter(id => habits.some(h => h[2] === id)) : [];
+  const pv = d.prev;
+  s.prev = pv && aDay(pv.day) ? {day:pv.day, streak:count(pv.streak), last:aDay(pv.last) ? pv.last : null, rest:aDay(pv.rest) ? pv.rest : null} : null;
   s.log = {};
   const cutoff = dayStr(daysAgo(LOG_DAYS));
   if (d.log && typeof d.log === 'object') for (const [k, v] of Object.entries(d.log))
     if (aDay(k) && k > cutoff && v) s.log[k] = {pts:count(v.pts), h:tally(v.h), g:tally(v.g), x:Array.isArray(v.x) ? v.x.slice(0, 4).map(x => String(x).slice(0, 20)) : []};
   const g = d.goal, gn = g && count(g.n);
-  s.goal = g && habits.some(h => h[2] === g.h) && gn > 1 && gn < 8 && aDay(g.from) ? {h:g.h, n:gn, from:g.from, off:g.off === true, paid:g.paid === true} : null;
+  s.goal = g && allHabits(s).some(h => h[2] === g.h) && gn > 1 && gn < 8 && aDay(g.from) ? {h:g.h, n:gn, from:g.from, off:g.off === true, paid:g.paid === true} : null;
   const st = d.stats || {};
   s.stats = {habits:tally(st.habits), games:tally(st.games), tops:tally(st.tops), quiz:count(st.quiz), proofs:count(st.proofs), goals:count(st.goals), best:Math.max(count(st.best), s.streak)};
   s.badges = Array.isArray(d.badges) ? [...new Set(d.badges)].filter(b => badges.some(x => x.id === b)) : [];
@@ -1042,27 +1057,36 @@ document.addEventListener('keydown', e => {
 
 /* ---------- points ---------- */
 const DAILY_LIMIT = 3; // times a day each habit counts, and rounds a day each game pays
-const today = () => S.log[dayStr()] ||= {pts:0, h:{}, g:{}, x:[]};
+const today = (d = dayStr()) => S.log[d] ||= {pts:0, h:{}, g:{}, x:[]};
 // From a 7-day streak on, one missed day a week is forgiven, so a sick day doesn't wipe out a month. S.rest is the last day that was.
-const resting = () => S.lastAction === dayStr(daysAgo(2)) && S.streak >= 7 && (!S.rest || S.rest < dayStr(daysAgo(7)));
-const streakNow = () => S.lastAction && S.lastAction >= dayStr(daysAgo(1)) || resting() ? S.streak : 0;
-function gain(pts, label, before = null) {
-  const t = dayStr();
+const resting = (t = dayStr()) => S.lastAction === dayBefore(t, 2) && S.streak >= 7 && (!S.rest || S.rest < dayBefore(t, 7));
+const streakNow = (t = dayStr()) => S.lastAction && S.lastAction >= dayBefore(t) || resting(t) ? S.streak : 0;
+// Adds day t to the streak and returns its bonus points
+function countDay(t, paid = false) {
+  S.prev = {day:t, streak:S.streak, last:S.lastAction, rest:S.rest}; // so a habit logged late for the day before can still be fitted in
+  const missed = resting(t);
+  S.streak = streakNow(t) + 1;
+  if (missed) S.rest = dayBefore(t);
+  S.lastAction = t;
+  S.stats.best = Math.max(S.stats.best, S.streak);
+  if (S.streak % 7 || paid) return 0;
+  S.coins += 5;
+  const n = S.streak;
+  setTimeout(() => { if (S.streak < n) return; toast(`${n}-day streak: +50 pts and 5 coins`, true); boom(); }, 800);
+  return 50;
+}
+function gain(pts, label, before = null, day = dayStr()) {
   let bonus = 0;
-  if (!S.lastAction || S.lastAction < t) {
-    const missed = resting();
-    S.streak = streakNow() + 1;
-    if (missed) S.rest = dayStr(daysAgo(1));
-    S.lastAction = t;
-    S.stats.best = Math.max(S.stats.best, S.streak);
-    if (S.streak % 7 === 0) {
-      bonus = 50; S.coins += 5;
-      const n = S.streak;
-      setTimeout(() => { if (S.streak !== n) return; toast(`${n}-day streak: +50 pts and 5 coins`, true); boom(); }, 800);
-    }
+  const p = S.prev;
+  if (!S.lastAction || S.lastAction < day) bonus = countDay(day);
+  else if (S.lastAction > day && p && p.day === S.lastAction && (!p.last || p.last < day)) {
+    // Yesterday was empty and today was already counted: go back, add yesterday, then today again
+    const t = p.day, paid = S.streak % 7 === 0;
+    S.streak = p.streak; S.lastAction = p.last; S.rest = p.rest;
+    bonus = countDay(day) + countDay(t, paid);
   }
   S.lifetime += pts + bonus; S.points += pts + bonus;
-  today().pts += pts + bonus;
+  today(day).pts += pts + bonus;
   const note = toast(`${label}: +${pts} pts`, false, before && {label:'Undo', run:takeBack});
   levelUp(); checkBadges();
   save(); render();
@@ -1078,7 +1102,7 @@ function goalNow() {
   if (g.off) return null;
   const end = dayOf(g.from); end.setDate(end.getDate() + 6);
   const done = Object.entries(S.log).filter(([k, v]) => k >= g.from && v.h[g.h]).length;
-  return {name:habits.find(h => h[2] === g.h)[0], n:g.n, done:Math.min(done, g.n), end};
+  return {name:allHabits().find(h => h[2] === g.h)[0], n:g.n, done:Math.min(done, g.n), end};
 }
 function checkGoal() {
   const g = goalNow();
@@ -1090,13 +1114,13 @@ function renderGoal() {
   const g = goalNow(), b = $('goalBtn');
   const until = g && g.end.toLocaleDateString('en-US', {weekday:'long'});
   b.innerHTML = !g ? `${ic('calendar-check')}<span><b>Set a goal for the week</b><small>Pick one habit to work on, for 5 coins</small></span>`
-    : `${ic('calendar-check')}<span><b>Goal: ${g.name.toLowerCase()} on ${g.n} days</b><small>${g.done === g.n ? `Goal reached. A new week starts after ${until}` : `${g.done} of ${g.n} so far, through ${until}`}</small></span><span class="dots" aria-hidden="true">${Array.from({length:g.n}, (_, i) => `<i${i < g.done ? ' class="on"' : ''}></i>`).join('')}</span>`;
+    : `${ic('calendar-check')}<span><b>Goal: ${esc(g.name.toLowerCase())} on ${g.n} days</b><small>${g.done === g.n ? `Goal reached. A new week starts after ${until}` : `${g.done} of ${g.n} so far, through ${until}`}</small></span><span class="dots" aria-hidden="true">${Array.from({length:g.n}, (_, i) => `<i${i < g.done ? ' class="on"' : ''}></i>`).join('')}</span>`;
 }
-$('gHabit').innerHTML = habits.map(h => `<option value="${h[2]}">${h[0]}</option>`).join('');
 $('gDays').innerHTML = [2, 3, 4, 5, 6, 7].map(n => `<option value="${n}">${n === 7 ? 'Every day' : n + ' days'}</option>`).join('');
 $('goalBtn').onclick = () => {
-  const top = Object.entries(S.stats.habits).filter(([k]) => habits.some(h => h[2] === k)).sort((a, b) => b[1] - a[1])[0];
-  $('gHabit').value = S.goal ? S.goal.h : top ? top[0] : 'recycle';
+  const live = liveHabits(), top = Object.entries(S.stats.habits).filter(([k]) => live.some(h => h[2] === k)).sort((a, b) => b[1] - a[1])[0];
+  $('gHabit').innerHTML = live.map(h => `<option value="${h[2]}">${esc(h[0])}</option>`).join('');
+  $('gHabit').value = S.goal && live.some(h => h[2] === S.goal.h) ? S.goal.h : top ? top[0] : 'recycle';
   $('gDays').value = S.goal ? S.goal.n : 3;
   $('gOff').hidden = !goalNow();
   open('dGoal');
@@ -1166,7 +1190,7 @@ function gameOver(g, pts, coin, label) {
 let shownDay = dayStr();
 function newDay() {
   if (shownDay === dayStr() || document.querySelector('dialog[open]')) return;
-  shownDay = dayStr(); challenge = pickChallenge(); quiz = dailyQuiz(); picks = quiz.map(() => null); weekPick = byWeek ? 7 : 6; render();
+  shownDay = dayStr(); challenge = pickChallenge(); quiz = dailyQuiz(); picks = quiz.map(() => null); weekPick = byWeek ? 7 : 6; late = false; render();
 }
 setInterval(newDay, 30000);
 // A Home Screen app can stay open for days, so coming back on a new day reloads it, which also picks up new versions
@@ -1243,26 +1267,97 @@ function render() {
 // Sets each habit's color
 const kinds = {recycle:'waste', 'trash-2':'waste', newspaper:'waste', bike:'move', droplet:'water', 'shower-head':'water', 'shopping-bag':'reuse', 'glass-water':'reuse', package:'reuse', shirt:'reuse',
   lightbulb:'power', unplug:'power', sprout:'grow', carrot:'grow', 'flower-2':'grow'};
-$('habits').innerHTML = habits.map(([n, p, e, m], k) =>
-  `<button class="habit k-${kinds[e]}" type="button" data-h="${k}"><span class="tile">${ic(e)}</span><span><b>${n}</b><small>${m}</small></span><span class="end"><span class="pts">+${p}</span><span class="pips" aria-hidden="true">${'<i></i>'.repeat(DAILY_LIMIT)}</span></span></button>`).join('');
+let late = false, editing = false, showAll = false, listSig = ''; // late: logging for yesterday
+const logDay = () => late ? dayStr(daysAgo(1)) : dayStr();
+const isOwn = id => id.startsWith('own-');
+// Favorites and the student's own habits come first. With 3 or more favorites, the rest wait behind a button.
 function renderHabits() {
-  const h = S.log[dayStr()]?.h || {};
+  const h = S.log[logDay()]?.h || {}, list = liveHabits(), first = x => S.pins.includes(x[2]) || isOwn(x[2]);
+  const own = list.length - habits.length, few = S.pins.length > 2 && !showAll && !editing;
+  // While the list is being edited nothing moves, so a tap can't land on the wrong habit
+  const sig = JSON.stringify([S.own, editing || S.pins]);
+  if (sig !== listSig) {
+    listSig = sig;
+    const row = ([n, p, e, m, icon = e]) => `<button class="habit k-${kinds[e] || S.own.find(o => o.id === e).kind}" type="button" data-h="${isOwn(e) ? e : habits.findIndex(x => x[2] === e)}"><span class="tile">${ic(icon)}</span><span><b>${esc(n)}</b><small>${m}</small></span><span class="end"><span class="pts">+${p}</span><span class="pips" aria-hidden="true">${'<i></i>'.repeat(DAILY_LIMIT)}</span></span><span class="mark">${ic(isOwn(e) ? 'pencil' : 'star')}</span></button>`;
+    redraw($('habits'), [...list.filter(first), ...list.filter(x => !first(x))].map(row).join('')
+      + (own < OWN_MAX ? `<button class="habit add" type="button" data-add="1"><span class="tile">${ic('plus')}</span><span><b>Add your own habit</b><small>Something you do that isn't listed</small></span></button>` : ''));
+  }
+  $('habits').classList.toggle('editing', editing);
   $('habits').querySelectorAll('[data-h]').forEach(b => {
-    const [, p, id, m] = habits[b.dataset.h], n = h[id] || 0, full = n >= DAILY_LIMIT;
-    b.classList.toggle('did', n > 0);
-    b.setAttribute('aria-disabled', full);
-    b.querySelector('small').textContent = n ? `Logged ${n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times'} today` : m;
+    const [name, p, id, m] = habitOf(b), n = h[id] || 0, full = n >= DAILY_LIMIT, pin = S.pins.includes(id);
+    b.hidden = few && !n && !first([,, id]);
+    b.classList.toggle('did', n > 0 && !editing); b.classList.toggle('pin', pin);
+    if (editing) { b.setAttribute('aria-disabled', false); if (isOwn(id)) b.removeAttribute('aria-pressed'); else b.setAttribute('aria-pressed', pin); }
+    else { b.setAttribute('aria-disabled', full); b.removeAttribute('aria-pressed'); }
+    b.querySelector('small').textContent = editing ? isOwn(id) ? 'Tap to change or remove' : pin ? 'Favorite, shown first' : 'Tap to show it first'
+      : n ? `Logged ${n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times'} ${late ? 'yesterday' : 'today'}` : m;
     b.querySelector('.pts').textContent = full ? 'Done' : `+${p}`;
     [...b.querySelector('.pips').children].forEach((x, i) => x.classList.toggle('on', i < n));
   });
+  const hidden = $('habits').querySelectorAll('[data-h][hidden]').length, add = $('habits').querySelector('.add');
+  if (add) add.hidden = few;
+  $('moreBtn').hidden = !few && !showAll || editing || S.pins.length < 3;
+  $('moreBtn').textContent = showAll ? 'Show only my favorites' : `Show the other ${hidden} habits`;
+  $('moreBtn').setAttribute('aria-expanded', showAll);
+  $('hH').textContent = editing ? 'Choose your favorites' : late ? 'What did you do yesterday?' : 'What did you do today?';
+  $('hSub').textContent = editing ? 'Favorites come first. Pick 3 or more and the rest fold away.'
+    : late ? `These count for ${daysAgo(1).toLocaleDateString('en-US', {weekday:'long'})}, and can fix a streak you forgot to log.`
+    : 'Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.';
+  $('lateBtn').hidden = editing || !late && !Object.keys(S.log).some(k => k < dayStr());
+  $('lateBtn').textContent = late ? 'Back to today' : 'Log yesterday';
+  $('editBtn').hidden = late || !S.lifetime; $('editBtn').textContent = editing ? 'Done' : 'Edit list';
+  $('editBtn').classList.toggle('go', editing);
 }
+const habitOf = b => habits[b.dataset.h] || allHabits().find(h => h[2] === b.dataset.h);
+$('lateBtn').onclick = () => { late = !late; renderHabits(); };
+$('editBtn').onclick = () => { editing = !editing; renderHabits(); };
+$('moreBtn').onclick = () => { showAll = !showAll; renderHabits(); };
+// Adding or changing one of your own habits
+let ownId = null;
+$('oKinds').innerHTML = Object.entries(kindInfo).map(([k, [name, icon]]) => `<label class="k-${k}"><input type="radio" name="oKind" value="${k}"><span class="tile">${ic(icon)}</span>${name}</label>`).join('');
+function openOwn(id = null) {
+  ownId = id;
+  const o = S.own.find(x => x.id === id);
+  $('oT').textContent = o ? 'Change your habit' : 'Add your own habit';
+  $('oName').value = o ? o.name : ''; $('oErr').textContent = ''; $('oOff').hidden = !o;
+  document.querySelector(`[name=oKind][value=${o ? o.kind : 'waste'}]`).checked = true;
+  $('oSave').textContent = o ? 'Save' : 'Add habit';
+  open('dOwn'); $('oName').focus();
+}
+$('oForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('oName').value.trim().replace(/\s+/g, ' '), kind = document.querySelector('[name=oKind]:checked').value;
+  const same = liveHabits().some(h => h[2] !== ownId && h[0].toLowerCase() === name.toLowerCase());
+  $('oErr').textContent = !name ? 'Give your habit a name.' : same ? 'That one is already on your list.' : '';
+  if (!name || same) return $('oName').focus();
+  const o = S.own.find(x => x.id === ownId);
+  if (o) Object.assign(o, {name, kind});
+  else {
+    const back = S.own.find(x => x.off && x.name.toLowerCase() === name.toLowerCase()); // adding a removed one again picks up its history
+    if (back) Object.assign(back, {name, kind, off:false});
+    else S.own = [...S.own, {id:'own-' + Math.random().toString(36).slice(2, 9), name, kind, off:false}].slice(-24);
+  }
+  $('dOwn').close(); save(); render(); toast(o ? 'Habit saved' : `Added: ${name}. Tap it each time you do it.`);
+};
+$('oOff').onclick = () => {
+  const o = S.own.find(x => x.id === ownId); o.off = true;
+  if (S.goal && S.goal.h === o.id) S.goal.off = true;
+  if (!S.stats.habits[o.id]) S.own = S.own.filter(x => x !== o);
+  $('dOwn').close(); save(); render(); toast(`Removed: ${o.name}. The days you logged it stay.`);
+};
 $('habits').addEventListener('click', e => {
+  if (e.target.closest('[data-add]')) return openOwn();
   const b = e.target.closest('[data-h]'); if (!b) return;
-  const [n, p, id] = habits[b.dataset.h], done = S.log[dayStr()]?.h[id] || 0;
-  if (done >= DAILY_LIMIT) { toast(`${n} counts ${DAILY_LIMIT} times a day. Come back tomorrow.`); return; }
+  const [n, p, id] = habitOf(b), day = logDay(), done = S.log[day]?.h[id] || 0;
+  if (editing) {
+    if (isOwn(id)) return openOwn(id);
+    S.pins = S.pins.includes(id) ? S.pins.filter(x => x !== id) : [...S.pins, id]; showAll = false;
+    save(); renderHabits(); return;
+  }
+  if (done >= DAILY_LIMIT) { toast(`${n} counts ${DAILY_LIMIT} times a day.${late ? '' : ' Come back tomorrow.'}`); return; }
   const before = JSON.stringify(S);
-  today().h[id] = done + 1; S.stats.habits[id] = (S.stats.habits[id] || 0) + 1;
-  checkGoal(); gain(p, n, before);
+  today(day).h[id] = done + 1; S.stats.habits[id] = (S.stats.habits[id] || 0) + 1;
+  checkGoal(); gain(p, late ? `${n} yesterday` : n, before, day);
   if (!canPersist) { canPersist = true; navigator.storage?.persist?.().catch(() => {}); }
   if (!reduced) { const f = document.createElement('span'); f.className = 'float'; f.textContent = `+${p}`; b.append(f); setTimeout(() => f.remove(), 900); }
 });
@@ -1283,6 +1378,7 @@ function showPage() {
   const hash = location.hash.slice(1), page = hash ? hash : 'today';
   if (!pages.includes(page) || page === document.body.dataset.on) return; // links to a spot on the page
   document.body.dataset.on = page;
+  if (late || editing) { late = editing = false; renderHabits(); }
   document.querySelectorAll('[data-page]').forEach(p => { p.hidden = p.dataset.page !== page; });
   [...$('nav').children].forEach(a => { if (a.hash === '#' + page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = page === 'today' ? 'EcoSphere' : `${page[0].toUpperCase()}${page.slice(1)} · EcoSphere`;
@@ -1361,7 +1457,7 @@ function impact() {
 }
 // What happened on a day, in words
 function didOn(log) {
-  const names = habits.filter(h => log.h[h[2]]).map(h => h[0] + (log.h[h[2]] > 1 ? ` ×${log.h[h[2]]}` : '')), games = sum(log.g);
+  const names = allHabits().filter(h => log.h[h[2]]).map(h => h[0] + (log.h[h[2]] > 1 ? ` ×${log.h[h[2]]}` : '')), games = sum(log.g);
   if (games) names.push(`${games} game${games === 1 ? '' : 's'}`);
   return [...names, ...log.x].join(', ');
 }
@@ -1392,7 +1488,7 @@ function renderWeek() {
     b.setAttribute('aria-label', `${v.textContent} ${l.textContent}, ${log.pts ? 'points' : 'no points'}`.trim());
   });
   const {d, to, log} = list[weekPick];
-  const most = habits.filter(h => log.h[h[2]]).sort((a, b) => log.h[b[2]] - log.h[a[2]]).slice(0, 3).map(h => `${h[0]} ×${log.h[h[2]]}`);
+  const most = allHabits().filter(h => log.h[h[2]]).sort((a, b) => log.h[b[2]] - log.h[a[2]]).slice(0, 3).map(h => `${h[0]} ×${log.h[h[2]]}`);
   const text = byWeek ? `${md(d)} to ${md(to)}: ${most.length ? `${nHabits(sum(log.h))}. Most often: ${most.join(', ')}` : 'nothing logged'}`
     : `${weekPick === 6 ? 'Today' : d.toLocaleDateString('en-US', {weekday:'long'})}: ${didOn(log) || 'nothing logged' + (weekPick === 6 ? ' yet' : '')}`;
   if ($('weekDay').textContent !== text) $('weekDay').textContent = text;
@@ -1408,7 +1504,7 @@ $('printBtn').onclick = () => {
     <p><b>${esc(S.name)}</b>${S.league ? `, ${esc(S.league)}` : ''}<br>${date(days[0].d)} to ${date(days[6].d)}</p>
     <table><tr><th>Day</th><th>What I did</th><th>Points</th></tr>${days.map(({d, log}) => `<tr><td>${date(d)}</td><td>${esc(didOn(log)) || 'Nothing logged'}</td><td>${log.pts}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td><b>${total}</b></td></tr></table>
     <h2>Since I started</h2><p>${[`${sum(S.stats.habits)} habits logged`, `${S.trees.length} trees`, `best streak ${S.stats.best} days`, `${S.badges.length} badges`, ...impact().map(([what, n]) => `${n} ${what}`)].join(', ')}</p>
-    ${goal ? `<h2>My goal this week</h2><p>${goal.name} on ${goal.n} days: ${goal.done} of ${goal.n} so far</p>` : ''}
+    ${goal ? `<h2>My goal this week</h2><p>${esc(goal.name)} on ${goal.n} days: ${goal.done} of ${goal.n} so far</p>` : ''}
     ${S.bio ? `<h2>My pledge</h2><p>${esc(S.bio)}</p>` : ''}
     <h2>What was easy, what was hard, and what I'll try next week</h2><div class="line"></div><div class="line"></div><div class="line"></div>
     <p>Habits are logged by the student. Savings are estimates.</p>`;
