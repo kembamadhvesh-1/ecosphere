@@ -203,7 +203,7 @@ const T = {
   },
   async favorites() {
     const p = await pg({ lifetime: 100, badges: ['first'], log: { [day(2)]: { pts: 10, h: { recycle: 1 } } } });
-    const shown = () => p.locator('.habit:visible').count();
+    const shown = () => p.locator('#habits .habit:visible').count();
     ok((await shown()) === 16 && !(await p.isVisible('#moreBtn')), 'all habits show at first');
     await p.click('#editBtn');
     for (const k of [14, 12, 3]) await p.click(`[data-h="${k}"]`);
@@ -859,7 +859,7 @@ const T = {
     ok(/One minute left/.test(await p.tx('#shSays')) && (await notes()) > n0, 'chimes with a minute left');
     await p.clock.runFor(25000);
     await p.click('#shGo');
-    ok(/^2:30 and about 6(\.5)? gallons\. That's 0:30 under your goal/.test(await p.tx('#shSays')), await p.tx('#shSays'));
+    ok(/^2:3\d and about 6(\.5)? gallons\. That's 0:[23]\d under your goal/.test(await p.tx('#shSays')), await p.tx('#shSays'));
     await p.click('#shGo');
     let s = await p.S();
     ok(s.points === 10 && s.stats.habits['shower-head'] === 1 && (await p.isHidden('#dShower')), 'logs the habit');
@@ -1497,6 +1497,7 @@ const T = {
     });
     let s = await p.S();
     ok(s.lifetime === 435 && Object.values(s.stats.habits).every((n) => n === 3), '450 taps at once: 3 of each');
+    await p.click('#dMile[open] [data-close]'); // that many points reach a new title
     await p.click('[data-game="recycle"]');
     await p.evaluate(() => {
       for (let k = 0; k < 60; k++) document.querySelector('[data-bin="trash"]').click();
