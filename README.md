@@ -9,7 +9,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks (from 7 days on, one missed day a week is forgiven)
 - Up to 4 habits of your own (5 points each), favorites that come first, and **Log yesterday** for a day you forgot, which also repairs the streak
 - A weekly goal: one habit on 2 to 7 days, for 5 coins
-- A points chart for the last 7 days or 8 weeks, 21 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
+- A points chart for the last 7 days or 8 weeks, 23 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
 - A calendar of the past 400 days with a note for each day, which also goes on the weekly report
 - A daily reminder through Google, Apple or Outlook Calendar
 - **Save picture** makes an image of the forest to share, without a name on it
@@ -19,6 +19,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - 5 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align, Footprint face-off. The first 3 rounds of each pay every day.
 - Shop with 12 trees and 8 pets, 4 biomes and profile titles
 - 6 wild animals that move in as the forest gets bigger and more mixed
+- A field guide to all 26 trees, pets and wild animals: each one found opens a real fact with its source
 - Personal bests in every game, and a sourced fact for each
 - A weekly report to print or save as a PDF, and a page for teachers (**About and for teachers** in the footer)
 - `?example` at the end of the address opens an example forest after 60 days. It never touches the real save.

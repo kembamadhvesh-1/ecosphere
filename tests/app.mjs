@@ -728,6 +728,37 @@ const T = {
     await p.keyboard.press('Escape');
     ok((await p.locator('[data-game="pipe"] .pay').innerText()) === 'Practice only', 'card says practice');
   },
+  async guide() {
+    const src = fs.readFileSync(code, 'utf8'),
+      guide = eval('(' + src.match(/const guide = (\{[\s\S]*?\n\});/)[1] + ')');
+    const p = await pg({ lifetime: 400, level: 4, coins: 60, trees: ['oak', 'birch'], pets: ['bee'], badges: ['first'] });
+    await p.go('forest');
+    ok((await p.tx('#guideBtn')) === 'Field guide 4/26', 'two trees, a bee and the butterfly: ' + (await p.tx('#guideBtn')));
+    await p.click('#guideBtn');
+    const ids = await p.locator('#gdList [data-sp]').evaluateAll((l) => l.map((b) => b.dataset.sp));
+    ok(ids.length === 26 && ids.every((id) => guide[id]) && Object.keys(guide).length === 26, 'every species has an entry');
+    ok(Object.values(guide).every(([f, u, n]) => f.endsWith('.') && u.startsWith('https://') && n), 'every entry has a source');
+    for (const id of ids) {
+      await p.click(`#gdList [data-sp="${id}"]`);
+      const t = await p.tx('#gdOne'),
+        found = ['oak', 'birch', 'bee', 'butterfly'].includes(id);
+      if (found !== t.includes(guide[id][0].slice(0, -1)) || found === /Not in your forest yet/.test(t)) ok(false, id + ': ' + t);
+      await p.click('#gdBack');
+    }
+    ok((await p.evaluate(() => document.activeElement.dataset.sp)) === ids[25], 'going back keeps your place');
+    await p.keyboard.press('Escape');
+    await p.click('#wildRow [data-sp=owl]');
+    ok(/Owl\s+Not in your forest yet\. Moves in at 20 trees\. You have 2\./.test(await p.tx('#gdOne')), 'an animal still to come says how to get it');
+    await p.keyboard.press('Escape');
+    await p.click('#forestPets [data-sp=bee]');
+    ok(/4,000 native kinds/.test(await p.tx('#gdOne')), 'tapping a pet in the forest opens its page');
+    await p.keyboard.press('Escape');
+    await p.click('#shopBtn');
+    await p.click('[data-shop=trees]');
+    await p.click('[data-buy=spruce]');
+    await p.keyboard.press('Escape');
+    ok((await p.tx('#guideBtn')) === 'Field guide 5/26', 'planting a new kind adds it');
+  },
   // Questions come back after 1, 3, 7... days, misses right away
   async practice() {
     const at = (n) => new Date(2026, 6, 10 + n, 16);
@@ -1559,6 +1590,7 @@ const T = {
           '#aboutBtn',
           '#tourBtn',
           '#shopBtn',
+          '#guideBtn',
           '#allRanksBtn',
           '#quizBtn',
           '#pracBtn',
@@ -1581,6 +1613,9 @@ const T = {
         await p.click('[data-game=face]');
         await p.locator('#ffDuel button').first().click();
         await run('face-off answer');
+        await p.keyboard.press('Escape');
+        await p.click('#wildRow [data-sp=deer]');
+        await run('field guide page');
         await p.keyboard.press('Escape');
         await p.click('#editBtn');
         await run('editing favorites');

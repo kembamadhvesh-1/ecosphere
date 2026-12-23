@@ -736,6 +736,35 @@ const challenges = [
   {title:'Pick up litter',desc:'Put 3 pieces of litter in the right bin. Leave anything sharp for an adult',pts:30,icon:'trash-2',hint:'Show a trash can, bucket, broom, bag or the bottles you found',
    yes:[412,440,462,463,478,569,692,728,737,898,907]}
 ];
+// Field guide: what each tree, pet and wild animal is like in real life, with a source
+const guide = {
+  oak:['Oaks feed more than 1,000 kinds of moth and butterfly caterpillars.','https://www.nwf.org/Magazines/National-Wildlife/2024/Fall/Gardening/Planting-Oak-Trees','National Wildlife Federation'],
+  spruce:['Old Tjikko, a Norway spruce in Sweden, is about 9,550 years old. Scientists found its age by carbon-dating the roots.','https://www.atlasobscura.com/places/old-tjikko','Atlas Obscura'],
+  birch:['Paper birch is a pioneer. It\'s one of the first northern trees to move into open ground.','https://www.nps.gov/articles/netn-species-spotlight-paper-birch.htm','National Park Service'],
+  jungle:['Rainforests cover only 2–6% of Earth\'s surface, but more than half of the world\'s plant and animal species live in them.','https://education.nationalgeographic.org/resource/rain-forest/','National Geographic'],
+  acacia:['Some African acacias keep guards. Ants live in their swollen thorns and drink their nectar, and swarm anything that takes a bite, even an elephant.','https://www.nationalgeographic.com/science/article/threatened-by-elephants-try-recruiting-ants','National Geographic'],
+  dark_oak:['Acorns are full of protein, fat and carbohydrates, and many forest animals eat them. Blue jays plant thousands of acorns each year.','https://www.nps.gov/articles/species-spotlight-oaks.htm','National Park Service'],
+  sakura:['In 2021 the cherry trees in Kyoto, Japan, peaked on March 26. That was the earliest in more than 1,200 years of records.','https://www.cbsnews.com/news/climate-change-japan-cherry-blossom-season','CBS News'],
+  mangrove:['Young fish hide in the tangle of mangrove roots. The same roots protect the coast from storm damage.','https://floridakeys.noaa.gov/plants/mangroves.html','NOAA'],
+  pale_oak:['The gray "moss" hanging from southern oaks isn\'t moss. Spanish moss is in the pineapple family, and it only uses the tree for support.','https://sfyl.ifas.ufl.edu/natural-resources/sustainability-spanish-moss/','University of Florida'],
+  azalea:['Flame azaleas need butterfly wings. Scientists found 56 times more of their pollen on the wings than on the bodies.','https://news.ncsu.edu/2015/06/epps-butterfly','NC State University'],
+  mega_spruce:['In the rain forests of Olympic National Park, many young trees sprout on top of fallen, rotting ones.','https://www.nps.gov/olym/learn/nature/temperate-rain-forests.htm','National Park Service'],
+  ancient_oak:['The biggest, oldest trees grow fastest. In some cases, one adds as much carbon in a year as a whole smaller tree holds.','https://usgs.gov/news/large-old-trees-grow-fastest-storing-more-carbon','USGS'],
+  bee:['The U.S. has about 4,000 native kinds of bees. One in 10 of them hasn\'t been named or described yet.','https://www.usgs.gov/faqs/what-role-native-bees-united-states','USGS'],
+  wolf:['Yellowstone\'s wolves were brought back in 1995 and 1996, when 31 gray wolves were moved there from western Canada.','https://www.nps.gov/yell/learn/historyculture/wolf-management.htm','National Park Service'],
+  fox:['A red fox can hear a mouse squeak under several feet of snow, then jump up to 16 feet to land on it.','https://www.nps.gov/articles/species-spotlight-red-fox.htm','National Park Service'],
+  parrot:['Hundreds of macaws gather at riverbanks in Peru to eat clay. It may give them the sodium their diet is missing.','https://www.smithsonianmag.com/travel/why-do-hundreds-macaws-gather-these-peruvian-clay-banks-180955719/','Smithsonian Magazine'],
+  frog:['Scientists checked nearly every known kind of amphibian and found that 41% are threatened with extinction.','https://www.npr.org/2023/10/04/1203120401/scientists-looked-at-nearly-every-known-amphibian-type-theyre-not-doing-great','NPR, 2023'],
+  turtle:['Sand decides if a sea turtle is male or female. Eggs above 88.8°F hatch as females, and eggs below 81.9°F hatch as males.','https://oceanservice.noaa.gov/facts/temperature-dependent.html','NOAA'],
+  axolotl:['Axolotls can grow back lost limbs. In the wild they live only in lakes near Mexico City, and they\'re critically endangered.','https://www.nationalgeographic.com/animals/amphibians/facts/axolotl','National Geographic'],
+  mooshroom:['Mooshrooms are made up. A real cow burps out about 220 lbs of methane, a greenhouse gas, every year.','https://www.ucdavis.edu/food/news/making-cattle-more-sustainable','UC Davis'],
+  butterfly:['Monarch butterflies from eastern North America migrate up to 3,000 miles. Their caterpillars can eat only one thing, milkweed.','https://www.fws.gov/species/monarch-danaus-plexippus','U.S. Fish and Wildlife Service'],
+  robin:['Robins pull worms out of lawns, so pesticides can poison them. That makes them a warning sign for pollution.','https://www.allaboutbirds.org/guide/American_Robin/overview','Cornell Lab of Ornithology'],
+  rabbit:['A cottontail nests in a shallow dip in the ground, lined with grass and its own fur.','https://mdc.mo.gov/discover-nature/field-guide/eastern-cottontail-cottontail-rabbit','Missouri Department of Conservation'],
+  squirrel:['Squirrels lose up to 74% of the nuts they bury. Some of those lost acorns grow into oak trees.','https://ssec.si.edu/stemvisions-blog/why-do-squirrels-bury-nuts-and-other-mysteries','Smithsonian'],
+  owl:['Owls fly almost silently. The front edges of their wing feathers have tiny combs that break up the rushing air.','https://www.audubon.org/magazine/silent-flight-of-owls-explained','Audubon'],
+  deer:['Deer grow a new set of antlers every year. Antlers are some of the fastest-growing animal tissue on Earth.','https://www.fws.gov/story/antlers','U.S. Fish and Wildlife Service']
+};
 // The quiz window shows the day's facts, and all of them on request: topic, then text with its source
 const facts = {
   worry:['Youth and the climate', '<strong>Eco-anxiety:</strong> a survey asked people aged 16 to 25 in 10 countries about climate change. 84% were at least moderately worried, and over 45% said it hurt their daily lives (<a href="https://pubmed.ncbi.nlm.nih.gov/34895496/" target="_blank" rel="noopener">The Lancet Planetary Health, 2021</a>).'],
@@ -1655,10 +1684,10 @@ function renderForest() {
     $('field').style.height = shown.length > 3 ? deep + 20 + 'px' : '0';
     $('forestTrees').innerHTML = shown.map(({t, k}) => {
       const back = part(k * .7549 + .1), x = 5 + 90 * part(k * .61803 + .3);
-      return `<div class="${grew && k === S.trees.length - 1 ? 'new' : ''}" title="${trees[t].name} tree #${k + 1}" style="left:${x.toFixed(1)}%;bottom:${Math.round(8 + back * deep)}px;z-index:${100 - Math.round(back * 100)};transform:translateX(-50%) scale(${(1.1 - back * .45 * Math.min(1, deep / 96) - (k % 3) * .06).toFixed(2)})">${trees[t].svg}</div>`;
+      return `<div class="${grew && k === S.trees.length - 1 ? 'new' : ''}" data-sp="${t}" title="${trees[t].name} tree #${k + 1}" style="left:${x.toFixed(1)}%;bottom:${Math.round(8 + back * deep)}px;z-index:${100 - Math.round(back * 100)};transform:translateX(-50%) scale(${(1.1 - back * .45 * Math.min(1, deep / 96) - (k % 3) * .06).toFixed(2)})">${trees[t].svg}</div>`;
     }).join('');
     $('forestPets').innerHTML = ps.slice(-24).map(({p, k}) =>
-      `<div style="left:${petX(k).toFixed(1)}%;bottom:${pets[p].fly ? 64 + k % 3 * 20 : 2 + k % 2 * 4}px">${pets[p].svg}</div>`).join('');
+      `<div data-sp="${p}" title="${pets[p].name}" style="left:${petX(k).toFixed(1)}%;bottom:${pets[p].fly ? 64 + k % 3 * 20 : 2 + k % 2 * 4}px">${pets[p].svg}</div>`).join('');
   }
   const have = forestCounts(), here = wildHere();
   const next = wildlife.filter(a => have[a.of] < a.need).sort((a, b) => (a.need - have[a.of]) - (b.need - have[b.of]))[0];
@@ -1674,9 +1703,10 @@ function renderForest() {
       const x = Array.from({length:101 - 2 * edge}, (_, i) => i + edge).sort((m, n) => room(n) - room(m) || Math.abs(m - a.x) - Math.abs(n - a.x))[0];
       taken.push({x, s:a.s, air}); return x;
     });
-    $('forestWild').innerHTML = here.map((a, i) => `<div title="Wild ${a.name}" style="left:${spots[i]}%;bottom:${a.y > 20 ? Math.round(a.y / 320 * tall) : a.y}px;width:${a.s}px;height:${a.s}px">${a.svg}</div>`).join('');
+    $('forestWild').innerHTML = here.map((a, i) => `<div data-sp="${a.name}" title="Wild ${a.name}" style="left:${spots[i]}%;bottom:${a.y > 20 ? Math.round(a.y / 320 * tall) : a.y}px;width:${a.s}px;height:${a.s}px">${a.svg}</div>`).join('');
   }
-  $('wildRow').innerHTML = wildlife.map(a => `<i${here.includes(a) ? ' class="on"' : ''}>${a.svg}</i>`).join('');
+  redraw($('wildRow'), wildlife.map(a => `<button type="button" data-sp="${a.name}" aria-label="Wild ${a.name}, ${here.includes(a) ? 'lives here' : 'not here yet'}"${here.includes(a) ? ' class="on"' : ''}>${a.svg}</button>`).join(''));
+  $('guideBtn').textContent = `Field guide ${species().filter(x => x.found).length}/${species().length}`;
   $('wildLine').textContent = (here.length ? `Wildlife here: ${wildNames.join(', ')}. ` : '') + (next ? `${next.name === 'owl' ? 'An' : 'A'} ${next.name} moves in ${next.of === 'trees' ? `at ${next.need} trees` : `once you have ${next.need} kinds of trees`} (${have[next.of]} so far).` : 'All 6 wild animals live here.');
   const hidden = ts.length - shown.length;
   box.setAttribute('aria-label', `${b.name}${S.biome === 'meadow' ? ` in ${seasonNow()}` : ''} with ${nTrees(ts.length)} and ${ps.length} pet${ps.length === 1 ? '' : 's'}`);
@@ -1700,6 +1730,33 @@ $('biomeTabs').addEventListener('click', e => {
 });
 $('nativeBtn').onclick = () => { S.nativeOnly = !S.nativeOnly; save(); render(); };
 $('previewBtn').onclick = () => { preview = !preview; toast(preview ? 'Previewing all 4 biomes.' : 'Biomes back to your level.'); render(); };
+
+// Field guide: every species, as a shadow until it's in the forest
+const species = () => {
+  const have = forestCounts(), own = new Set([...S.trees, ...S.pets]);
+  return [...Object.entries(trees).map(([id, x]) => ({id, of:'Trees', name:x.name, svg:x.svg, found:own.has(id), how:`Grow or buy one. It costs ${x.cost} coins in the shop.`})),
+    ...wildlife.map(a => ({id:a.name, of:'Wild animals', name:a.name[0].toUpperCase() + a.name.slice(1), svg:a.svg, found:have[a.of] >= a.need, how:a.of === 'trees' ? `Moves in at ${a.need} trees. You have ${have.trees}.` : `Moves in once you have ${a.need} kinds of trees. You have ${have.kinds}.`})),
+    ...Object.entries(pets).map(([id, x]) => ({id, of:'Pets', name:x.name, svg:x.svg, found:own.has(id), how:`Adopt one for ${x.cost} coins in the shop.`}))];
+};
+let guideAt = null;
+function renderGuide() {
+  const all = species(), x = all.find(s => s.id === guideAt);
+  $('gdCount').textContent = `${all.filter(s => s.found).length} of ${all.length} found`;
+  $('gdList').hidden = !!x; $('gdOne').hidden = !x; $('gdBack').parentElement.hidden = !x;
+  if (!x) {
+    $('gdList').innerHTML = ['Trees', 'Wild animals', 'Pets'].map(of => `<div><h4>${of}</h4><div class="gd-grid">${all.filter(s => s.of === of).map(s =>
+      `<button type="button" data-sp="${s.id}" class="${s.found ? 'on' : ''}"><i>${s.svg}</i><span>${s.found ? s.name : '<span class="sr">Not found yet: ' + s.name + '</span><span aria-hidden="true">?</span>'}</span></button>`).join('')}</div></div>`).join('');
+    return;
+  }
+  const [fact, url, from] = guide[x.id];
+  $('gdOne').className = 'gd-one' + (x.found ? ' on' : '');
+  $('gdOne').innerHTML = `<i>${x.svg}</i><div><h4 id="gdName" tabindex="-1">${x.name}</h4>${x.found ? `<p>${fact.slice(0, -1)} ${cite(url, from)}.</p>` : `<p>Not in your forest yet. ${x.how}</p><p>Find it to read about it.</p>`}</div>`;
+}
+function openGuide(id = null) { guideAt = id; renderGuide(); open('dGuide'); if (id) $('gdName').focus({preventScroll:true}); }
+$('guideBtn').onclick = () => openGuide();
+for (const box of ['forestTrees', 'forestPets', 'forestWild', 'wildRow']) $(box).addEventListener('click', e => { const b = e.target.closest('[data-sp]'); if (b) openGuide(b.dataset.sp); });
+$('gdList').addEventListener('click', e => { const b = e.target.closest('[data-sp]'); if (!b) return; openGuide(b.dataset.sp); $('gdName').scrollIntoView({block:'nearest'}); });
+$('gdBack').onclick = () => { const was = guideAt; guideAt = null; renderGuide(); $('gdList').querySelector(`[data-sp="${was}"]`).focus(); };
 
 // Draws the forest on show as a picture to save or share. There's no name on it.
 async function forestPicture() {

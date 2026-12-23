@@ -359,11 +359,30 @@ textarea{font:inherit;color:inherit;resize:vertical}
 .wild-line{font-size:15px}
 /* who lives here: animals still to come are shadows */
 .wild-row{display:flex;flex-wrap:wrap;gap:8px}
-.wild-row i{width:56px;height:56px;padding:10px;border-radius:16px;background:var(--card);border:2px solid var(--line)}
+.wild-row button{width:56px;height:56px;padding:10px;border-radius:16px;background:var(--card);border:2px solid var(--line)}
+.wild-row button:hover,.gd-grid button:hover{border-color:var(--leaf)}
 .wild-row svg{display:block;width:100%;height:100%}
-.wild-row i:not(.on){border-style:dashed;background:none}
-.wild-row i:not(.on) svg{filter:brightness(0);opacity:.22}
-@media screen and (prefers-color-scheme:dark){.wild-row i:not(.on) svg{filter:brightness(0) invert(1)}}
+.wild-row button:not(.on),.gd-grid button:not(.on){border-style:dashed;background:none}
+.wild-row button:not(.on) svg,.gd-grid button:not(.on) svg,.gd-one:not(.on) svg{filter:brightness(0);opacity:.22}
+@media screen and (prefers-color-scheme:dark){.wild-row button:not(.on) svg,.gd-grid button:not(.on) svg,.gd-one:not(.on) svg{filter:brightness(0) invert(1)}}
+@media (max-width:599px){.head .btns .btn{flex:1 1 auto}}
+.scene [data-sp]{cursor:pointer}
+.scene .pets [data-sp]{pointer-events:auto}
+/* field guide */
+.gd-list{display:grid;gap:24px}
+.gd-list h4{margin:0 0 10px;font-size:17px}
+.gd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.gd-grid button{display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 4px 10px;border:2px solid var(--line);border-radius:16px;background:var(--card);font-size:14px;line-height:17px;font-weight:600}
+.gd-grid button:not(.on){color:var(--muted)}
+.gd-grid i{display:block;width:52px;height:52px}
+.gd-grid svg,.gd-one svg{display:block;width:100%;height:100%}
+.gd-one{display:grid;justify-items:center;gap:16px}
+.gd-one i{display:grid;place-items:center;width:100%;padding:16px;border-radius:20px;background:#d8f0fa}
+.gd-one i svg{width:160px;height:160px}
+@media screen and (prefers-color-scheme:dark){.gd-one i{background:#1c3a57}}
+.gd-one div{width:100%;display:grid;gap:8px}
+.gd-one h4{margin:0;font:800 24px/28px var(--display);outline:none}
+.gd-one a{color:inherit;text-underline-offset:2px}
 .forest-foot{display:flex;justify-content:space-between;gap:4px 24px;flex-wrap:wrap;color:var(--muted);font-size:14px;font-weight:500}
 
 /* games + standings */
@@ -798,7 +817,7 @@ dialog .toasts{top:16px;bottom:auto}
         <h1 id="fH">Your forest</h1>
         <p>Each full tree is planted here. More trees, and more kinds of them, bring in wild animals.<span id="biomeTip"> New biomes open at levels 10, 15 and 20.</span></p>
       </div>
-      <div class="btns"><button class="btn" id="picBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Save picture</button><button class="btn gold" id="shopBtn" type="button">Open shop</button></div>
+      <div class="btns"><button class="btn" id="picBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Save picture</button><button class="btn" id="guideBtn" type="button">Field guide</button><button class="btn gold" id="shopBtn" type="button">Open shop</button></div>
     </div>
     <div class="forest-tools"><div class="tabs" id="biomeTabs" role="tablist" aria-label="Biomes"></div>
       <button class="btn small" id="nativeBtn" type="button" aria-pressed="false">Native only</button>
@@ -815,7 +834,7 @@ dialog .toasts{top:16px;bottom:auto}
         <div class="empty" id="forestEmpty"><span>Reach 100 points to plant your first tree</span></div>
       </div>
     <div class="forest-foot"><span id="forestCount">0 trees · 0 pets</span><span id="forestSpecies"></span></div>
-    <div class="wild-row" id="wildRow" aria-hidden="true"></div>
+    <div class="wild-row" id="wildRow"></div>
     <p class="wild-line" id="wildLine"></p>
   </section>
 
@@ -973,6 +992,16 @@ dialog .toasts{top:16px;bottom:auto}
     </div>
     <div class="shop" id="shopGrid"></div>
   </div>
+</dialog>
+
+<!-- Field guide -->
+<dialog id="dGuide" aria-labelledby="gdT">
+  <div class="dh"><div><h3 id="gdT" tabindex="-1" autofocus>Field guide</h3><p id="gdCount">0 of 26 found</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <div class="gd-list" id="gdList"></div>
+    <div class="gd-one" id="gdOne" hidden></div>
+  </div>
+  <div class="df" hidden><button class="btn" type="button" id="gdBack">All species</button></div>
 </dialog>
 
 <!-- Standings -->
