@@ -368,6 +368,27 @@ textarea{font:inherit;color:inherit;resize:vertical}
 @media (max-width:599px){.head .btns .btn{flex:1 1 auto}}
 .scene [data-sp]{cursor:pointer}
 .scene .pets [data-sp]{pointer-events:auto}
+/* class code and class board */
+.code{display:block;padding:16px;border:2px dashed var(--line);border-radius:16px;background:var(--soft);font:600 18px/28px ui-monospace,Menlo,Consolas,monospace;text-align:center;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.code:empty{display:none}
+.cl-out{display:grid;gap:20px}
+.cl-tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.cl-tot div{display:flex;flex-direction:column-reverse;padding:12px;border-radius:16px;background:var(--soft)}
+.cl-tot dt{color:var(--muted);font-size:14px;line-height:18px}
+.cl-tot dd{margin:0;font:800 24px/30px var(--display)}
+.cl-goal{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;align-items:end}
+.cl-goal>div{display:grid;gap:8px;padding-bottom:4px}
+.cl-goal .learned{height:16px;border-radius:8px}.cl-goal .learned i{border-radius:8px;background:var(--sun)}
+.cl-tab{width:100%;border-collapse:collapse;font-size:15px}
+.cl-tab th{padding:4px 8px;text-align:right;font-size:14px;font-weight:500;color:var(--muted)}
+.cl-tab td{padding:0 8px;height:48px;text-align:right;border-top:2px solid var(--line);font-variant-numeric:tabular-nums}
+.cl-tab th:first-child,.cl-tab td:first-child{padding-left:0;text-align:left;font-weight:600;overflow-wrap:break-word}
+.cl-tab small{display:block;font-weight:400;color:var(--muted);font-size:13px;line-height:16px}
+.cl-tab .old td{color:var(--muted)}
+.cl-tab th:last-child,.cl-tab td:last-child{padding:0;width:44px}
+@media (max-width:480px){.cl-tot{grid-template-columns:repeat(2,minmax(0,1fr))}.cl-goal{grid-template-columns:minmax(0,1fr);gap:12px}.cl-tab th,.cl-tab td{padding-inline:4px}.cl-tab{font-size:14px}}
+@media (max-width:360px){.cl-tab th:nth-child(4),.cl-tab td:nth-child(4){display:none}}
+
 /* field guide */
 .gd-list{display:grid;gap:24px}
 .gd-list h4{margin:0 0 10px;font-size:17px}
@@ -877,7 +898,7 @@ dialog .toasts{top:16px;bottom:auto}
     <div class="head"><div><h1>Your progress</h1></div><div class="btns"><button class="btn" type="button" id="remBtn"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Daily reminder</button><button class="btn" type="button" id="tourBtn">Replay tutorial</button></div></div>
     <div class="cols">
       <section class="panel-card" aria-labelledby="weekT">
-        <div class="head"><div><h2 id="weekT">Your week</h2><p id="weekSum">Points from the last 7 days</p></div><div class="btns"><button class="btn small" type="button" id="spanBtn" hidden>Last 8 weeks</button><button class="btn small" type="button" id="printBtn">Print report</button></div></div>
+        <div class="head"><div><h2 id="weekT">Your week</h2><p id="weekSum">Points from the last 7 days</p></div><div class="btns"><button class="btn small" type="button" id="spanBtn" hidden>Last 8 weeks</button><button class="btn small" type="button" id="codeBtn">Class code</button><button class="btn small" type="button" id="printBtn">Print report</button></div></div>
         <div class="week" id="week" role="group" aria-label="Points each day, last 7 days"></div>
         <p class="week-day" id="weekDay" aria-live="polite"></p>
         <p class="pledge" id="pledge"></p>
@@ -1057,12 +1078,40 @@ dialog .toasts{top:16px;bottom:auto}
       <li>Give each student their own device or browser, because one browser keeps one forest.</li>
       <li>Ask students to use a nickname. No account or email is needed.</li>
       <li>On the first day, each student sets a goal for the week. Then they log habits and take the 5-question quiz each day.</li>
-      <li>At the end of the week, <b>Print report</b> under Your week makes a page to hand in or save as a PDF.</li>
+      <li>At the end of the week, <b>Print report</b> under Your week makes a page to hand in or save as a PDF. For the whole class at once, <b>Class code</b> gives each student a short code to send you, and the class board adds them up.</li>
       <li>Talk about it: which habit was easiest to keep, and which one saved the most?</li></ol></div>
     <div><h4>What's saved</h4><p id="abSaved"></p></div>
     <div><h4>Good to know</h4><p>Habits are logged on trust, and each one counts 3 times a day at most. Savings are estimates. The quiz facts link to their sources.</p></div>
     <p><a href="?example">See a grown forest</a></p>
   </div>
+  <div class="df"><button class="btn" type="button" id="classBtn">Open class board</button></div>
+</dialog>
+
+<!-- Class code, for a student -->
+<dialog id="dCode" aria-labelledby="cdT">
+  <div class="dh"><div><h3 id="cdT" tabindex="-1" autofocus>Class code</h3><p>Send it to your teacher, who can add it to the class board. It makes a new one as you log more.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <label class="f">Name or initials your teacher will know<input id="cdName" maxlength="16" autocomplete="off"></label>
+    <output class="code" id="cdCode" for="cdName"></output>
+    <p class="note" id="cdSays"></p>
+  </div>
+  <div class="df"><button class="btn go" type="button" id="cdCopy">Copy code</button></div>
+</dialog>
+
+<!-- Class board, for a teacher -->
+<dialog id="dClass" class="wide" aria-labelledby="clT">
+  <div class="dh"><div><h3 id="clT" tabindex="-1" autofocus>Class board</h3><p>Paste your students' class codes to see the week together. The board stays in this browser, and nothing is sent anywhere.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <label class="f">Class codes <small>One or many at once. A newer code replaces that student's old one.</small><textarea id="clIn" rows="3" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="ECO-1A2B-3C4D-5E6F-7G8H Maya"></textarea></label>
+    <div class="row"><p class="grow note" id="clMsg" role="status"></p><button class="btn go" type="button" id="clAdd">Add codes</button></div>
+    <div id="clOut" class="cl-out" hidden>
+      <dl class="cl-tot" id="clTot"></dl>
+      <div class="cl-goal"><label class="f">Class goal, in habits a week<input id="clGoal" type="number" inputmode="numeric" min="1" max="9999" placeholder="200"></label><div><div class="learned" aria-hidden="true"><i id="clBar"></i></div><p id="clSays"></p></div></div>
+      <div class="cl-wrap"><table class="cl-tab"><thead><tr><th scope="col">Student</th><th scope="col">Habits</th><th scope="col">Points</th><th scope="col">Streak</th><th scope="col">Trees</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="clRows"></tbody></table></div>
+      <p class="note">Habits and points are from the 7 days before each code was made. Codes rely on trust: the board catches typos, not made-up numbers.</p>
+    </div>
+  </div>
+  <div class="df" id="clFoot" hidden><button class="btn" type="button" id="clClear">Remove everyone</button><button class="btn" type="button" id="clPrint">Print board</button></div>
 </dialog>
 
 <!-- Reminder -->

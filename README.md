@@ -22,6 +22,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - A field guide to all 26 trees, pets and wild animals: each one found opens a real fact with its source
 - Personal bests in every game, and a sourced fact for each
 - A weekly report to print or save as a PDF, and a page for teachers (**About and for teachers** in the footer)
+- A class code with a week's totals, which a student can send to a teacher, and a class board (under **About and for teachers**) that adds the codes up. No accounts, and the board stays in the teacher's browser. Codes catch typos but not made-up numbers.
 - `?example` at the end of the address opens an example forest after 60 days. It never touches the real save.
 - Works offline, can be added to the Home Screen, and progress can be backed up to a file
 - Shared student and school-league standings (needs Firebase, see below)

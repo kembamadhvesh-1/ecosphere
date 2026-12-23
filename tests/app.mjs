@@ -109,6 +109,12 @@ async function born(p, months, now = Date.now()) {
   await p.selectOption('#pMonth', String(d.getMonth() + 1));
   await p.selectOption('#pYear', String(d.getFullYear()));
 }
+// Makes class codes with the app's own code
+function classCode() {
+  const make = new Function(fs.readFileSync(code, 'utf8').match(/const B32[\s\S]*?(?=function readCode)/)[0] + 'return makeCode')();
+  const now = Math.round((new Date(day() + 'T00:00') - new Date(2026, 0, 1)) / 864e5);
+  return (x) => make({ day: now, pts: 100, habits: 10, trees: 3, streak: 2, id: 7, ...x });
+}
 async function pg(state, o = {}) {
   const c = await b.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: o.sw ? 'allow' : 'block', acceptDownloads: true, ...o.ctx });
   const p = await c.newPage();
@@ -727,6 +733,73 @@ const T = {
     ok(!bad, '40 more puzzles can all be solved');
     await p.keyboard.press('Escape');
     ok((await p.locator('[data-game="pipe"] .pay').innerText()) === 'Practice only', 'card says practice');
+  },
+  async classes() {
+    const p = await pg({ lifetime: 400, level: 4, trees: ['oak', 'birch', 'oak'], streak: 3, lastAction: day(), badges: ['first'], log: { [day()]: { pts: 25, h: { recycle: 1, bike: 1 }, n: 'secret note' }, [day(6)]: { pts: 10, h: { recycle: 1 } }, [day(7)]: { pts: 90, h: { bike: 3 } } } });
+    await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await p.click('#codeBtn');
+    ok((await p.isDisabled('#cdCopy')) && (await p.tx('#cdCode')) === '', 'no code without a name');
+    await p.fill('#cdName', '<b>Zoë</b> K');
+    const mine = await p.tx('#cdCode');
+    ok(/^ECO(-[0-9A-HJKMNP-TV-Z]{4}){4} bZoëb K$/.test(mine), 'code ' + mine);
+    ok(/3 habits and 35 points in the last 7 days, a 3-day streak and 3 trees/.test(await p.tx('#cdSays')), 'says what is in it');
+    await p.click('#cdCopy');
+    ok((await p.evaluate(() => navigator.clipboard.readText())) === mine, 'copied');
+    await p.keyboard.press('Escape');
+    const mk = classCode();
+    await p.click('#aboutBtn');
+    await p.click('#classBtn');
+    await p.click('#clAdd');
+    ok(/starts with ECO/.test(await p.tx('#clMsg')), 'nothing pasted');
+    const ana = mk({ id: 1, habits: 12, pts: 140, trees: 4 });
+    const typo = ana.replace(/.$/, (c) => (c === '7' ? '8' : '7'));
+    // as they might arrive: lower case, curly dashes, spaces, O for 0, two on one line, a typo
+    await p.fill('#clIn', `Hi! ${mine}\n${ana.toLowerCase().replace(/-/g, '–')} Ana\n${mk({ id: 2 }).replace(/0/g, 'O')}  Ben ${mk({ id: 3, habits: 1, pts: 5, trees: 0 })} Ben\n${mk({ id: 9, day: 1, habits: 500 })} Old\n${typo} Cy`);
+    await p.click('#clAdd');
+    const msg = await p.tx('#clMsg');
+    ok(/^Added 5\./.test(msg) && msg.includes('typo') && msg.includes('Cy'), msg);
+    ok((await p.inputValue('#clIn')).includes(typo), 'the one with a typo stays in the box');
+    ok((await p.tx('#clTot')).replace(/\s+/g, ' ') === 'students 4 habits this week 26 points this week 280 trees in all 10', 'totals: ' + (await p.tx('#clTot')).replace(/\s+/g, ' '));
+    ok((await p.locator('#clRows tr').count()) === 5 && /not counted/.test(await p.tx('#clRows .old')), 'two Bens are two students, last winter is not counted');
+    await p.fill('#clGoal', '52');
+    ok((await p.tx('#clSays')) === '26 of 52 habits. 26 to go.', 'goal');
+    await p.fill('#clIn', `${mk({ id: 1, habits: 40, pts: 400, trees: 5 })} Ana`);
+    await p.click('#clAdd');
+    ok(/Updated 1/.test(await p.tx('#clMsg')) && (await p.tx('#clSays')) === 'Goal reached: 54 of 52 habits.', 'a new code replaces the old one');
+    await p.click('#clRows [aria-label="Remove Old"]');
+    ok((await p.locator('#clRows tr').count()) === 4, 'removed one');
+    await p.evaluate(() => (window.print = () => (window.printed = document.querySelector('#report').innerText)));
+    await p.click('#clPrint');
+    ok(/4 students, 54 habits/.test(await p.evaluate(() => window.printed)), 'prints');
+    await p.reload();
+    await p.click('#aboutBtn');
+    await p.click('#classBtn');
+    ok((await p.locator('#clRows tr').count()) === 4 && (await p.inputValue('#clGoal')) === '52', 'the board is kept');
+    ok(!/secret|recycle/i.test(await p.evaluate(() => localStorage.getItem('ecosphere.class'))), 'no notes or habits on the board');
+    await p.click('#clClear');
+    ok((await p.locator('#clRows tr').count()) === 4 && (await p.tx('#clClear')) === 'Remove all 4?', 'asks first');
+    await p.click('#clClear');
+    ok(await p.isHidden('#clOut'), 'empty again');
+    // whatever is in there, the board opens
+    await p.keyboard.press('Escape');
+    for (const odd of ['zz', '5', '{"list":[null,{"name":"<img src=x onerror=alert(1)>","pts":"9e99","day":-4}],"goal":"x"}', '{"list":{"a":1}}']) {
+      await p.evaluate((v) => localStorage.setItem('ecosphere.class', v), odd);
+      await p.click('#aboutBtn');
+      await p.click('#classBtn');
+      ok((await p.isVisible('#clT')) && !(await p.locator('#dClass img').count()), 'opens with ' + odd.slice(0, 20));
+      await p.keyboard.press('Escape');
+    }
+    // every number comes back out of a code as it went in
+    const src = fs.readFileSync(code, 'utf8'), read = new Function(src.match(/const B32[\s\S]*?(?=const codeDay)/)[0] + 'return readCode')();
+    let same = true, caught = 0;
+    for (let i = 0; i < 3000; i++) {
+      const x = { day: (i * 37) % 4096, pts: (i * 101) % 8192, habits: (i * 13) % 1024, trees: (i * 7) % 1024, streak: i % 512, id: (i * 911) % 65536 },
+        c = mk(x).slice(4).replace(/-/g, ''), k = i % 16;
+      if (JSON.stringify(Object.entries(read(c)).sort()) !== JSON.stringify(Object.entries(x).sort())) same = false;
+      if (!read(c.slice(0, k) + (c[k] === 'Z' ? 'Y' : 'Z') + c.slice(k + 1))) caught++;
+    }
+    ok(same, '3,000 codes read back the same');
+    ok(caught > 2980, `catches ${caught} of 3,000 single typos`);
   },
   async guide() {
     const src = fs.readFileSync(code, 'utf8'),
@@ -1587,6 +1660,7 @@ const T = {
           '#goalBtn',
           '.habit.add',
           '#remBtn',
+          '#codeBtn',
           '#aboutBtn',
           '#tourBtn',
           '#shopBtn',
@@ -1613,6 +1687,14 @@ const T = {
         await p.click('[data-game=face]');
         await p.locator('#ffDuel button').first().click();
         await run('face-off answer');
+        await p.keyboard.press('Escape');
+        await p.click('#aboutBtn');
+        await p.click('#classBtn');
+        await run('empty class board');
+        const mk = classCode();
+        await p.fill('#clIn', [mk({ id: 1 }) + ' Ana', mk({ id: 2, day: 5 }) + ' Ben'].join('\n'));
+        await p.click('#clAdd');
+        await run('class board');
         await p.keyboard.press('Escape');
         await p.click('#wildRow [data-sp=deer]');
         await run('field guide page');

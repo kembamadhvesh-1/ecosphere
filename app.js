@@ -903,7 +903,7 @@ const FIREBASE_CONFIG = null;
 
 /* ---------- state ---------- */
 const KEY = 'ecosphere.v1';
-const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,rest:null,prev:null,own:[],pins:[],cards:{},biome:'meadow',nativeOnly:false,
+const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,lastAction:null,rest:null,prev:null,own:[],pins:[],cards:{},codeName:'',biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,quizSet:0,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
   goal:null,log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,goals:0,best:0},badges:[],
   age:'',share:false,listed:false,nick:'',name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
@@ -918,6 +918,7 @@ const leagueText = v => String(v).replace(/[^\p{L}\d .&'-]/gu, '').replace(/^[ .
 const AGE = 13;
 const ageOk = (s = S) => s.age === 'ok' || !!s.age && s.age <= dayStr().slice(0, 7);
 const LOG_DAYS = 400, NOTE = 140; // days kept for the calendar, and letters in a day's note
+const codeName = v => String(v).replace(/[^\p{L}\d .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim(); // the name on a class code
 const count = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(Number(v)) || 0));
 const tally = o => o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).slice(0, 60).map(([k, v]) => [k, count(v)])) : {};
 // Reads saved data or a backup file. Anything missing or odd falls back to a safe value.
@@ -931,7 +932,7 @@ function clean(d) {
   for (const k of ['points','lifetime','coins','streak']) s[k] = count(d[k]);
   s.points = Math.min(s.points, 999);
   s.level = Math.max(1, count(d.level, 10000));
-  s.name = str('name', 24); s.title = str('title', 24); s.bio = str('bio', 50); s.avatar = str('avatar', 8);
+  s.name = str('name', 24); s.title = str('title', 24); s.bio = str('bio', 50); s.codeName = codeName(str('codeName', 40)); s.avatar = str('avatar', 8);
   s.id = /^eco-[a-z0-9]{1,12}$/.test(d.id) ? d.id : 'eco-' + Math.random().toString(36).slice(2, 8);
   s.league = oldSampleLeagues.includes(d.league) ? '' : leagueText(str('league', 32));
   s.proofLabel = str('proofLabel', 80); s.proofMeta = str('proofMeta', 80);
@@ -1569,6 +1570,104 @@ $('aboutBtn').onclick = () => {
   open('dAbout');
 };
 $('week').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { weekPick = +b.dataset.d; renderWeek(); } });
+/* ---------- class codes and class board ---------- */
+// A class code is a week's totals in 16 letters and digits: no list of habits, no notes. The last bits are a check that catches typos.
+// The student sends it to the teacher themselves, and the board that reads it saves only to the teacher's browser.
+const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', codeStart = new Date(2026, 0, 1); // no I, L, O or U, which are easy to misread
+const codeParts = [['day', 12], ['pts', 13], ['habits', 10], ['trees', 10], ['streak', 9], ['id', 16]];
+const checkBits = n => { let h = 7n; for (; n; n >>= 8n) h = (h * 31n + (n & 255n)) % 1021n; return h; };
+function makeCode(x) {
+  let n = 0n;
+  for (const [k, bits] of codeParts) n = n << BigInt(bits) | BigInt(Math.min(2 ** bits - 1, Math.max(0, x[k])));
+  n = n << 10n | checkBits(n);
+  return 'ECO-' + Array.from({length:16}, (_, i) => B32[Number(n >> BigInt(75 - i * 5) & 31n)]).join('').match(/.{4}/g).join('-');
+}
+function readCode(text) {
+  let n = 0n;
+  for (const c of text.toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1')) { const v = B32.indexOf(c); if (v < 0) return null; n = n << 5n | BigInt(v); }
+  if ((n & 1023n) !== checkBits(n >>= 10n)) return null;
+  const x = {};
+  for (const [k, bits] of [...codeParts].reverse()) { x[k] = Number(n & (1n << BigInt(bits)) - 1n); n >>= BigInt(bits); }
+  return x;
+}
+const codeDay = n => { const d = new Date(codeStart); d.setDate(d.getDate() + n); return d; };
+const shortId = id => [...id].reduce((h, c) => (h * 33 + c.charCodeAt(0)) % 65521, 5381);
+function drawCode() {
+  const week = lastWeek(), pts = week.reduce((a, x) => a + x.log.pts, 0), habitsN = week.reduce((a, x) => a + sum(x.log.h), 0);
+  const x = {day:dayNum() - dayNum(codeStart), pts, habits:habitsN, trees:S.trees.length, streak:streakNow(), id:shortId(S.id)};
+  $('cdCode').textContent = S.codeName ? `${makeCode(x)} ${S.codeName}` : ''; $('cdCopy').disabled = !S.codeName;
+  $('cdSays').textContent = `It holds this name and your totals: ${nHabits(habitsN)} and ${pts} points in the last 7 days, a ${x.streak}-day streak and ${nTrees(x.trees)}. It doesn't say which habits, and your notes stay here.`;
+}
+$('codeBtn').onclick = () => { $('cdName').value = S.codeName; drawCode(); open('dCode'); };
+$('cdName').oninput = () => { S.codeName = codeName($('cdName').value); drawCode(); save(); };
+$('cdCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('cdCode').textContent); toast('Copied. Paste it in a message to your teacher.'); }
+  catch { getSelection().selectAllChildren($('cdCode')); toast('Your browser blocked copying. The code is selected, so copy it from there.'); }
+};
+
+const CLASS_KEY = 'ecosphere.class';
+let klass = {goal:0, list:[]};
+function loadClass() {
+  try {
+    const d = !example && JSON.parse(localStorage.getItem(CLASS_KEY)) || {};
+    klass = {goal:count(d.goal, 9999), list:(Array.isArray(d.list) ? d.list : []).slice(0, 200).filter(x => x && typeof x.name === 'string')
+      .map(x => ({name:codeName(x.name) || 'No name', ...Object.fromEntries(codeParts.map(([k, bits]) => [k, count(x[k], 2 ** bits - 1)]))}))};
+  } catch { klass = {goal:0, list:[]}; }
+}
+function saveClass() { if (!example) try { localStorage.setItem(CLASS_KEY, JSON.stringify(klass)); } catch { toast('This browser is blocking saving, so the board will be gone when you close the page.'); } }
+// Only codes from the same week as the newest one count, so a late code can't mix two weeks
+const newestCode = () => Math.max(...klass.list.map(x => x.day));
+const counts = x => x.day > newestCode() - 7;
+function classTotals() {
+  const now = klass.list.filter(counts), add = k => now.reduce((a, x) => a + x[k], 0);
+  return {n:now.length, habits:add('habits'), pts:add('pts'), trees:add('trees')};
+}
+const dateOf = x => codeDay(x.day).toLocaleDateString('en-US', {month:'short', day:'numeric'});
+const byName = () => [...klass.list].sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric:true}));
+function renderClass() {
+  const any = klass.list.length > 0, t = classTotals(), num = n => n.toLocaleString('en-US');
+  $('clOut').hidden = $('clFoot').hidden = !any; $('clClear').textContent = 'Remove everyone'; $('clClear').dataset.sure = '';
+  if (!any) return;
+  $('clTot').innerHTML = [[t.n === 1 ? 'student' : 'students', t.n], ['habits this week', t.habits], ['points this week', t.pts], ['trees in all', t.trees]].map(([k, v]) => `<div><dt>${k}</dt><dd>${num(v)}</dd></div>`).join('');
+  if (document.activeElement !== $('clGoal')) $('clGoal').value = klass.goal || '';
+  $('clBar').style.transform = `scaleX(${klass.goal ? Math.min(1, t.habits / klass.goal) : 0})`;
+  $('clSays').textContent = !klass.goal ? 'Pick a number to work toward together.' : t.habits >= klass.goal ? `Goal reached: ${num(t.habits)} of ${num(klass.goal)} habits.` : `${num(t.habits)} of ${num(klass.goal)} habits. ${num(klass.goal - t.habits)} to go.`;
+  $('clRows').innerHTML = byName().map(x => `<tr${counts(x) ? '' : ' class="old"'}><td>${esc(x.name)}<small>${counts(x) ? dateOf(x) : `${dateOf(x)}, not counted`}</small></td><td>${x.habits}</td><td>${num(x.pts)}</td><td>${x.streak}</td><td>${x.trees}</td>
+    <td><button class="x" type="button" data-out="${klass.list.indexOf(x)}" aria-label="Remove ${esc(x.name)}">${ic('x')}</button></td></tr>`).join('');
+}
+$('classBtn').onclick = () => { $('dAbout').close(); loadClass(); $('clMsg').textContent = ''; renderClass(); open('dClass'); };
+$('clAdd').onclick = () => {
+  const dash = '[-\\u2010-\\u2015 ]*', late = dayNum() - dayNum(codeStart) + 1, bad = [];
+  let added = 0, updated = 0, older = 0;
+  for (const part of $('clIn').value.split(/(?=ECO[-\u2010-\u2015])/i).map(x => x.trim()).filter(Boolean)) {
+    const m = part.match(new RegExp(`^ECO${dash}((?:[0-9A-Z]${dash}){16})(.*)`, 'i')), x = m && readCode(m[1].replace(/[^0-9A-Z]/gi, ''));
+    if (!x || x.day > late) { bad.push(part.split('\n')[0].slice(0, 40)); continue; }
+    const name = codeName(m[2]) || 'No name', i = klass.list.findIndex(y => y.id === x.id && y.name.toLowerCase() === name.toLowerCase());
+    if (i < 0) { if (klass.list.length < 200) { klass.list.push({name, ...x}); added++; } }
+    else if (klass.list[i].day > x.day) older++;
+    else { klass.list[i] = {name, ...x}; updated++; }
+  }
+  $('clMsg').textContent = [added && `Added ${added}.`, updated && `Updated ${updated}.`, older && `Skipped ${older} older than the one here.`,
+    bad.length && `${bad.length === 1 ? 'This one has' : `${bad.length} have`} a typo, so check it with the student: ${bad.slice(0, 3).join(', ')}`].filter(Boolean).join(' ') || 'Paste a code that starts with ECO first.';
+  $('clIn').value = bad.join('\n'); saveClass(); renderClass();
+};
+$('clGoal').oninput = () => { klass.goal = count($('clGoal').value, 9999); saveClass(); renderClass(); };
+$('clRows').addEventListener('click', e => {
+  const b = e.target.closest('[data-out]'); if (!b) return;
+  const [x] = klass.list.splice(b.dataset.out, 1); $('clMsg').textContent = `Removed ${x.name}.`; saveClass(); renderClass();
+  ($('clRows').querySelector('[data-out]') || $('clIn')).focus({preventScroll:true});
+});
+$('clClear').onclick = () => {
+  if (!$('clClear').dataset.sure) { $('clClear').dataset.sure = '1'; $('clClear').textContent = `Remove all ${klass.list.length}?`; return; }
+  klass.list = []; saveClass(); renderClass(); $('clMsg').textContent = 'The board is empty.'; $('clIn').focus();
+};
+$('clPrint').onclick = () => {
+  const t = classTotals();
+  $('report').innerHTML = `<h1>EcoSphere class board</h1><p>${t.n} student${t.n === 1 ? '' : 's'}, ${nHabits(t.habits)} and ${t.pts} points this week, ${nTrees(t.trees)} in all${klass.goal ? `<br>Class goal: ${t.habits} of ${klass.goal} habits` : ''}</p>
+    <table><tr><th>Student</th><th>Habits</th><th>Points</th><th>Streak</th><th>Trees</th></tr>${byName().filter(counts).map(x => `<tr><td>${esc(x.name)}</td><td>${x.habits}</td><td>${x.pts}</td><td>${x.streak}</td><td>${x.trees}</td></tr>`).join('')}</table>
+    <p>Habits and points are from the 7 days before each code was made. Habits are logged on trust.</p>`;
+  print();
+};
 /* ---------- calendar and day notes ---------- */
 let calPick = dayStr(), calMonth = null; // the open day, and the first of the month on show (null: the open day's month)
 const monthOf = s => { const d = dayOf(s); d.setDate(1); return d; };
