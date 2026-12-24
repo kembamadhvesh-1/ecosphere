@@ -786,6 +786,24 @@ const T = {
     await p.go('progress');
     ok(/Clean Energy, January 26/.test(await p.tx('#calEco')), 'next one is in the new year');
   },
+  async calm() {
+    const p = await pg({}, { time: new Date(2026, 6, 10, 16) });
+    ok((await p.isHidden('#goalBtn')) && (await p.isVisible('#findBtn')) && (await p.isHidden('#also')), 'one suggestion on the first visit');
+    await p.go('progress');
+    ok((await p.isHidden('#codeBtn')) && (await p.isHidden('#printBtn')), 'nothing to share yet');
+    await p.go('forest');
+    ok(await p.isHidden('#nativeBtn'), 'no filter for an empty forest');
+    await p.click('[data-h="0"]');
+    ok((await p.isVisible('#goalBtn')) && /Daily quiz\s.*\+1 coin.*Photo\s.*\+\d+ pts/s.test(await p.tx('#also')), 'the rest shows up after one habit');
+    await p.click('#alsoPhoto');
+    ok(await p.evaluate(() => document.activeElement.id === 'chBtn'), 'the photo shortcut goes to its card');
+    await p.click('#alsoQuiz');
+    ok(await p.isVisible('#dQuiz'), 'the quiz shortcut opens the quiz');
+    const q = await pg({ lifetime: 600, points: 0, level: 7, quizDate: '2026-07-10', quizScore: 5 }, { time: new Date(2026, 6, 10, 16) });
+    ok(/Quiz done/.test(await q.tx('#also')), 'a finished one is checked off');
+    const r = await pg({ lifetime: 600, level: 7, quizDate: '2026-07-10', quizScore: 5, challengeDate: '2026-07-10' }, { time: new Date(2026, 6, 10, 16) });
+    ok(await r.isHidden('#also'), 'gone when both are done');
+  },
   async notice() {
     const at = { time: new Date(2026, 6, 15, 16) }; // a Wednesday
     const log = {};
@@ -1864,7 +1882,7 @@ const T = {
     await q.click('#bkYes');
     await q.evaluate(() => (window.print = () => 0));
     for (const n of ['forest', 'games', 'progress', 'today']) await q.go(n);
-    await q.click('#printBtn');
+    await q.evaluate(() => document.querySelector('#printBtn').click()); // hidden, because the odd lifetime total became 0
     await q.click('#quizBtn');
     const s = await q.S();
     ok(!(await q.locator('img[src="x"]').count()) && !(await q.evaluate(() => window.HACKED)), 'a booby-trapped backup is shown as plain text');

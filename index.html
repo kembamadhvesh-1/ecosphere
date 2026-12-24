@@ -200,6 +200,7 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .goal{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:2px dashed var(--line);border-radius:18px;background:none;text-align:left;transition:background-color .15s var(--ease)}
 .goal.eco{border:2px solid var(--sun);background:var(--card)}
 .goal.eco a{font-size:13px;padding:12px 0;font-weight:600;color:var(--ink);white-space:nowrap}
+#also .pay{font-size:13px}
 .goals{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 .goal:hover{background:var(--soft)}
 .goal .ic{width:24px;height:24px;color:var(--leaf)}
@@ -856,6 +857,7 @@ dialog .toasts{top:16px;bottom:auto}
         <h2 id="hH">What did you do today?</h2>
         <p id="hSub">Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.</p>
       </div><div class="btns"><button class="btn small" type="button" id="lateBtn" hidden>Log yesterday</button><button class="btn small" type="button" id="editBtn" hidden>Edit list</button></div></div>
+      <div class="btns" id="also" role="group" aria-label="Also today"><button class="btn small" type="button" id="alsoQuiz"></button><button class="btn small" type="button" id="alsoPhoto"></button></div>
       <div class="goal eco" id="ecoDay" hidden></div>
       <div class="goals"><button class="goal" id="goalBtn" type="button"></button>
       <button class="goal" id="findBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span><b>Find habits that fit you</b><small>7 quick questions, then 3 habits to start with</small></span></button></div>

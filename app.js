@@ -1246,6 +1246,7 @@ function checkGoal() {
 }
 function renderGoal() {
   const g = goalNow(), b = $('goalBtn');
+  b.hidden = !g && !S.lifetime; // one suggestion at a time on the first visit
   const until = g && g.end.toLocaleDateString('en-US', {weekday:'long'});
   b.innerHTML = !g ? `${ic('calendar-check')}<span><b>Set a goal for the week</b><small>Pick one habit to work on, for 5 coins</small></span>`
     : `${ic('calendar-check')}<span><b>Goal: ${esc(g.name.toLowerCase())} on ${g.n} days</b><small>${g.done === g.n ? `Goal reached. A new week starts after ${until}` : `${g.done} of ${g.n} so far, through ${until}`}</small></span><span class="dots" aria-hidden="true">${Array.from({length:g.n}, (_, i) => `<i${i < g.done ? ' class="on"' : ''}></i>`).join('')}</span>`;
@@ -1390,6 +1391,9 @@ function render() {
   const qd = S.quizDate === dayStr();
   $('quizBadge').textContent = !qd ? '+1 coin' : S.quizScore === 5 ? '5/5, coin earned' : `${S.quizScore}/5 today`;
   $('quizBadge').className = 'pay' + (!qd || S.quizScore === 5 ? '' : ' plain');
+  // Shortcuts at the top, because the two daily cards come after a long list of habits
+  $('alsoQuiz').innerHTML = `${ic(qd ? 'check' : 'book-open')}${qd ? 'Quiz done' : 'Daily quiz <span class="pay">+1 coin</span>'}`;
+  $('alsoPhoto').innerHTML = `${ic(done ? 'check' : 'camera')}${done ? 'Photo done' : `Photo <span class="pay">+${challenge.pts} pts</span>`}`;
   const again = quizPool.filter(x => S.cards[x.id] && due(x)).length;
   $('pracBtn').textContent = again ? `Practice (${again} due)` : 'Practice';
   // the rest
@@ -1441,7 +1445,8 @@ function renderHabits() {
   $('hH').textContent = editing ? 'Choose your favorites' : late ? 'What did you do yesterday?' : 'What did you do today?';
   $('hSub').textContent = editing ? 'Favorites come first. Pick 3 or more and the rest fold away.'
     : late ? `These count for ${daysAgo(1).toLocaleDateString('en-US', {weekday:'long'})}, and can fix a streak you forgot to log.`
-    : 'Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.';
+    : S.lifetime < 500 ? 'Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.' : 'Tap up to 3 times each.';
+  $('also').hidden = editing || late || !S.lifetime || S.quizDate === dayStr() && S.challengeDate === dayStr();
   $('lateBtn').hidden = editing || !late && !Object.keys(S.log).some(k => k < dayStr());
   $('lateBtn').textContent = late ? 'Back to today' : 'Log yesterday';
   $('editBtn').hidden = late || !S.lifetime; $('editBtn').textContent = editing ? 'Done' : 'Edit list';
@@ -1746,6 +1751,7 @@ function renderWeek() {
   const list = byWeek ? lastWeeks() : lastWeek(), last = list.length - 1, md = d => `${d.getMonth() + 1}/${d.getDate()}`;
   if (weekPick > last) weekPick = last;
   const top = Math.max(50, ...list.map(x => x.log.pts)), total = list.reduce((a, x) => a + x.log.pts, 0), n = list.reduce((a, x) => a + sum(x.log.h), 0), span = byWeek ? '8 weeks' : '7 days';
+  $('codeBtn').hidden = $('printBtn').hidden = !S.lifetime; // nothing to share yet
   $('spanBtn').hidden = !older; $('spanBtn').textContent = byWeek ? 'Last 7 days' : 'Last 8 weeks';
   $('weekT').textContent = byWeek ? 'Your weeks' : 'Your week';
   $('week').setAttribute('aria-label', byWeek ? 'Points each week, last 8 weeks' : 'Points each day, last 7 days');
@@ -2100,6 +2106,7 @@ function renderForest() {
     : 'Reach 100 points to plant your first tree';
   $('forestCount').textContent = `${S.trees.length} tree${S.trees.length === 1 ? '' : 's'} · ${S.pets.length} pet${S.pets.length === 1 ? '' : 's'}${S.nativeOnly ? ' (showing native only)' : ''}${hidden > 0 ? `. Showing the newest ${shown.length} trees` : ''}`;
   $('forestSpecies').textContent = !S.nativeOnly ? '' : `${b.name} natives: ${b.trees.map(t => trees[t].name.toLowerCase()).join(', ')}; ${b.pets.map(p => pets[p].name.toLowerCase()).join(', ')}`;
+  $('nativeBtn').hidden = !S.trees.length && !S.pets.length && !S.nativeOnly;
   $('nativeBtn').setAttribute('aria-pressed', S.nativeOnly);
   $('biomeTip').hidden = $('previewBtn').hidden = S.level >= 20 && !preview; // all 4 are open
   $('previewBtn').setAttribute('aria-pressed', preview);
@@ -2645,6 +2652,8 @@ function openProof() {
   getModel();
 }
 $('chBtn').onclick = openProof;
+$('alsoQuiz').onclick = () => $('quizBtn').click();
+$('alsoPhoto').onclick = () => { $('challenge').scrollIntoView({block:'center', behavior: reduced ? 'auto' : 'smooth'}); $('chBtn').focus({preventScroll:true}); };
 // After a miss, a tap on the photo checks just that spot. Otherwise it opens the photo picker.
 $('prDrop').onclick = e => {
   const img = $('prImg');
