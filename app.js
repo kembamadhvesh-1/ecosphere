@@ -819,7 +819,23 @@ const guide = {
   rabbit:['A cottontail nests in a shallow dip in the ground, lined with grass and fur.','https://mdc.mo.gov/discover-nature/field-guide/eastern-cottontail-cottontail-rabbit','Missouri Department of Conservation'],
   squirrel:['Squirrels lose up to 74% of the nuts they bury. Some of those lost acorns grow into oak trees.','https://ssec.si.edu/stemvisions-blog/why-do-squirrels-bury-nuts-and-other-mysteries','Smithsonian'],
   owl:['Most owls fly almost silently. The front edges of their wing feathers have tiny combs that break up the rushing air.','https://www.audubon.org/magazine/silent-flight-of-owls-explained','Audubon'],
-  deer:['Deer grow a new set of antlers every year. Antlers are some of the fastest-growing animal tissue on Earth.','https://www.fws.gov/story/antlers','U.S. Fish and Wildlife Service']
+  deer:['Deer grow a new set of antlers every year. Antlers are some of the fastest-growing animal tissue on Earth.','https://www.fws.gov/story/antlers','U.S. Fish and Wildlife Service'],
+  moth:['Luna moths don\'t eat as adults, and they live less than 10 days. All the eating is done by the caterpillars, on leaves of birch, walnut and other trees.','https://www.chesapeakebay.net/discover/field-guide/entry/luna-moth','Chesapeake Bay Program'],
+  jay:['Blue jays love acorns. They get credit for helping oak trees spread after the last ice age.','https://www.allaboutbirds.org/guide/Blue_Jay/overview','Cornell Lab of Ornithology'],
+  bluebird:['Other birds, such as starlings, compete for the holes bluebirds nest in. Nest boxes put up by people eased that, and bluebird numbers have been recovering.','https://www.allaboutbirds.org/guide/Eastern_Bluebird/lifehistory','Cornell Lab of Ornithology'],
+  hawk:['Mammals make up most of what a red-tailed hawk eats, such as voles, mice and rabbits.','https://www.allaboutbirds.org/guide/Red-tailed_Hawk/lifehistory','Cornell Lab of Ornithology'],
+  crossbill:['The tips of a crossbill\'s beak cross over each other. It uses them to pry seeds out of cones.','https://www.nps.gov/romo/learn/nature/red_crossbill.htm','National Park Service'],
+  hare:['Snowshoe hares are brown in summer and almost pure white in winter.','https://www.nps.gov/articles/snowshoe-hare.htm','National Park Service'],
+  moose:['Water plants can be as much as half of what a moose eats. They give it the sodium it needs.','https://www.nsf.gov/news/lake-land-land-lakes','U.S. National Science Foundation'],
+  lynx:['In the north, Canada lynx eat almost nothing but snowshoe hares. Their big furry feet let them walk on top of the snow.','https://www.nwf.org/Educational-Resources/Wildlife-Guide/Mammals/Canada-Lynx','National Wildlife Federation'],
+  ant:['In Central America, acacia trees give ants hollow thorns to live in and nectar to drink. In return, the ants bite and sting animals that try to eat the tree.','https://kids.frontiersin.org/articles/10.3389/frym.2022.811444','Frontiers for Young Minds'],
+  toucan:['Toucans eat mostly fruit. The seeds pass through them, which helps replant the forest.','https://animals.sandiegozoo.org/animals/toucan','San Diego Zoo'],
+  sloth:['Algae grow in a sloth\'s fur. It usually climbs down from its tree only about once a week, to poop.','https://nationalzoo.si.edu/animals/news/why-are-sloths-so-slow-and-other-sloth-facts','Smithsonian\'s National Zoo'],
+  harpy:['A harpy eagle\'s back talons are 5 inches long, bigger than a grizzly bear\'s claws. It hunts monkeys and sloths.','https://animals.sandiegozoo.org/node/120','San Diego Zoo'],
+  crab:['Mangrove tree crabs climb up into the branches at high tide. They eat bits of the same trees they live in.','https://ocean.si.edu/node/108187','Smithsonian Ocean'],
+  reeffish:['Mangroves are a nursery for many reef fish. The young ones find refuge in the tangled roots.','https://floridakeys.noaa.gov/plants/mangroves.html','NOAA'],
+  spoonbill:['Scientists think a roseate spoonbill gets its pink color from the crustaceans it eats. In Florida it usually nests in mangroves.','https://nationalzoo.si.edu/animals/roseate-spoonbill','Smithsonian\'s National Zoo'],
+  osprey:['Fish make up 99% of what an osprey eats. It has been seen catching more than 80 kinds.','https://www.allaboutbirds.org/guide/Osprey/lifehistory','Cornell Lab of Ornithology']
 };
 // The quiz window shows the day's facts, and all of them on request: topic, then text with its source
 const facts = {
@@ -944,13 +960,38 @@ const avatarArt = {
 };
 // Wild animals show up on their own as the forest gets bigger and more mixed
 const wildlife = [
-  {name:'butterfly',need:2,of:'kinds',x:33,y:92,s:30,svg:avatarArt['🦋']},
+  {name:'butterfly',need:2,of:'kinds',uses:[['azalea',1,'flowers to visit']],x:33,y:92,s:30,svg:avatarArt['🦋']},
   {name:'robin',need:4,of:'kinds',x:58,y:118,s:32,svg:pixels(['............','....bbbb....','...bbbbbb...','..ybbkbbbb..','.yybbbbbbbb.','...rrrbbbbb.','...rrrrbbbbb','...rrrrbbb.b','....rrrww...','.....www....','.....y.y....','.....y.y....'],{b:'#6d5a4b',k:'#1b1b1b',y:'#e0a030',r:'#e2572b',w:'#f3ead9'})},
   {name:'rabbit',need:10,of:'trees',x:46,y:3,s:36,svg:pixels(['...bb.bb....','...bp.bp....','...bp.bp....','...bbbbb....','..bbkbbbb...','..pbbbbbb...','...bbbbbbbb.','....bbbbbbbw','...bbbbbbbbw','...bbbbbbbb.','..bbb..bbbb.','............'],{b:'#a58a6f',p:'#e8b8a8',k:'#1b1b1b',w:'#fff'})},
-  {name:'squirrel',need:7,of:'kinds',x:71,y:3,s:36,svg:pixels(['........ooo.','..o....ooooo','..oo...oodoo','.oooo..oodoo','okooo...oddo','.oooo...ooo.','..oooo.ooo..','.nowwooooo..','.nowwoooo...','..owwoooo...','..ooooooo...','............'],{o:'#c0672b',d:'#8f4617',k:'#1b1b1b',w:'#f6e3cc',n:'#7a4a22'})},
-  {name:'owl',need:20,of:'trees',x:21,y:104,s:34,svg:pixels(['..b......b..','..bbbbbbbb..','..bwwbbwwb..','..bwkbbkwb..','..bwwyywwb..','..bbbyybbb..','.dbccccccbd.','.dbcbccbcbd.','.dbccccccbd.','..bcbccbcb..','...bbbbbb...','....y..y....'],{b:'#7a5a3c',d:'#5a3f28',w:'#fff4dc',k:'#1b1b1b',y:'#eaa52a',c:'#c9a578'})},
+  {name:'squirrel',need:7,of:'kinds',uses:[['oaks',1,'acorns to bury']],x:71,y:3,s:36,svg:pixels(['........ooo.','..o....ooooo','..oo...oodoo','.oooo..oodoo','okooo...oddo','.oooo...ooo.','..oooo.ooo..','.nowwooooo..','.nowwoooo...','..owwoooo...','..ooooooo...','............'],{o:'#c0672b',d:'#8f4617',k:'#1b1b1b',w:'#f6e3cc',n:'#7a4a22'})},
+  {name:'owl',need:20,of:'trees',top:true,x:21,y:104,s:34,svg:pixels(['..b......b..','..bbbbbbbb..','..bwwbbwwb..','..bwkbbkwb..','..bwwyywwb..','..bbbyybbb..','.dbccccccbd.','.dbcbccbcbd.','.dbccccccbd.','..bcbccbcb..','...bbbbbb...','....y..y....'],{b:'#7a5a3c',d:'#5a3f28',w:'#fff4dc',k:'#1b1b1b',y:'#eaa52a',c:'#c9a578'})},
   {name:'deer',need:40,of:'trees',x:88,y:2,s:52,svg:pixels(['.a.a........','.aaa........','..bb........','bkbbb.......','bbbbb.......','...bb.......','...bbbbbbbw.','...bbwbwbbw.','...bbbbbbbb.','...bbccccbb.','...b.b..b.b.','...b.b..b.b.'],{a:'#8d6e4f',b:'#b5793f',c:'#e8cfa8',k:'#1b1b1b',w:'#f6e8d2'})}
 ];
+// The food web: animals that come because of what a student planted. When everything in `needs` is there, one animal visits on each day
+// a habit is logged. After `stay` visits it moves in for good. `top` marks the hunters, which wait for their prey to move in first.
+const plants = { // what a need calls it, for one and for more, and the trees that count
+  oaks:['oak','oaks',['oak','dark_oak','pale_oak','ancient_oak']], spruces:['spruce','spruces',['spruce','mega_spruce']], any:['tree','trees',Object.keys(trees)],
+  birch:['birch','birches',['birch']], azalea:['azalea','azaleas',['azalea']], acacia:['acacia','acacias',['acacia']], jungle:['jungle tree','jungle trees',['jungle']],
+  mangrove:['mangrove','mangroves',['mangrove']], ancient_oak:['ancient oak','ancient oaks',['ancient_oak']]
+};
+const web = {
+  moth:{name:'Luna moth',biome:'meadow',stay:3,needs:[['birch',2,'leaves for its caterpillars']],s:34,at:'trunk',svg:pixels(['................','.gg..........gg.','gGgg..o..o..ggGg','ggggg.oooo.ggggg','gGrGggowwoggGrGg','ggrgggowwogggrgg','.ggggggwwgggggg.','..gggggwwggggg..','...gGggwwggGg...','...gGrg..grGg...','....ggg..ggg....','....gg....gg....','....gg....gg....','.....g....g.....','.....gg..gg.....','................'],{g:'#a5dc9a',G:'#6fb77a',r:'#a34a72',o:'#b58a4a',w:'#fff8e6'})},
+  jay:{name:'Blue jay',biome:'meadow',stay:3,needs:[['oaks',3,'acorns to eat']],s:36,at:'canopy',svg:pixels(['................','..bb............','..bbb...........','.bbbbb..........','.bwkwb..........','kkwwwb..........','..kkkbbb........','..wwwbbbbb......','..wwwbDbwbb.....','..wwwwbDbwbb....','...wwwwbDbwbbb..','....wwwwbbDbDbDb','......ww..bwbDbw','.....k.k........','.....k.k........','................'],{b:'#3f86d8',D:'#1d4f96',w:'#eef4fb',k:'#1b1b1b'})},
+  bluebird:{name:'Eastern bluebird',biome:'meadow',stay:4,needs:[['birdhouse',1,'a safe hole to nest in']],s:32,at:'canopy',svg:pixels(['................','................','....bbbb........','...bbbbbb.......','...bkbbbb.......','.kkbbbbbbb......','...ooobbbbb.....','...oooobbbbb....','...oooobDbbbb...','...oooobbDbbbb..','....oowwbbDDbbb.','.....wwww..DDDb.','......k.k....DDD','......k.k.......','................','................'],{b:'#3f7fe0',D:'#2456a8',o:'#d9703a',w:'#f7f1e6',k:'#1b1b1b'})},
+  hawk:{name:'Red-tailed hawk',biome:'meadow',stay:5,top:true,needs:[['rabbit',1,'food'],['any',15,'a tall one to nest in']],s:48,at:'top',svg:pixels(['................','....bbbb........','...bbbbbb.......','..bbkbbbb.......','.yyybbbbbb......','.kybbwwbbbb.....','...wwwwbbbbb....','...wbwwbbDbbb...','...wwbwbbbDbbb..','...bwbwwbDbDbb..','...wwwwwbbbDbbb.','....wwwwwbbbbbb.','.....www.rrrrb..','.....y.y..rrrr..','....yy.yy..rrrr.','............rr..'],{b:'#7a5236',D:'#54351f',w:'#f6ead6',r:'#cf5a2c',y:'#eab02f',k:'#1b1b1b'})},
+  crossbill:{name:'Red crossbill',biome:'taiga',stay:3,needs:[['spruces',2,'seeds from their cones']],s:32,at:'canopy',svg:pixels(['................','................','.....rrrr.......','....rrrrrr......','.k..rkrrrr......','.kkkrrrrrrr.....','..kkrrrrrrrr....','.k.rrrrrrrDrr...','...rrrrrrDDDrr..','...rrrrrDDDDDr..','....rrrrrDDDDD..','.....rrrr..DDDD.','......k.k...DD..','......k.k.......','................','................'],{r:'#cf3f33',D:'#5a3a36',k:'#2a2a2a'})},
+  hare:{name:'Snowshoe hare',biome:'taiga',stay:3,needs:[['spruces',4,'a spruce forest to live in']],s:38,at:'ground',svg:pixels(['................','...ww.ww........','...wk.wk........','...ww.ww........','...wp.wp........','...wwwww........','..wwwwwww.......','..wkwwwww.......','.pwwwwwwwwww....','..gwwwwwwwwwgg..','...gwwwgwwwwwgg.','...gwwgwwwgwwwgg','...gwwwwwgwwwwgg','...gg.ggwwwwggg.','..ggg.gggg.gggg.','................'],{w:'#f1f5f8',g:'#b4c4d0',p:'#f0b9b4',k:'#2a2a2a'})},
+  moose:{name:'Moose',biome:'taiga',stay:4,needs:[['pond',1,'water plants to eat'],['birch',2,'twigs to eat in winter']],s:78,at:'ground',svg:pixels(['.a.a......a.a...','.aaaa....aaaa...','..aaaa..aaaa....','....aa..aa......','...bbbbbb.......','..bbkbbbb.......','bbbbbbbbbbb.....','bbbb.bbbbbbbbbb.','.bb..bbbbbbbbbbb','..d..bbbbbbbbbbb','..d..bbbbbbbbbbb','......bbbbbbbbb.','......bbb...bbb.','......ll.l..ll.l','......ll.l..ll.l','......ll.l..ll.l'],{a:'#d8b98a',b:'#5d3f2a',d:'#46301f',l:'#a48a72',k:'#fff'})},
+  lynx:{name:'Canada lynx',biome:'taiga',stay:5,top:true,needs:[['hare',1,'food']],s:56,at:'ground',svg:pixels(['................','.k...k..........','.tk.kt..........','.ttttt..........','.tktktt.........','wtttttww........','wwwnwwwtttttt...','.wwwwwttttsttt..','..wwwtttstttttk.','...wtttttttsttk.','...ttsttsttttt..','...tttttttsttt..','...tt.tt..tttt..','...tt.tt..tt.tt.','..ttt.tt.ttt.tt.','................'],{t:'#b8a48a',s:'#7d6a53',w:'#f3ece0',k:'#1b1b1b',n:'#d98d8d'})},
+  ant:{name:'Acacia ant',biome:'jungle',stay:3,needs:[['acacia',1,'hollow thorns to live in']],s:28,at:'trunk',svg:pixels(['................','.....k..k.......','......kk........','....r.rr.r......','...r.rkrk.r.....','.....rrrr.......','......rr........','..r..rrrr..r....','...rrrrrrrr.....','......rr........','..rrrrrrrrrr....','.r...rrrr...r...','....DDrrDD......','...rDDDDDDr.....','..r.DDDDDD.r....','.....DDDD.......'],{r:'#b3541e',D:'#6e2f12',k:'#2a1408'})},
+  toucan:{name:'Toucan',biome:'jungle',stay:3,needs:[['jungle',2,'fruit to eat, and holes to nest in']],s:44,at:'canopy',svg:pixels(['................','......kkkkk.....','.....kkkkkkk....','.ooookbekkkk....','ooooookkkkkkk...','oygoorwwkkkkk...','yyg...wwwkkkkk..','.k....wwwkkkkk..','......wwwkkkkkk.','......wwkkkkkkk.','.......kkkkkkkk.','........kkkkkkk.','........rr..kkk.','.......b.b...kkk','.......b.b...kkk','..............kk'],{k:'#20242b',o:'#f28c28',y:'#f7c948',g:'#5fae5d',r:'#d3392f',w:'#fff3d6',b:'#4aa3d8',e:'#0b0b0b'})},
+  sloth:{name:'Sloth',biome:'jungle',stay:4,needs:[['jungle',4,'leaves to eat, high off the ground']],s:50,at:'canopy',svg:pixels(['nnnnnnnnnnnnnnnn','NNnNNNnNNNnNNNnN','..kk........kk..','..bb........bb..','..bb........bb..','..bbb......bbb..','...bbbggbbbbb...','..bbbbbbbbgbb...','.fffbbgbbbbbbb..','fffffbbbbgbbbb..','fkffkbbbbbbbbb..','dfnfdbgbbbbgb...','.ffffbbbbbbb....','..ff..bbbbb.....','................','................'],{n:'#8a5a2b',N:'#5f3b1b',b:'#a08a6c',g:'#86a55c',f:'#e9d9bb',d:'#6f5a43',k:'#2b2118'})},
+  harpy:{name:'Harpy eagle',biome:'jungle',stay:5,top:true,needs:[['sloth',1,'food'],['jungle',6,'a giant one to nest in']],s:54,at:'top',svg:pixels(['...g.g.g........','...ggggg........','..gggggg........','..gkgggg........','.kkgggggk.......','.k.kkkkkkk......','...wkkkkkkk.....','...wwkkkkkkk....','...wwwkkgkkkk...','...wwwkkkgkkkk..','...wwwwkkkgkkk..','...wgwgwkkkkkkk.','....yy.yy.gkgkg.','....yy.yy..kgkgk','...yyy.yyy..gkgk','...k.k.k.k...kg.'],{g:'#b9c2cb',k:'#30363d',w:'#f8f8f4',y:'#edb93a'})},
+  crab:{name:'Mangrove tree crab',biome:'coast',stay:3,needs:[['mangrove',1,'leaves to eat and branches to climb']],s:32,at:'trunk',svg:pixels(['................','................','..rr........rr..','.rr.r......r.rr.','.r..r......r..r.','.rrrr.k..k.rrrr.','..rr..k..k..rr..','...rrrrrrrrrr...','...rrDrrrrDrr...','...rrrrDDrrrr...','.r..rrrrrrrr..r.','r.rrrDrrrrDrrr.r','..r.rrrrrrrr.r..','.r.r.r....r.r.r.','...r........r...','................'],{r:'#b8432f',D:'#7c2618',k:'#1b1b1b'})},
+  reeffish:{name:'Reef fish',biome:'coast',stay:3,needs:[['mangrove',2,'roots for young fish to hide in']],s:36,at:'water',svg:pixels(['................','................','.....ddddd......','....dddddddd....','...sssssssss..d.','..sssDssDssss.dd','.skssssssssssddd','.sssDssDssDssdd.','ssssssssssssssd.','.rwwwwwwwwwssdd.','..wwwwwwwwww.ddd','....rr.wwr....dd','.....r...r......','................','................','................'],{s:'#b5838a',D:'#8f5e68',d:'#7a4a55',w:'#f3ddd8',r:'#d0605a',k:'#1b1b1b'})},
+  spoonbill:{name:'Roseate spoonbill',biome:'coast',stay:4,needs:[['mangrove',4,'branches to nest in']],s:48,at:'ground',svg:pixels(['................','....www.........','...wwkww........','..gwwwww........','.gg...ww........','.gg...ww........','ggg...ww..ppp...','gg....wwpppppp..','......wpppppppp.','......pppRRppppp','......ppRRRRpppp','.......pppppppp.','........pppp....','........r..r....','........r..r....','.......rr.rr....'],{w:'#fbeef2',g:'#9aa7a5',p:'#f29ab8',R:'#d9446f',r:'#c23b5e',k:'#a11b33'})},
+  osprey:{name:'Osprey',biome:'coast',stay:5,top:true,needs:[['reeffish',1,'food'],['ancient_oak',1,'a treetop to nest in']],s:48,at:'top',svg:pixels(['................','....wwww........','...wwwwww.......','..wkkkkkkk......','.kwwwwwwbbb.....','.k.wwwwbbbbb....','...wwwwbbbbbb...','...wwwwwbbDbbb..','...wwwwwbbbDbbb.','...wwwwwwbbDbbb.','....wwwwwbbbDbbb','.....wwwwwbbbbbb','......y.y..bDbDb','.....yy.yy..bDbD','....sssssss..bb.','....ssskss......'],{w:'#fbfaf5',b:'#5b4636',D:'#3b2c20',k:'#1f1a17',y:'#cfd8d2',s:'#8fb4c9'})}
+};
 const avatars = Object.keys(avatarArt), avatarNames = ['Sprout','Fox','Bee','Turtle','Butterfly','Sunflower'];
 const face = a => has(avatarArt, a) ? avatarArt[a] : avatarArt['🌱'];
 const oldSampleLeagues = ['Lincoln High Green Team','Room 204 Eco-Warriors','Oakridge STEM Academy','Raleigh Youth Climate Club','Pinecrest Middle Sprouts'];
@@ -963,7 +1004,7 @@ const FIREBASE_CONFIG = null;
 
 /* ---------- state ---------- */
 const KEY = 'ecosphere.v1', COPY = KEY + '.copy', BEFORE = KEY + '.before', DAMAGED = KEY + '.damaged'; // the save, as it was when the app was last opened, as it was before a restore, and one that couldn't be read
-const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,eco:null,lastAction:null,rest:null,backed:null,prev:null,own:[],pins:[],cards:{},codeName:'',extras:{},projects:{},sound:false,shower:5,biome:'meadow',nativeOnly:false,
+const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,eco:null,lastAction:null,rest:null,backed:null,prev:null,own:[],pins:[],cards:{},codeName:'',extras:{},web:{},guest:null,projects:{},sound:false,shower:5,biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,quizSet:0,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
   goal:null,log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,goals:0,best:0},badges:[],
   age:'',share:false,listed:false,nick:'',name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
@@ -1010,6 +1051,8 @@ function clean(d) {
   s.own.filter(o => !o.off).slice(OWN_MAX).forEach(o => { o.off = true; });
   s.pins = Array.isArray(d.pins) ? [...new Set(d.pins)].filter(id => habits.some(h => h[2] === id)) : [];
   s.extras = d.extras && typeof d.extras === 'object' ? Object.fromEntries(Object.keys(extras).filter(id => typeof d.extras[id] === 'boolean').map(id => [id, d.extras[id]])) : {};
+  s.web = d.web && typeof d.web === 'object' ? Object.fromEntries(Object.keys(web).filter(id => has(d.web, id) && count(d.web[id])).map(id => [id, count(d.web[id], web[id].stay)])) : {};
+  s.guest = d.guest && aDay(d.guest.d) && has(web, d.guest.id) ? {d:d.guest.d, id:d.guest.id} : null;
   s.projects = {};
   if (d.projects && typeof d.projects === 'object') for (const [id, p] of Object.entries(projects)) {
     const v = has(d.projects, id) && d.projects[id];
@@ -1047,7 +1090,9 @@ const badges = [
   {id:'goals',name:'Goal getter',icon:'calendar-check',goal:4,desc:'Reach 4 weekly goals',now:() => S.stats.goals},
   {id:'grove',name:'Grove',icon:'tree-pine',goal:10,desc:'Plant 10 trees',now:() => S.trees.length},
   {id:'woodland',name:'Woodland',icon:'trees',goal:50,desc:'Plant 50 trees',now:() => S.trees.length},
-  {id:'wild',name:'Wild neighbors',icon:'paw-print',goal:6,desc:'All 6 wild animals',now:() => wildHere().length},
+  {id:'wild',name:'Wild neighbors',icon:'paw-print',goal:6,desc:'The first 6 wild animals',now:() => wildHere().length},
+  {id:'host',name:'Good host',icon:'paw-print',goal:1,desc:'An animal from the food web moves in',now:() => Object.keys(web).filter(livesHere).length},
+  {id:'web',name:'Web of life',icon:'paw-print',goal:4,desc:'All 4 top hunters move in',now:() => Object.keys(web).filter(id => web[id].top && livesHere(id)).length},
   {id:'species',name:'Botanist',icon:'trees',goal:12,desc:'Plant all 12 kinds',now:() => new Set(S.trees).size},
   {id:'pets',name:'Full burrow',icon:'paw-print',goal:8,desc:'Adopt all 8 pets',now:() => new Set(S.pets).size},
   {id:'quiz',name:'Fact finder',icon:'book-open',goal:5,desc:'Ace 5 daily quizzes',now:() => S.stats.quiz},
@@ -1062,6 +1107,37 @@ const badges = [
 ];
 const forestCounts = () => ({trees:S.trees.length, kinds:new Set(S.trees).size});
 const wildHere = () => { const have = forestCounts(); return wildlife.filter(a => have[a.of] >= a.need); };
+const livesHere = id => has(web, id) ? (S.web[id] || 0) >= web[id].stay : wildHere().some(a => a.name === id);
+// One need, checked: a kind of tree, something from the shop, or another animal
+function need([what, n, why]) {
+  const p = plants[what], e = extras[what], have = p ? S.trees.filter(t => p[2].includes(t)).length : +(e ? has(S.extras, what) : livesHere(what));
+  return {what, n, why, have, ok:have >= n, say:p ? `${n} ${p[n === 1 ? 0 : 1]}` : `a ${nameOf(what).toLowerCase()}`};
+}
+const nameOf = id => has(plants, id) ? id === 'any' ? 'Trees' : plants[id][0][0].toUpperCase() + plants[id][0].slice(1) : has(extras, id) ? extras[id].name : has(web, id) ? web[id].name : id[0].toUpperCase() + id.slice(1);
+const aName = id => { const n = nameOf(id).toLowerCase(); return (/^[aeiou]/.test(n) ? 'an ' : 'a ') + n; };
+const up = s => s[0].toUpperCase() + s.slice(1);
+// Who comes next: an animal of the biome on show if one can, the one with the most visits first, so it soon stays
+function nextGuest() {
+  const can = Object.keys(web).filter(id => S.level >= biomes[web[id].biome].level && !livesHere(id) && web[id].needs.every(x => need(x).ok));
+  return can.sort((a, b) => (web[b].biome === S.biome) - (web[a].biome === S.biome) || (S.web[b] || 0) - (S.web[a] || 0))[0] || null;
+}
+const visitsLeft = id => web[id].stay - (S.web[id] || 0);
+let telling = 0;
+// The first habit of the day brings a visitor. Only real habits do, not games or yesterday's log.
+function visit() {
+  if (S.guest && S.guest.d === dayStr()) return;
+  const id = nextGuest(); if (!id) return;
+  S.guest = {d:dayStr(), id}; S.web[id] = (S.web[id] || 0) + 1;
+  const left = visitsLeft(id), see = {label:'See it', run:() => { S.biome = web[id].biome; webAt = null; save(); render(); location.hash = 'forest'; }};
+  if (!left) S.coins += GUEST_COINS;
+  const day = dayStr(), tell = () => {
+    if (!S.guest || S.guest.id !== id || S.guest.d !== day) return; // taken back
+    if ($('toasts').children.length > 2) return void (telling = setTimeout(tell, 500)); // wait for room
+    toast(left ? `${up(aName(id))} visited your forest` : `The ${nameOf(id).toLowerCase()} moved in: +${GUEST_COINS} coins`, true, see);
+  };
+  clearTimeout(telling); telling = setTimeout(tell, 500);
+}
+const GUEST_COINS = 5;
 function checkBadges() {
   const fresh = badges.filter(b => !S.badges.includes(b.id) && b.now() >= b.goal);
   for (const b of fresh) { S.badges.push(b.id); S.coins += 5; }
@@ -1073,9 +1149,9 @@ const example = new URLSearchParams(location.search).has('example');
 function exampleSave() {
   const kinds = ['oak','birch','oak','sakura','spruce','azalea','dark_oak','birch','jungle','pale_oak'], log = {};
   for (let i = 0; i < 60; i++) log[dayStr(daysAgo(i))] = {pts:55 + i * 37 % 60, h:{recycle:1 + i % 2, bike:1, [['droplet','carrot','glass-water','sprout','lightbulb'][i % 5]]:1}, g:{pipe:1}, x:i % 2 ? ['quiz'] : []};
-  return {points:60, lifetime:4360, level:44, coins:38, streak:23, lastAction:dayStr(), trees:Array.from({length:52}, (_, i) => kinds[i * 7 % 10]), pets:['bee','wolf','fox','parrot'], extras:{pond:true, bench:true, birdhouse:true}, projects:{leaks:{s:[0,1,2,3,4], n:'The upstairs toilet had a slow leak. We changed the flapper.', d:dayStr(daysAgo(9))}, trash:{s:[0,1], n:'', d:null}}, activeTree:'sakura', goal:{h:'bike', n:5, from:dayStr(daysAgo(3))}, title:'Planet Protector',
+  return {points:60, lifetime:4360, level:44, coins:38, streak:23, lastAction:dayStr(), trees:Array.from({length:52}, (_, i) => kinds[i * 7 % 10]), pets:['bee','wolf','fox','parrot'], extras:{pond:true, bench:true, birdhouse:true}, web:{moth:3, jay:3, bluebird:3, crossbill:3, hare:3, moose:4, lynx:2}, guest:{d:dayStr(), id:'bluebird'}, projects:{leaks:{s:[0,1,2,3,4], n:'The upstairs toilet had a slow leak. We changed the flapper.', d:dayStr(daysAgo(9))}, trash:{s:[0,1], n:'', d:null}}, activeTree:'sakura', goal:{h:'bike', n:5, from:dayStr(daysAgo(3))}, title:'Planet Protector',
     cards:Object.fromEntries(quizPool.slice(0, 26).map((x, i) => [x.id, i < 17 ? [2 + i % 3, dayStr(daysAgo(1 + i % 4))] : [i % 2, dayStr(daysAgo(1))]])),
-    name:'Example student', bio:'Bike to school twice a week', log, badges:['first','start','hundred','week','grove','woodland','wild','quiz','arcade','level','proof'],
+    name:'Example student', bio:'Bike to school twice a week', log, badges:['first','start','hundred','week','grove','woodland','wild','host','quiz','arcade','level','proof'],
     stats:{habits:{recycle:88, bike:60, droplet:31, carrot:14, 'glass-water':27, 'shopping-bag':16, 'shower-head':12, sprout:12, lightbulb:12}, games:{recycle:9, vampire:6, pipe:12, solar:7}, quiz:18, proofs:14, best:23, tops:{pipe:214, vampire:27, solar:148}}};
 }
 let stored = null, mended = ''; // the save as this tab last read or wrote it, and what to say if it was damaged
@@ -1180,7 +1256,8 @@ function toast(msg, big = false, action = null) {
   if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; b.onclick = action.run; t.append(b); }
   if ($('toasts').parentNode !== layer()) layer().append($('toasts'));
   $('toasts').append(t);
-  while ($('toasts').children.length > 3) $('toasts').firstElementChild.remove();
+  // 3 at a time; the ones with a button, like Undo, go last
+  while ($('toasts').children.length > 3) { const l = [...$('toasts').children]; (l.slice(0, -1).find(x => !x.querySelector('button')) || l[0]).remove(); }
   setTimeout(() => t.remove(), action ? 6000 : 3200);
   return t;
 }
@@ -1450,8 +1527,8 @@ function usual() {
 }
 // What logging today does for the streak, then what's waiting. Shorter once today is logged, so the line never grows after a tap.
 function whatsNext() {
-  const did = S.lastAction >= dayStr(), n = streakNow() + !did, bonus = n + 7 - n % 7, pays = 'pays 50 points and 5 coins.';
-  return did ? `Your streak is at day ${n}. ${bonus === n + 1 ? `Tomorrow ${pays}` : ecoDay(dayStr(daysAgo(-1))) ? `Tomorrow is an eco day: ${ECO_COINS} extra coins.` : `Day ${bonus} ${pays}`}`
+  const did = S.lastAction >= dayStr(), guest = nextGuest(), n = streakNow() + !did, bonus = n + 7 - n % 7, pays = 'pays 50 points and 5 coins.';
+  return did ? `Your streak is at day ${n}. ${bonus === n + 1 ? `Tomorrow ${pays}` : ecoDay(dayStr(daysAgo(-1))) ? `Tomorrow is an eco day: ${ECO_COINS} extra coins.` : n > 1 && guest && visitsLeft(guest) === 1 ? `Tomorrow ${aName(guest)} can move in.` : `Day ${bonus} ${pays}`}`
     : n === 1 ? `One habit starts a new streak. Day 7 ${pays}`
     : `One habit brings your streak to day ${n}${n % 7 ? `. Day ${bonus}` : ' and'} ${pays}`;
 }
@@ -1565,7 +1642,7 @@ function logHabit([n, p, id], day) {
   if (done >= DAILY_LIMIT) { toast(`${n} counts ${DAILY_LIMIT} times a day.${late ? '' : ' Come back tomorrow.'}`); return false; }
   const before = JSON.stringify(S);
   today(day).h[id] = done + 1; S.stats.habits[id] = (S.stats.habits[id] || 0) + 1;
-  checkGoal(); if (!late) checkEco(id); gain(p, late ? `${n} yesterday` : n, before, day);
+  checkGoal(); if (!late) { checkEco(id); visit(); } gain(p, late ? `${n} yesterday` : n, before, day);
   if (!canPersist) { canPersist = true; navigator.storage?.persist?.().catch(() => {}); }
   return true;
 }
@@ -2132,12 +2209,11 @@ function renderForest() {
     $('forestTrees').innerHTML = shown.map(({t, k}) => {
       const back = part(k * .7549 + .1), x = 5 + 90 * part(k * .61803 + .3);
       return `<div class="${grew && k === S.trees.length - 1 ? 'new' : ''}" data-sp="${t}" title="${trees[t].name} tree #${k + 1}" style="left:${x.toFixed(1)}%;bottom:${Math.round(8 + back * deep)}px;z-index:${100 - Math.round(back * 100)};transform:translateX(-50%) scale(${(1.1 - back * .45 * Math.min(1, deep / 96) - (k % 3) * .06).toFixed(2)})">${trees[t].svg}</div>`;
-    }).join('') + out.map(id => { const e = extras[id]; return `<div class="extra" title="${e.name}" style="width:${Math.round(e.w * (.7 + .3 * wide))}px;left:${e.x}%;bottom:${Math.round(3 + e.back * deep)}px;z-index:${e.back ? 100 - Math.round(e.back * 100) : 101};transform:translateX(-50%)">${e.svg}</div>`; }).join('');
+    }).join('') + out.map(id => { const e = extras[id]; return `<div class="extra" data-ex="${id}" title="${e.name}" style="width:${Math.round(e.w * (.7 + .3 * wide))}px;left:${e.x}%;bottom:${Math.round(3 + e.back * deep)}px;z-index:${e.back ? 100 - Math.round(e.back * 100) : 101};transform:translateX(-50%)">${e.svg}</div>`; }).join('');
     $('forestPets').innerHTML = ps.slice(-24).map(({p, k}) =>
       `<div data-sp="${p}" title="${pets[p].name}" style="left:${petX(k).toFixed(1)}%;bottom:${pets[p].fly ? 64 + k % 3 * 20 : 2 + k % 2 * 4}px">${pets[p].svg}</div>`).join('');
   }
-  const have = forestCounts(), here = wildHere();
-  const next = wildlife.filter(a => have[a.of] < a.need).sort((a, b) => (a.need - have[a.of]) - (b.need - have[b.of]))[0];
+  const here = wildHere();
   const wildSig = here.length + '|' + w + '|' + ps.map(x => x.k) + '|' + out;
   if (wildSig !== wildShown) {
     if (wildShown && here.length > wildShown.split('|')[0]) toast(`A wild ${here.find(a => !wildNames.includes(a.name)).name} moved into your forest`, true);
@@ -2152,10 +2228,9 @@ function renderForest() {
     });
     $('forestWild').innerHTML = here.map((a, i) => `<div data-sp="${a.name}" title="Wild ${a.name}" style="left:${spots[i]}%;bottom:${a.y > 20 ? Math.round(a.y / 320 * tall) : a.y}px;width:${a.s}px;height:${a.s}px">${a.svg}</div>`).join('');
   }
-  redraw($('wildRow'), wildlife.map(a => `<button type="button" data-sp="${a.name}" aria-label="Wild ${a.name}, ${here.includes(a) ? 'lives here' : 'not here yet'}"${here.includes(a) ? ' class="on"' : ''}>${a.svg}</button>`).join(''));
+  drawGuests(deep); renderWeb();
   $('picBtn').hidden = !S.trees.length && !S.pets.length;
   $('guideBtn').textContent = `Field guide ${species().filter(x => x.found).length}/${species().length}`;
-  $('wildLine').textContent = (here.length ? `Wildlife here: ${wildNames.join(', ')}. ` : '') + (next ? `${next.name === 'owl' ? 'An' : 'A'} ${next.name} moves in ${next.of === 'trees' ? `at ${next.need} trees` : `once you have ${next.need} kinds of trees`} (${have[next.of]} so far).` : 'All 6 wild animals live here.');
   const hidden = ts.length - shown.length;
   box.setAttribute('aria-label', `${b.name}${S.biome === 'meadow' ? ` in ${seasonNow()}` : ''} with ${nOf('tree', ts.length)} and ${nOf('pet', ps.length)}`);
   const empty = !ts.length && !ps.length;
@@ -2170,6 +2245,103 @@ function renderForest() {
   $('biomeTip').hidden = $('previewBtn').hidden = S.level >= 20 && !preview; // all 4 are open
   $('previewBtn').setAttribute('aria-pressed', preview);
 }
+// Animals of the food web, each near what it came for: birds in the right tree, a moth on a trunk, fish in the water
+web.hare.svg = seasonNow() === 'winter' ? web.hare.svg : web.hare.svg.replace(/#f1f5f8/g, '#a9825c').replace(/#b4c4d0/g, '#8a6644'); // brown outside winter, like the real one
+let guestSig = '';
+function drawGuests(deep) {
+  const box = $('scene').getBoundingClientRect(), w = box.width, today = S.guest && S.guest.d === dayStr() ? S.guest.id : '';
+  if (!w) return; // the page is hidden. It's drawn again when it opens.
+  const here = Object.keys(web).filter(id => web[id].biome === S.biome && (livesHere(id) || id === today));
+  const sig = [S.biome, here, today, w, S.trees.length, S.pets.length, S.nativeOnly, Object.keys(extras).filter(id => S.extras[id])].join('|');
+  if (sig === guestSig) return;
+  guestSig = sig;
+  const at = e => { const q = e.getBoundingClientRect(); return {l:q.left - box.left, t:q.top - box.top, w:q.width, h:q.height, z:+e.style.zIndex || 0, sp:e.dataset.sp}; };
+  const standing = [...$('forestTrees').querySelectorAll('[data-sp]')].map(at).sort((a, b) => b.z - a.z);
+  const taken = [...$('forestPets').children, ...$('forestWild').children, ...$('forestTrees').querySelectorAll('.extra')].map(at).filter(q => q.w < 120);
+  const over = (a, b) => Math.max(0, Math.min(a.l + a.w, b.l + b.w) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.t + a.h, b.t + b.h) - Math.max(a.t, b.t));
+  const size = Math.min(1, .75 + w / 3200);
+  $('forestGuests').innerHTML = here.map((id, i) => {
+    const x = web[id], s = Math.round(x.s * size), kinds = x.needs.flatMap(([what]) => has(plants, what) ? plants[what][2] : []), house = $('forestTrees').querySelector('[data-ex=birdhouse]');
+    // How far down the tree the animal's middle goes
+    const down = {canopy:.34, top:.16, trunk:.74}[x.at], mine = standing.filter(t => kinds.includes(t.sp));
+    let spots = down === undefined ? [] : (mine.length ? mine : standing).map(t => ({l:t.l + t.w / 2 - s / 2, t:t.t + t.h * down - s / 2, z:t.z}));
+    if (id === 'bluebird' && house) { const q = at(house); spots = [{l:q.l + q.w / 2 - s / 2, t:q.t - s + 6}]; }
+    if (!spots.length) for (const foot of x.at === 'water' ? [-2] : [3, 12 + deep * .35]) for (let l = 4; l < w - s - 4; l += 8) spots.push({l, t:box.height - s - foot, z:foot > 8 ? 100 - (foot - 8) / deep * 100 : 101});
+    spots = spots.filter(q => q.l >= 0 && q.l + s <= w).map(q => ({...q, t:Math.max(2, q.t), w:s, h:s}));
+    const hides = q => q.z === undefined ? 0 : standing.filter(t => t.z > q.z && over({l:t.l + t.w * .15, t:t.t + t.h * .08, w:t.w * .7, h:t.h * .6}, q) > s * s * .3).length;
+    const spot = spots.map(q => [q, taken.reduce((n, o) => n + over(q, o) * 3, 0) + hides(q) * s * s * .6 + Math.abs(q.l / w - (i * .618 + .3) % 1)]).sort((a, b) => a[1] - b[1])[0]?.[0] || {l:w / 2 - s / 2, t:box.height - s - 3, w:s, h:s};
+    taken.push(spot);
+    return `<div data-sp="${id}" class="at-${x.at}${id === today && !livesHere(id) ? ' guest' : ''}" title="${x.name}${livesHere(id) ? '' : ', visiting today'}" style="left:${(spot.l + s / 2).toFixed(1)}px;top:${spot.t.toFixed(1)}px;width:${s}px;height:${s}px">${x.svg}</div>`;
+  }).join('');
+}
+
+// The food web under the forest: hunters on top, then the other animals, then what they need. Tapping one shows what it's tied to.
+let webAt = null, webBiome = '';
+const wildOf = id => wildlife.find(a => a.name === id);
+const tiesOf = id => has(web, id) ? web[id].needs : wildOf(id)?.uses || []; // what an animal needs or uses
+const usersOf = id => [...Object.keys(web), ...wildlife.map(a => a.name)].filter(x => tiesOf(x).some(n => n[0] === id));
+const homeOf = id => has(web, id) ? web[id].biome : 'meadow';
+function renderWeb() {
+  const b = S.biome, short = biomes[b].short.toLowerCase(), today = S.guest && S.guest.d === dayStr() ? S.guest.id : null, next = nextGuest();
+  const all = [...Object.keys(web), ...wildlife.map(a => a.name)].filter(id => homeOf(id) === b), isTop = id => !!(has(web, id) ? web[id].top : wildOf(id).top);
+  const low = [...new Set(all.flatMap(id => tiesOf(id).map(n => n[0])))].filter(k => !has(web, k) && !wildOf(k));
+  if (webBiome !== b || !webAt) { webBiome = b; webAt = [today, next].find(id => id && homeOf(id) === b) || all.find(id => !livesHere(id)) || all[0]; }
+  $('webSum').textContent = `${all.filter(livesHere).length} of ${all.length} animals live ${b === 'coast' ? 'on' : 'in'} the ${short}`;
+  const locked = S.level < biomes[b].level;
+  $('webNews').textContent = today ? `${up(aName(today))} visited ${homeOf(today) === b ? 'today' : `the ${biomes[homeOf(today)].short.toLowerCase()} today`}${visitsLeft(today) ? `. ${up(nOf('more visit', visitsLeft(today)))} and it stays.` : ' and moved in.'}`
+    : locked ? `Animals come to the ${short} from level ${biomes[b].level}.`
+    : next ? `Log a habit today and ${S.web[next] ? `the ${nameOf(next).toLowerCase()} comes back` : `${aName(next)} comes to visit`}.`
+    : 'Nobody new is on the way yet. Tap an animal to see what it needs.';
+  const node = id => {
+    const low = !has(web, id) && !wildOf(id), n = low ? need([id, 1]).have : 0, on = low ? n > 0 : livesHere(id), v = has(web, id) && !on ? S.web[id] || 0 : 0;
+    const art = low ? has(extras, id) ? extras[id].svg : id === 'any' ? ic('trees') : trees[plants[id][2][0]].svg : (web[id] || wildOf(id)).svg;
+    const what = low ? has(extras, id) ? on ? 'in your forest' : 'not in your forest yet' : `you have ${n}` : on ? 'lives here' : v ? `visited ${v} of ${web[id].stay} times` : 'not here yet';
+    return `<button type="button" data-web="${id}" aria-pressed="${id === webAt}" aria-label="${nameOf(id)}, ${what}" class="${on ? 'on' : v ? 'part' : ''}${low ? ' low' : ''}">${art}${low && !has(extras, id) ? `<i>${n}</i>` : v ? `<i>${v}/${web[id].stay}</i>` : ''}</button>`;
+  };
+  redraw($('webMap'), [['Hunters', all.filter(isTop)], ['Other animals', all.filter(id => !isTop(id))], ['What they need', low]].filter(x => x[1].length)
+    .map(([name, ids]) => `<div role="group" aria-label="${name}"><h3>${name}</h3><div class="web-row">${ids.map(node).join('')}</div></div>`).join('') + '<svg class="web-lines" aria-hidden="true"></svg>');
+  drawWebOne(); drawLines();
+}
+const tick = ok => `<span class="dot${ok ? ' ok' : ''}">${ok ? ic('check') : ''}</span>`;
+function drawWebOne() {
+  const id = webAt, a = web[id], old = wildOf(id), name = nameOf(id), here = (a || old) && livesHere(id), v = a ? S.web[id] || 0 : 0, users = usersOf(id);
+  let text = '', list = [], btn = '';
+  if (a) {
+    const ns = a.needs.map(need), open = S.level >= biomes[a.biome].level, short = ns.find(n => !n.ok);
+    text = here ? 'It lives here now.' : v ? `It visited ${v === 1 ? 'once' : v === 2 ? 'twice' : v + ' times'}. After ${a.stay} visits it stays.` : !short && open ? `It can visit on a day you log a habit. After ${a.stay} visits it stays.` : 'Not here yet. It needs:';
+    list = ns.map(n => `<li>${tick(n.ok)}<span><b>${up(n.say)}</b>, for ${n.why}${!n.ok && has(plants, n.what) ? `. You have ${n.have}.` : ''}</span></li>`);
+    if (short && has(plants, short.what)) { const t = plants[short.what][2].find(t => t === 'oak' || S.trees.includes(t)); btn = t === S.activeTree ? '' : t ? `<button class="btn small" type="button" data-webgrow="${t}">Grow ${trees[t].name.toLowerCase()} next</button>` : '<button class="btn small" type="button" data-webshop="trees">Find it in the shop</button>'; }
+    else if (short && has(extras, short.what)) btn = '<button class="btn small" type="button" data-webshop="extras">Find it in the shop</button>';
+  } else if (old) {
+    const have = forestCounts()[old.of];
+    text = here ? 'It lives here now.' : `Moves in ${old.of === 'trees' ? `at ${old.need} trees` : `once you have ${old.need} kinds of trees`}. You have ${have}.`;
+    list = tiesOf(id).map(([k, , why]) => `<li>${tick(need([k, 1]).ok)}<span><b>${nameOf(k)}</b>, for ${why}</span></li>`);
+  } else {
+    const n = need([id, 1]).have;
+    text = has(extras, id) ? n ? 'It\'s in your forest.' : 'Not in your forest yet.' : `You have ${n}.` + (plants[id][2].length > 1 ? ` ${id === 'any' ? 'Every kind counts' : `Counts ${plants[id][2].map(t => trees[t].name.toLowerCase()).join(', ')}`}.` : '');
+    if (has(extras, id) && !n) btn = '<button class="btn small" type="button" data-webshop="extras">Find it in the shop</button>';
+  }
+  for (const u of users) { const [, , why] = tiesOf(u).find(n => n[0] === id); list.push(`<li><span class="dot">${ic('paw-print')}</span><span><b>${nameOf(u)}</b>: ${a || old ? 'hunts it' : why}</span></li>`); }
+  const fact = here && guide[id];
+  redraw($('webOne'), `<h3>${name}</h3><p>${text}</p>${list.length ? `<ul>${list.join('')}</ul>` : ''}${fact ? `<p>${fact[0].slice(0, -1)} ${cite(fact[1], fact[2])}.</p>` : ''}${btn}`);
+}
+// Lines from the chosen one to everything it's tied to: solid once there's enough of it, dashed until then
+function drawLines() {
+  const map = $('webMap'), svg = map.querySelector('.web-lines'), box = map.getBoundingClientRect(), of = id => map.querySelector(`[data-web="${id}"]`), from = of(webAt);
+  if (!svg || !from || !box.width) return;
+  const mid = e => { const q = e.getBoundingClientRect(); return [q.left - box.left + q.width / 2, q.top - box.top + q.height / 2]; };
+  const ties = [...tiesOf(webAt).map(n => n[0]), ...usersOf(webAt)].filter(of), [x, y] = mid(from);
+  const there = id => { const n = tiesOf(webAt).find(n => n[0] === id); return n ? need([id, n[1] || 1]).ok : livesHere(id) || S.web[id] > 0; };
+  map.querySelectorAll('[data-web]').forEach(e => e.classList.toggle('tied', ties.includes(e.dataset.web)));
+  svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+  svg.innerHTML = ties.map(id => { const [u, v] = mid(of(id)), m = (y + v) / 2; return `<path d="M${x},${y}C${x},${m} ${u},${m} ${u},${v}"${there(id) ? '' : ' class="off"'}/>`; }).join('');
+}
+$('webMap').addEventListener('click', e => { const b = e.target.closest('[data-web]'); if (!b) return; webAt = b.dataset.web; renderWeb(); });
+$('webOne').addEventListener('click', e => {
+  const g = e.target.closest('[data-webgrow]'), t = e.target.closest('[data-webshop]');
+  if (g) { S.activeTree = g.dataset.webgrow; save(); render(); toast(`Now growing: ${trees[S.activeTree].name.toLowerCase()} tree`); }
+  if (t) openShop(t.dataset.webshop);
+});
 addEventListener('resize', () => renderForest());
 $('biomeTabs').addEventListener('click', e => {
   const b = e.target.closest('[data-biome]'); if (!b) return;
@@ -2185,6 +2357,7 @@ const species = () => {
   const have = forestCounts(), own = new Set([...S.trees, ...S.pets]);
   return [...Object.entries(trees).map(([id, x]) => ({id, of:'Trees', name:x.name, svg:x.svg, found:own.has(id), how:`Grow or buy one. It costs ${x.cost} coins in the shop.`})),
     ...wildlife.map(a => ({id:a.name, of:'Wild animals', name:a.name[0].toUpperCase() + a.name.slice(1), svg:a.svg, found:have[a.of] >= a.need, how:a.of === 'trees' ? `Moves in at ${a.need} trees. You have ${have.trees}.` : `Moves in once you have ${a.need} kinds of trees. You have ${have.kinds}.`})),
+    ...Object.entries(web).map(([id, x]) => ({id, of:'Wild animals', name:x.name, svg:x.svg, found:!!S.web[id], how:`It comes to the ${biomes[x.biome].short.toLowerCase()} once there's ${x.needs.map(n => need(n).say).join(' and ')}.`})),
     ...Object.entries(pets).map(([id, x]) => ({id, of:'Pets', name:x.name, svg:x.svg, found:own.has(id), how:`Adopt one for ${x.cost} coins in the shop.`}))];
 };
 let guideAt = null;
@@ -2203,7 +2376,7 @@ function renderGuide() {
 }
 function openGuide(id = null) { guideAt = id; renderGuide(); open('dGuide'); if (id) $('gdName').focus({preventScroll:true}); }
 $('guideBtn').onclick = () => openGuide();
-for (const box of ['forestTrees', 'forestPets', 'forestWild', 'wildRow']) $(box).addEventListener('click', e => { const b = e.target.closest('[data-sp]'); if (b) openGuide(b.dataset.sp); });
+for (const box of ['forestTrees', 'forestPets', 'forestWild', 'forestGuests']) $(box).addEventListener('click', e => { const b = e.target.closest('[data-sp]'); if (b) openGuide(b.dataset.sp); });
 $('gdList').addEventListener('click', e => { const b = e.target.closest('[data-sp]'); if (!b) return; openGuide(b.dataset.sp); $('gdName').scrollIntoView({block:'nearest'}); });
 $('gdBack').onclick = () => { const was = guideAt; guideAt = null; renderGuide(); $('gdList').querySelector(`[data-sp="${was}"]`).focus(); };
 
@@ -2220,7 +2393,7 @@ async function forestPicture() {
   out.push(`<rect y="${g.y}" width="${s.width}" height="${g.h}" fill="${css(one('.gr'))}"/>`);
   oval(at(one('.sun')), css(one('.sun')));
   const front = [...$('forestTrees').children].sort((a, b) => a.style.zIndex - b.style.zIndex);
-  for (const e of [...$('forestBits').children, ...front, ...$('forestPets').children, ...$('forestWild').children]) {
+  for (const e of [...$('forestBits').children, ...front, ...$('forestPets').children, ...$('forestWild').children, ...$('forestGuests').children]) {
     const r = at(e); out.push(e.innerHTML.replace('<svg', `<svg x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"`));
   }
   out.push(`<rect width="${s.width}" height="${s.height}" fill="${css(box, 'backgroundColor', '::after')}"/>`);
@@ -2305,7 +2478,7 @@ function renderShop() {
   document.querySelectorAll('[data-shop]').forEach(b => b.setAttribute('aria-selected', b.dataset.shop === shopTab));
   if (shopTab === 'extras') return redraw($('shopGrid'), Object.entries(extras).map(([id, x]) => {
     const mine = has(S.extras, id), on = S.extras[id];
-    return `<div class="item${on ? ' on' : ''}"><div class="pic">${x.svg}</div><b>${x.name}</b><small>${x.desc}</small><small>${mine ? `<strong>${on ? 'In your forest' : 'Put away'}</strong>` : ''}</small>
+    return `<div class="item${on ? ' on' : ''}"><div class="pic">${x.svg}</div><b>${x.name}</b><small>${x.desc}${Object.keys(web).filter(k => !livesHere(k) && web[k].needs.some(n => n[0] === id)).map(k => `<br>Helps bring: ${web[k].name.toLowerCase()}`).join('')}</small><small>${mine ? `<strong>${on ? 'In your forest' : 'Put away'}</strong>` : ''}</small>
       ${mine ? `<button class="btn small" type="button" data-show="${id}" aria-label="${on ? 'Put away' : 'Put back'}: ${x.name.toLowerCase()}">${on ? 'Put away' : 'Put back'}</button>` : `<button class="btn small" type="button" data-buy="${id}" aria-label="Buy ${x.cost} coins, ${x.name.toLowerCase()}" ${S.coins < x.cost ? 'disabled' : ''}>Buy <span class="coin"></span>${x.cost}</button>`}</div>`;
   }).join(''));
   const list = shopTab === 'pets' ? pets : trees;
@@ -2313,9 +2486,10 @@ function renderShop() {
     const owned = shopTab === 'pets' ? S.pets.filter(p => p === id).length : S.trees.filter(t => t === id).length;
     const on = shopTab === 'trees' ? S.activeTree === id : owned > 0;
     const home = shopTab === 'pets' ? x.home : biomes[Object.keys(biomes).find(k => biomes[k].trees.includes(id))].short + ' biome';
+    const brings = shopTab === 'trees' ? Object.keys(web).filter(k => !livesHere(k) && web[k].needs.some(([what]) => what !== 'any' && has(plants, what) && plants[what][2].includes(id))).map(k => web[k].name.toLowerCase()) : [];
     const tag = shopTab === 'trees' && on ? 'Growing now' : owned ? `Owned ×${owned}` : '';
     return `<div class="item${on ? ' on' : ''}"><div class="pic">${x.svg}</div>
-      <b>${shopTab === 'pets' ? x.name : x.name + ' tree'}</b><small>${shopTab === 'pets' ? 'Lives in ' + x.home.toLowerCase() : x.desc + '<br>' + home}</small>
+      <b>${shopTab === 'pets' ? x.name : x.name + ' tree'}</b><small>${shopTab === 'pets' ? 'Lives in ' + x.home.toLowerCase() : x.desc + '<br>' + home}${brings.length ? '<br>Helps bring: ' + brings.join(', ') : ''}</small>
       <small>${[treePay(x.cost) > coinRate() ? `Raises full-tree pay to ${treePay(x.cost)} coins` : '', tag && `<strong>${tag}</strong>`].filter(Boolean).join(' · ')}</small>
       <button class="btn small" type="button" data-buy="${id}" aria-label="${shopTab === 'pets' ? 'Adopt' : 'Buy'} ${x.cost} coins, ${x.name.toLowerCase()}${shopTab === 'pets' ? '' : ' tree'}" ${S.coins < x.cost ? 'disabled' : ''}>${shopTab === 'pets' ? 'Adopt' : 'Buy'} <span class="coin"></span>${x.cost}</button>${shopTab === 'trees' && !on && (owned || id === 'oak') ? `<button class="btn small" type="button" data-grow="${id}" aria-label="Grow this next: ${x.name.toLowerCase()} tree">Grow this next</button>` : ''}</div>`;
   }).join(''));
