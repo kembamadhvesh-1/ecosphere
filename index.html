@@ -370,7 +370,7 @@ textarea{font:inherit;color:inherit;resize:vertical}
 .scene .trees .new svg{transform-origin:50% 92%;animation:grow .6s var(--ease)}
 .scene .pets div{position:absolute;width:44px;height:44px;transform:translateX(-50%)}
 .scene svg{width:100%;height:100%;display:block}
-.scene .empty{position:absolute;inset:80px 24px auto;text-align:center;font-weight:500;color:var(--ink);z-index:2}
+.scene .empty{position:absolute;inset:104px 24px auto;text-align:center;font-weight:500;color:var(--ink);z-index:2}
 .wild-line{font-size:15px}
 /* who lives here: animals still to come are shadows */
 .wild-row{display:flex;flex-wrap:wrap;gap:8px}
@@ -432,7 +432,10 @@ textarea{font:inherit;color:inherit;resize:vertical}
 .gd-one div{width:100%;display:grid;gap:8px}
 .gd-one h4{margin:0;font:800 24px/28px var(--display);outline:none}
 .gd-one a{color:inherit;text-underline-offset:2px}
-.forest-foot{display:flex;justify-content:space-between;gap:4px 24px;flex-wrap:wrap;color:var(--muted);font-size:14px;font-weight:500}
+.forest-foot{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;color:var(--muted);font-size:14px;font-weight:500}
+#forestCount{flex:1 1 180px}
+#forestSpecies{order:1;flex:1 0 100%}
+#forestSpecies:empty{display:none}
 
 /* games + standings */
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
@@ -904,10 +907,9 @@ dialog .toasts{top:16px;bottom:auto}
         <h1 id="fH">Your forest</h1>
         <p>Each full tree is planted here. More trees, and more kinds of them, bring in wild animals.<span id="biomeTip"> New biomes open at levels 10, 15 and 20.</span></p>
       </div>
-      <div class="btns"><button class="btn" id="picBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Save picture</button><button class="btn" id="guideBtn" type="button">Field guide</button><button class="btn gold" id="shopBtn" type="button">Open shop</button></div>
+      <div class="btns"><button class="btn" id="guideBtn" type="button">Field guide</button><button class="btn gold" id="shopBtn" type="button">Open shop</button></div>
     </div>
     <div class="forest-tools"><div class="tabs" id="biomeTabs" role="tablist" aria-label="Biomes"></div>
-      <button class="btn small" id="nativeBtn" type="button" aria-pressed="false">Native only</button>
       <button class="btn small" id="previewBtn" type="button" aria-pressed="false">Preview all</button>
     </div>
       <div class="scene" id="scene" data-b="meadow" role="img">
@@ -920,7 +922,7 @@ dialog .toasts{top:16px;bottom:auto}
         <div class="pets" id="forestPets"></div><div class="pets" id="forestWild"></div>
         <div class="empty" id="forestEmpty"><span>Reach 100 points to plant your first tree</span></div>
       </div>
-    <div class="forest-foot"><span id="forestCount">0 trees · 0 pets</span><span id="forestSpecies"></span></div>
+    <div class="forest-foot"><span id="forestCount">0 trees · 0 pets</span><span id="forestSpecies"></span><div class="btns"><button class="btn small" id="nativeBtn" type="button" aria-pressed="false">Native only</button><button class="btn small" id="picBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Save picture</button></div></div>
     <div class="wild-row" id="wildRow"></div>
     <p class="wild-line" id="wildLine"></p>
   </section>
