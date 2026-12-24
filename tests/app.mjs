@@ -201,6 +201,17 @@ const T = {
     s = await p.S();
     ok(s.own.length === 4 && s.own[0].id === id && !s.own[0].off, 'adding it again picks up its history');
   },
+  async ownmany() {
+    // Only 24 are remembered, and one still in use is never the one that goes
+    const own = Array.from({ length: 24 }, (_, i) => ({ id: 'own-x' + i, name: 'Habit ' + i, kind: 'waste', off: i > 0 }));
+    const p = await pg({ lifetime: 100, badges: ['first'], own, goal: { h: 'own-x0', n: 3, from: day() }, stats: { habits: Object.fromEntries(own.map((o) => [o.id, 1])) } });
+    await p.click('.habit.add');
+    await p.fill('#oName', 'Fed birds');
+    await p.click('#oSave');
+    const s = await p.S();
+    ok(s.own.length <= 24 && s.own.some((o) => o.id === 'own-x0') && !s.own.some((o) => o.id === 'own-x1') && s.own.at(-1).name === 'Fed birds', 'the oldest removed one makes room');
+    ok(/habit 0 on 3 days/.test(await p.tx('#goalBtn')), 'and the goal still works');
+  },
   async favorites() {
     const p = await pg({ lifetime: 100, badges: ['first'], log: { [day(2)]: { pts: 10, h: { recycle: 1 } } } });
     const shown = () => p.locator('#habits .habit:visible').count();
@@ -268,7 +279,7 @@ const T = {
     await p.click('#lateBtn');
     await p.click('[data-h="0"]');
     s = await p.S();
-    ok(s.streak === 22 && s.rest === null && s.lifetime === paid + 10 + 50, 'logging it later counts it and frees the rest day');
+    ok(s.streak === 22 && s.rest === null && s.lifetime === paid + 10, 'logging it later counts it, frees the rest day and pays the same bonus only once');
   },
   async level() {
     const p = await pg({
@@ -801,8 +812,14 @@ const T = {
     ok((await p.isHidden('#codeBtn')) && (await p.isHidden('#printBtn')), 'nothing to share yet');
     await p.go('forest');
     ok(await p.isHidden('#nativeBtn'), 'no filter for an empty forest');
+    await p.go('today');
+    const top = () => p.evaluate(() => document.querySelector('[data-h="0"]').getBoundingClientRect().top + scrollY);
+    const was = await top();
     await p.click('[data-h="0"]');
-    ok((await p.isVisible('#goalBtn')) && /Daily quiz\s.*\+1 coin.*Photo\s.*\+\d+ pts/s.test(await p.tx('#also')), 'the rest shows up after one habit');
+    ok((await p.isVisible('#goalBtn')) && (await p.isHidden('#findBtn')) && (await top()) === was, 'the list stays put after the first tap');
+    await p.go('games');
+    await p.go('today');
+    ok(/Daily quiz\s.*\+1 coin.*Photo\s.*\+\d+ pts/s.test(await p.tx('#also')), 'the rest shows up after one habit');
     await p.click('#alsoPhoto');
     ok(await p.evaluate(() => document.activeElement.id === 'chBtn'), 'the photo shortcut goes to its card');
     await p.click('#alsoQuiz');
@@ -1030,6 +1047,11 @@ const T = {
     ok((await p.inputValue('#clIn')).includes(typo), 'the one with a typo stays in the box');
     ok((await p.tx('#clTot')).replace(/\s+/g, ' ') === 'students 4 habits this week 26 points this week 280 trees in all 10', 'totals: ' + (await p.tx('#clTot')).replace(/\s+/g, ' '));
     ok((await p.locator('#clRows tr').count()) === 5 && /not counted/.test(await p.tx('#clRows .old')), 'two Bens are two students, last winter is not counted');
+    // a name that starts like a code, a whole message around one, and only a message
+    await p.fill('#clIn', `Dear teacher,\nhere is my code\n${mk({ id: 7, habits: 0, pts: 0, trees: 0 })} Eco-Ana\nThanks!`);
+    await p.click('#clAdd');
+    ok((await p.tx('#clMsg')) === 'Added 1.' && (await p.inputValue('#clIn')) === '' && /Eco-Ana/.test(await p.tx('#clRows')), 'finds the code in a message: ' + (await p.tx('#clMsg')));
+    await p.click('#clRows [aria-label="Remove Eco-Ana"]');
     await p.fill('#clGoal', '52');
     ok((await p.tx('#clSays')) === '26 of 52 habits. 26 to go.', 'goal');
     await p.fill('#clIn', `${mk({ id: 1, habits: 40, pts: 400, trees: 5 })} Ana`);
@@ -1956,10 +1978,12 @@ const T = {
           '[data-game=solar]',
           '[data-game=face]',
         ]) {
+          if (s === '#findBtn') await p.click('#editBtn');
           await p.click(s);
           await p.waitForTimeout(50);
           await run(s);
           await p.keyboard.press('Escape');
+          if (s === '#findBtn') await p.click('#editBtn');
         }
         await p.click('#pracBtn');
         await p.locator('#pcQ button').first().click();

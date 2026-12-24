@@ -725,7 +725,7 @@ const liveHabits = () => [...habits, ...S.own.filter(o => !o.off).map(ownHabit)]
 const span = (a, b) => Array.from({length:b - a + 1}, (_, i) => a + i);
 const challenges = [
   {title:'Zero single-use plastic',desc:'Refuse plastic bottles or straws today',pts:30,icon:'glass-water',hint:'Show a reusable bottle, mug, cup or tote bag',
-   yes:[414,438,441,503,504,572,636,647,653,659,725,748,790,809,849,898,899,901,923,968],no:[728,737]},
+   yes:[414,438,441,503,504,572,636,647,653,659,725,748,790,809,849,898,899,901,923,967,968],no:[728,737]},
   {title:'Meatless meal',desc:'Eat a fully plant-based meal today',pts:25,icon:'salad',hint:'Show a salad, fruit, vegetables or a plant-based dish',
    yes:[532,567,659,809,868,909,...span(923,926),...span(930,932),...span(935,957),959,961,...span(963,965),987,998],no:[933,934,962]},
   {title:'5-minute shower',desc:'Cut your shower time to save water',pts:25,icon:'shower-head',hint:'Show a showerhead, faucet, sink, towel or timer',
@@ -743,7 +743,7 @@ const challenges = [
   {title:'Save paper',desc:'Use both sides of a page, or borrow a book instead of buying it',pts:20,icon:'book-open',hint:'Show a book, comic, pencil case, pen, binder or library shelf',
    yes:[418,446,454,549,563,624,709,710,767,769,917,918,921,922]},
   {title:'Notice nature',desc:'Spend 15 minutes outside and look for something living',pts:25,icon:'flower-2',hint:'Show a flower, bird, insect, squirrel, mushroom or wide view',
-   yes:[...span(7,24),...span(72,77),...span(80,100),113,...span(127,146),...span(300,326),...span(330,337),580,703,738,970,972,...span(975,979),...span(984,997)]},
+   yes:[599,944,946,956,...span(7,24),...span(72,77),...span(80,100),113,...span(127,146),...span(300,326),...span(330,337),580,703,738,970,972,...span(975,979),...span(984,997)]},
   {title:'Wash cold, air-dry',desc:'Run a cold wash, or skip the dryer once',pts:20,icon:'shirt',hint:'Show a washing machine, shirt, jeans, socks or sweater',
    yes:[411,474,608,610,735,806,834,841,869,897]},
   {title:'Pick up litter',desc:'Put 3 pieces of litter in the right bin. Leave anything sharp for an adult',pts:30,icon:'trash-2',hint:'Show a trash can, bucket, broom, bag or the bottles you found',
@@ -1214,9 +1214,9 @@ function gain(pts, label, before = null, day = dayStr()) {
   if (!S.lastAction || S.lastAction < day) bonus = countDay(day);
   else if (S.lastAction > day && p && p.day === S.lastAction && (!p.last || p.last < day)) {
     // Yesterday was empty and today was already counted: go back, add yesterday, then today again
-    const t = p.day, paid = S.streak % 7 === 0;
+    const t = p.day, paid = S.streak % 7 === 0; // after a forgiven day, today already paid the bonus that yesterday now lands on
     S.streak = p.streak; S.lastAction = p.last; S.rest = p.rest;
-    bonus = countDay(day) + countDay(t, paid);
+    bonus = countDay(day, paid) + countDay(t);
   }
   S.lifetime += pts + bonus; S.points += pts + bonus;
   today(day).pts += pts + bonus;
@@ -1246,7 +1246,7 @@ function checkGoal() {
 }
 function renderGoal() {
   const g = goalNow(), b = $('goalBtn');
-  b.hidden = !g && !S.lifetime; // one suggestion at a time on the first visit
+  b.hidden = !g && !S.lifetime; // takes the place of the habit finder after the first habit
   const until = g && g.end.toLocaleDateString('en-US', {weekday:'long'});
   b.innerHTML = !g ? `${ic('calendar-check')}<span><b>Set a goal for the week</b><small>Pick one habit to work on, for 5 coins</small></span>`
     : `${ic('calendar-check')}<span><b>Goal: ${esc(g.name.toLowerCase())} on ${g.n} days</b><small>${g.done === g.n ? `Goal reached. A new week starts after ${until}` : `${g.done} of ${g.n} so far, through ${until}`}</small></span><span class="dots" aria-hidden="true">${Array.from({length:g.n}, (_, i) => `<i${i < g.done ? ' class="on"' : ''}></i>`).join('')}</span>`;
@@ -1422,6 +1422,7 @@ function usual() {
   const all = [...S.pins, ...top].slice(0, 5);
   return all.length > 2 ? all : [];
 }
+let firstTime = !S.lifetime; // until the page is opened again, so the list doesn't move right after the first tap
 // Favorites and the student's own habits come first. With 3 or more favorites, the rest wait behind a button.
 function renderHabits() {
   const h = S.log[logDay()]?.h || {}, list = liveHabits(), first = x => S.pins.includes(x[2]) || isOwn(x[2]);
@@ -1456,12 +1457,12 @@ function renderHabits() {
   $('hSub').textContent = editing ? 'Favorites come first. Pick 3 or more and the rest fold away.'
     : late ? `These count for ${daysAgo(1).toLocaleDateString('en-US', {weekday:'long'})}, and can fix a streak you forgot to log.`
     : S.lifetime < 500 ? 'Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.' : 'Tap up to 3 times each.';
-  $('also').hidden = editing || late || !S.lifetime || S.quizDate === dayStr() && S.challengeDate === dayStr();
+  $('also').hidden = editing || late || firstTime || S.quizDate === dayStr() && S.challengeDate === dayStr();
   $('lateBtn').hidden = editing || !late && !Object.keys(S.log).some(k => k < dayStr());
   $('lateBtn').textContent = late ? 'Back to today' : 'Log yesterday';
-  $('editBtn').hidden = late || !S.lifetime; $('editBtn').textContent = editing ? 'Done' : 'Edit list';
+  $('editBtn').hidden = late || firstTime && !S.pins.length && !S.own.length; $('editBtn').textContent = editing ? 'Done' : 'Edit list';
   $('editBtn').classList.toggle('go', editing);
-  $('findBtn').hidden = late || !editing && (S.pins.length > 0 || S.lifetime >= 500);
+  $('findBtn').hidden = late || !editing && (S.pins.length > 0 || S.lifetime > 0);
 }
 const habitOf = b => habits[b.dataset.h] || allHabits().find(h => h[2] === b.dataset.h);
 $('lateBtn').onclick = () => { late = !late; renderHabits(); };
@@ -1496,7 +1497,10 @@ $('oForm').onsubmit = e => {
   else {
     const back = S.own.find(x => x.off && x.name.toLowerCase() === name.toLowerCase()); // adding a removed one again picks up its history
     if (back) Object.assign(back, {name, kind, off:false});
-    else S.own = [...S.own, {id:'own-' + Math.random().toString(36).slice(2, 9), name, kind, off:false}].slice(-24);
+    else {
+      const gone = S.own.filter(x => x.off);
+      S.own = [...S.own.filter(x => !x.off || gone.indexOf(x) >= gone.length - 19), {id:'own-' + Math.random().toString(36).slice(2, 9), name, kind, off:false}]; // forgets the oldest removed ones, never one in use
+    }
   }
   $('dOwn').close(); save(); render(); toast(o ? 'Habit saved' : `Added: ${name}. Tap it each time you do it.`);
 };
@@ -1670,7 +1674,7 @@ function showPage() {
   document.body.dataset.on = page;
   // The back button can change the page behind an open window, so close it
   document.querySelectorAll('dialog[open]:not(#dTour)').forEach(d => d.close());
-  if (late || editing) { late = editing = false; renderHabits(); }
+  if (late || editing || firstTime) { late = editing = false; firstTime = !S.lifetime; renderHabits(); }
   document.querySelectorAll('[data-page]').forEach(p => { p.hidden = p.dataset.page !== page; });
   [...$('nav').children].forEach(a => { if (a.hash === '#' + page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = page === 'today' ? 'EcoSphere' : `${page[0].toUpperCase()}${page.slice(1)} · EcoSphere`;
@@ -1938,16 +1942,17 @@ function renderClass() {
 $('classBtn').onclick = () => { $('dAbout').close(); loadClass(); $('clMsg').textContent = ''; renderClass(); open('dClass'); };
 $('clAdd').onclick = () => {
   const dash = '[-\\u2010-\\u2015 ]*', late = dayNum() - dayNum(codeStart) + 1, bad = [];
-  let added = 0, updated = 0, older = 0;
-  for (const part of $('clIn').value.split(/(?=ECO[-\u2010-\u2015])/i).map(x => x.trim()).filter(Boolean)) {
+  let added = 0, updated = 0, older = 0, full = false;
+  // One code to a line, or several in a row. A name such as Eco-Ana isn't a new code, and text around the codes is left alone.
+  for (const part of $('clIn').value.split(/\n|(?=ECO[-\u2010-\u2015][0-9A-Z]{4}[-\u2010-\u2015])/i).map(x => x.trim()).filter(x => /^ECO/i.test(x))) {
     const m = part.match(new RegExp(`^ECO${dash}((?:[0-9A-Z]${dash}){16})(.*)`, 'i')), x = m && readCode(m[1].replace(/[^0-9A-Z]/gi, ''));
     if (!x || x.day > late) { bad.push(part.split('\n')[0].slice(0, 40)); continue; }
     const name = codeName(m[2]) || 'No name', i = klass.list.findIndex(y => y.id === x.id && y.name.toLowerCase() === name.toLowerCase());
-    if (i < 0) { if (klass.list.length < 200) { klass.list.push({name, ...x}); added++; } }
+    if (i < 0) { if (klass.list.length < 200) { klass.list.push({name, ...x}); added++; } else full = true; }
     else if (klass.list[i].day > x.day) older++;
     else { klass.list[i] = {name, ...x}; updated++; }
   }
-  $('clMsg').textContent = [added && `Added ${added}.`, updated && `Updated ${updated}.`, older && `Skipped ${older} older than the one here.`,
+  $('clMsg').textContent = [added && `Added ${added}.`, updated && `Updated ${updated}.`, older && `Skipped ${older} older than the one here.`, full && 'The board is full at 200 students.',
     bad.length && `${bad.length === 1 ? 'This one has' : `${bad.length} have`} a typo, so check it with the student: ${bad.slice(0, 3).join(', ')}`].filter(Boolean).join(' ') || 'Paste a code that starts with ECO first.';
   $('clIn').value = bad.join('\n'); saveClass(); renderClass();
 };
