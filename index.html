@@ -372,15 +372,49 @@ textarea{font:inherit;color:inherit;resize:vertical}
 .scene .pets div{position:absolute;width:44px;height:44px;transform:translateX(-50%)}
 .scene svg{width:100%;height:100%;display:block}
 .scene .empty{position:absolute;inset:104px 24px auto;text-align:center;font-weight:500;color:var(--ink);z-index:2}
-.wild-line{font-size:15px}
-/* who lives here: animals still to come are shadows */
-.wild-row{display:flex;flex-wrap:wrap;gap:8px}
-.wild-row button{width:56px;height:56px;padding:10px;border-radius:16px;background:var(--card);border:2px solid var(--line)}
-.wild-row button:hover,.gd-grid button:hover{border-color:var(--leaf)}
-.wild-row svg{display:block;width:100%;height:100%}
-.wild-row button:not(.on),.gd-grid button:not(.on){border-style:dashed;background:none}
-.wild-row button:not(.on) svg,.gd-grid button:not(.on) svg,.gd-one:not(.on) svg{filter:brightness(0);opacity:.22}
-@media screen and (prefers-color-scheme:dark){.wild-row button:not(.on) svg,.gd-grid button:not(.on) svg,.gd-one:not(.on) svg{filter:brightness(0) invert(1)}}
+/* the food web: whatever isn't here yet is a shadow */
+.web{display:grid;gap:16px 32px}
+.web h2+p{margin-top:4px;color:var(--muted)}
+.web-news{font-weight:600}
+.web-map{position:relative;display:grid;gap:20px;align-content:start}
+.web-map h3,.web-one h3{font-size:16px;line-height:20px}
+.web-map>div{display:grid;justify-items:center}
+.web-map h3{position:relative;z-index:1;margin-bottom:8px;padding:0 8px;background:var(--card);color:var(--muted);font:600 14px/20px 'Figtree',system-ui,sans-serif}
+.web-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.web-row button{position:relative;z-index:1;width:60px;height:60px;padding:9px;border-radius:16px;background:var(--card);border:2px solid var(--line)}
+.web-row button:hover,.gd-grid button:hover{border-color:var(--leaf)}
+.web-row .on:not(.low),.web-row .part{background:#d8f0fa}
+@media screen and (prefers-color-scheme:dark){.web-row .on:not(.low),.web-row .part{background:#1c3a57}}
+.web-row button.tied{border-color:var(--leaf)}
+.web-row button[aria-pressed=true]{border:3px solid var(--ink);padding:8px}
+.web-row svg{display:block;width:100%;height:100%}
+.web-row .ic{color:var(--leaf);stroke-width:1.75}
+.web-row i{position:absolute;right:-6px;bottom:-6px;min-width:24px;padding:0 6px;border-radius:10px;background:var(--ink);color:var(--card);font:600 13px/20px 'Figtree',system-ui,sans-serif;text-align:center}
+.web-row .part i{background:var(--sun);color:var(--sun-ink)}
+.web-row button:not(.on):not([aria-pressed=true]),.gd-grid button:not(.on){border-style:dashed}
+.gd-grid button:not(.on){background:none}
+.web-row button:not(.on):not(.part) svg,.gd-grid button:not(.on) svg,.gd-one:not(.on) svg{filter:brightness(0);opacity:.22}
+@media screen and (prefers-color-scheme:dark){.web-row button:not(.on):not(.part) svg,.gd-grid button:not(.on) svg,.gd-one:not(.on) svg{filter:brightness(0) invert(1)}}
+.web-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--leaf);stroke-width:3;stroke-linecap:round}
+.web-lines .off{stroke:var(--muted);stroke-width:2;stroke-dasharray:2 7}
+.web-one{display:grid;gap:10px;align-content:start;justify-items:start;padding:16px;border-radius:16px;background:var(--soft)}
+.web-one h3{font-size:20px;line-height:24px}
+.web-one ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.web-one li{display:flex;gap:10px;align-items:start}
+.web-one a{color:inherit;text-underline-offset:2px}
+.web-one .dot{flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:1px;border:2px solid var(--muted);border-radius:50%}
+.web-one .dot .ic{width:14px;height:14px}
+.web-one .dot.ok{border-color:var(--leaf);background:var(--leaf);color:var(--on-leaf)}
+@media (min-width:900px){.web{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.web>div:first-child,.web-news{grid-column:1/-1}}
+/* animals in the forest move a little, each in its own time */
+.scene .pets svg{animation:hop 7s infinite;transform-origin:50% 100%}
+.scene .pets div:nth-child(2n) svg{animation-duration:9s;animation-delay:-4s}
+.scene .pets div:nth-child(3n) svg{animation-duration:11s;animation-delay:-7s}
+.scene .pets .at-water svg{animation:swim 9s infinite ease-in-out}
+.scene .pets .guest{z-index:2}
+.scene .pets .guest::after{content:"Visiting";position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);padding:0 8px;border-radius:10px;background:var(--sun);color:var(--sun-ink);font:600 13px/20px 'Figtree',system-ui,sans-serif}
+@keyframes hop{0%,90%,100%{transform:none}92%,96%{transform:translateY(-5px)}94%,98%{transform:none}}
+@keyframes swim{0%,100%{transform:translateX(-10px)}48%{transform:translateX(10px)}50%{transform:translateX(10px) scaleX(-1)}98%{transform:translateX(-10px) scaleX(-1)}}
 @media (max-width:599px){.head .btns .btn{flex:1 1 auto}}
 .scene [data-sp]{cursor:pointer}
 .scene .pets [data-sp]{pointer-events:auto}
@@ -929,7 +963,7 @@ dialog .toasts{top:16px;bottom:auto}
     <div class="head roomy">
       <div>
         <h1 id="fH">Your forest</h1>
-        <p>Each full tree is planted here. More trees, and more kinds of them, bring in wild animals.<span id="biomeTip"> New biomes open at levels 10, 15 and 20.</span></p>
+        <p>Each full tree is planted here. Animals come for what you plant.<span id="biomeTip"> New biomes open at levels 10, 15 and 20.</span></p>
       </div>
       <div class="btns"><button class="btn" id="guideBtn" type="button">Field guide</button><button class="btn gold" id="shopBtn" type="button">Open shop</button></div>
     </div>
@@ -943,12 +977,16 @@ dialog .toasts{top:16px;bottom:auto}
         <div class="hill h1"></div><div class="hill h2"></div><div class="field" id="field"></div><div class="gr"></div>
         <div class="bits" id="forestBits" aria-hidden="true"></div>
         <div class="trees" id="forestTrees"></div>
-        <div class="pets" id="forestPets"></div><div class="pets" id="forestWild"></div>
+        <div class="pets" id="forestPets"></div><div class="pets" id="forestWild"></div><div class="pets" id="forestGuests"></div>
         <div class="empty" id="forestEmpty"><span>Reach 100 points to plant your first tree</span></div>
       </div>
     <div class="forest-foot"><span id="forestCount">0 trees · 0 pets</span><span id="forestSpecies"></span><div class="btns"><button class="btn small" id="nativeBtn" type="button" aria-pressed="false">Native only</button><button class="btn small" id="picBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Save picture</button></div></div>
-    <div class="wild-row" id="wildRow"></div>
-    <p class="wild-line" id="wildLine"></p>
+    <section class="card web" aria-labelledby="webT">
+      <div><h2 id="webT">Food web</h2><p id="webSum"></p></div>
+      <p class="web-news" id="webNews" aria-live="polite"></p>
+      <div class="web-map" id="webMap"></div>
+      <div class="web-one" id="webOne"></div>
+    </section>
   </section>
 
   <section class="page" data-page="games" aria-labelledby="aH" hidden>
@@ -1115,7 +1153,7 @@ dialog .toasts{top:16px;bottom:auto}
 
 <!-- Field guide -->
 <dialog id="dGuide" aria-labelledby="gdT">
-  <div class="dh"><div><h3 id="gdT" tabindex="-1" autofocus>Field guide</h3><p id="gdCount">0 of 26 found</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dh"><div><h3 id="gdT" tabindex="-1" autofocus>Field guide</h3><p id="gdCount">0 of 42 found</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <div class="gd-list" id="gdList"></div>
     <div class="gd-one" id="gdOne" hidden></div>
