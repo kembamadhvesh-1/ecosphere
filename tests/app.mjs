@@ -218,6 +218,14 @@ const T = {
     ok((await shown()) === 4, 'one logged today stays in view');
     await p.reload();
     ok((await shown()) === 4 && (await p.S()).pins.length === 3, 'favorites are saved');
+    // Someone who never picked favorites gets an offer once there's a habit to go on
+    const log = Object.fromEntries([1, 2, 3].map((n) => [day(n), { pts: 60, h: { bike: 1, recycle: 1, droplet: 1, unplug: n === 1 ? 1 : 0, gone: 3 } }]));
+    const q = await pg({ lifetime: 600, level: 7, badges: ['first', 'level'], log });
+    ok(/Show just the 3 I log most/.test(await q.tx('#moreBtn')), await q.tx('#moreBtn'));
+    await q.click('#moreBtn');
+    ok((await q.locator('#habits .habit:visible').count()) === 3 && (await q.S()).pins.length === 3 && /Show the other 12/.test(await q.tx('#moreBtn')), 'the usual ones become favorites');
+    await q.click('.toast button');
+    ok((await q.locator('#habits .habit:visible').count()) === 16 && !(await q.S()).pins.length, 'undo brings the list back');
   },
   async late() {
     const at = { time: new Date('2026-07-11T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } };

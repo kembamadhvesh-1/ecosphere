@@ -7,7 +7,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - A 4-step tutorial on the first visit, with a Skip button. **Replay tutorial** on the Progress page opens it again.
 - Four pages: Today (your tree and habits), Forest, Games and Progress. Each has its own address, such as `#forest`. Buttons with nothing to act on yet stay hidden until the first habit is logged.
 - 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks (from 7 days on, one missed day a week is forgiven)
-- Up to 4 habits of your own (5 points each), favorites that come first, and **Log yesterday** for a day you forgot, which also repairs the streak
+- Up to 4 habits of your own (5 points each), favorites that come first (later on, the app offers to pick the ones you log most), and **Log yesterday** for a day you forgot, which also repairs the streak
 - A weekly goal: one habit on 2 to 7 days, for 5 coins
 - A points chart for the last 7 days or 8 weeks, 24 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
 - A short summary of what the log shows, such as what went up and which weekday is busiest

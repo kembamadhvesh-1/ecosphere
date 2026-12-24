@@ -1413,6 +1413,15 @@ const kinds = {recycle:'waste', 'trash-2':'waste', newspaper:'waste', bike:'move
 let late = false, editing = false, showAll = false, listSig = ''; // late: logging for yesterday
 const logDay = () => late ? dayStr(daysAgo(1)) : dayStr();
 const isOwn = id => id.startsWith('own-');
+// The listed habits logged most in the last 4 weeks, for a student who hasn't picked favorites
+function usual() {
+  if (S.lifetime < 500 || S.pins.length > 2 || editing || late) return [];
+  const n = {}, from = dayStr(daysAgo(27));
+  for (const [k, v] of Object.entries(S.log)) if (k >= from) for (const id in v.h) if (habits.some(x => x[2] === id)) n[id] = (n[id] || 0) + v.h[id];
+  const top = Object.keys(n).filter(id => n[id] > 2 && !S.pins.includes(id)).sort((a, b) => n[b] - n[a]);
+  const all = [...S.pins, ...top].slice(0, 5);
+  return all.length > 2 ? all : [];
+}
 // Favorites and the student's own habits come first. With 3 or more favorites, the rest wait behind a button.
 function renderHabits() {
   const h = S.log[logDay()]?.h || {}, list = liveHabits(), first = x => S.pins.includes(x[2]) || isOwn(x[2]);
@@ -1439,9 +1448,10 @@ function renderHabits() {
   });
   const hidden = $('habits').querySelectorAll('[data-h][hidden]').length, add = $('habits').querySelector('.add');
   if (add) add.hidden = few;
-  $('moreBtn').hidden = !few && !showAll || editing || S.pins.length < 3;
-  $('moreBtn').textContent = showAll ? 'Show only my favorites' : `Show the other ${hidden} habits`;
-  $('moreBtn').setAttribute('aria-expanded', showAll);
+  const often = usual();
+  $('moreBtn').hidden = !often.length && (!few && !showAll || editing || S.pins.length < 3);
+  $('moreBtn').textContent = often.length ? `Show just the ${often.length} I log most` : showAll ? 'Show only my favorites' : `Show the other ${hidden} habits`;
+  $('moreBtn').setAttribute('aria-expanded', showAll || !!often.length);
   $('hH').textContent = editing ? 'Choose your favorites' : late ? 'What did you do yesterday?' : 'What did you do today?';
   $('hSub').textContent = editing ? 'Favorites come first. Pick 3 or more and the rest fold away.'
     : late ? `These count for ${daysAgo(1).toLocaleDateString('en-US', {weekday:'long'})}, and can fix a streak you forgot to log.`
@@ -1456,7 +1466,13 @@ function renderHabits() {
 const habitOf = b => habits[b.dataset.h] || allHabits().find(h => h[2] === b.dataset.h);
 $('lateBtn').onclick = () => { late = !late; renderHabits(); };
 $('editBtn').onclick = () => { editing = !editing; renderHabits(); };
-$('moreBtn').onclick = () => { showAll = !showAll; renderHabits(); };
+$('moreBtn').onclick = () => {
+  const often = usual(), was = S.pins;
+  if (!often.length) { showAll = !showAll; return renderHabits(); }
+  S.pins = often; showAll = false; save(); renderHabits();
+  $('hH').scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
+  toast('These are your favorites now. Edit list changes them.', false, {label:'Undo', run:e => { S.pins = was; save(); renderHabits(); e.target.closest('.toast').remove(); }});
+};
 // Adding or changing one of your own habits
 let ownId = null;
 $('oKinds').innerHTML = Object.entries(kindInfo).map(([k, [name, icon]]) => `<label class="k-${k}"><input type="radio" name="oKind" value="${k}"><span class="tile">${ic(icon)}</span>${name}</label>`).join('');

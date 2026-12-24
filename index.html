@@ -103,7 +103,7 @@ main:focus{outline:none}
 .coin{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--sun);box-shadow:inset 0 -2px 0 #d99a00;vertical-align:-2px;margin:0 4px 0 2px}
 
 /* Everything you can press has a thick lower edge, and sinks onto it when pressed */
-.btn{--edge:var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;box-shadow:0 3px 0 var(--edge);transition:background-color .15s var(--ease),transform .1s var(--ease),box-shadow .1s var(--ease)}
+.btn{--edge:var(--line);display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:44px;padding:8px 18px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;box-shadow:0 3px 0 var(--edge);transition:background-color .15s var(--ease),transform .1s var(--ease),box-shadow .1s var(--ease)}
 a.btn{color:inherit;text-decoration:none}
 .btn:hover:not(:disabled){background:var(--soft)}
 .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--edge)}
@@ -509,6 +509,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .item .btn{width:100%;margin-top:auto}
 .item .btn+.btn{margin-top:8px}
 .item small:last-of-type{margin-bottom:8px}
+@media (max-width:479px){.shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.item{padding:12px 8px 10px}.item .btn{padding-inline:6px}}
 .facts{display:grid;gap:20px;padding:20px;border-radius:12px;background:var(--soft)}
 .facts h3{font-size:16px}
 .facts ul{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
@@ -1075,7 +1076,7 @@ dialog .toasts{top:16px;bottom:auto}
 
 <!-- Shop -->
 <dialog id="dShop" aria-labelledby="sT">
-  <div class="dh"><div><h3 id="sT" tabindex="-1" autofocus>Shop</h3><p>Buying a tree plants it now and makes it the tree you grow next. Pricier trees and pets raise the coins each full tree pays. Extras are just for looks.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dh"><div><h3 id="sT" tabindex="-1" autofocus>Shop</h3><p>A tree you buy is planted now and grows next. Pricier trees and pets raise what each full tree pays. Extras are just for looks.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <div class="row" style="justify-content:space-between">
       <div class="tabs" style="flex:1 1 240px" role="tablist" aria-label="Shop sections">
@@ -1151,7 +1152,7 @@ dialog .toasts{top:16px;bottom:auto}
     <div><h4>Using it with a class</h4><ol>
       <li>Give each student their own device or browser, because one browser keeps one forest.</li>
       <li>Ask students to use a nickname. No account or email is needed.</li>
-      <li>On the first day, each student sets a goal for the week. Then they log habits and take the 5-question quiz each day.</li>
+      <li>On the first day, each student logs a habit and sets a goal for the week. After that, they log habits and take the 5-question quiz each day.</li>
       <li>For homework, give a <b>home project</b>, such as the leak hunt or the trash count. What the student found out goes on the report.</li>
       <li>At the end of the week, <b>Print report</b> under Your week makes a page to hand in or save as a PDF. For the whole class at once, <b>Class code</b> gives each student a short code to send you, and the class board adds them up.</li>
       <li>Talk about it: which habit was easiest to keep, and which one saved the most?</li></ol></div>
