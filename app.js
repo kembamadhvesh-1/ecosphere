@@ -6,6 +6,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
 const dayBefore = (s, n = 1) => { const [y, m, d] = s.split('-'); return dayStr(new Date(y, m - 1, d - n)); };
+const soon = () => dayStr(daysAgo(-1)); // a saved day can be one ahead after flying west. Anything later means the device's clock is or was wrong.
 const dayNum = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); // whole days, safe across clock changes
 const shuffle = (list, rnd = Math.random) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
@@ -760,9 +761,9 @@ const projects = {
     'Look for drips under each sink and at the hose outside.']},
   energy:{name:'Energy check', icon:'lightbulb', kind:'power', ask:'What wastes the most energy at home?', from:cite('https://www.energystar.gov/saveathome/seal_insulate/identify-problems-you-want-fix/diy-checks-inspections', 'ENERGY STAR') + ' and ' + cite('https://www.energy.gov/management/osp/articles/sustainability-treasure-hunt-home?nrg_redirect=461091', 'U.S. Department of Energy'), steps:[
     'Count the chargers that are plugged in with nothing on them. Unplug them.',
-    'Shut a window on a piece of paper. If it pulls out without tearing, air can leak there too.',
+    'With an adult, shut a window on a piece of paper. If it pulls out without tearing, air can leak there too.',
     'Do the same with the fridge door. If the paper slides out easily, the seal is letting cold air out.',
-    'Hold a damp hand near the edges of doors and windows. A leak feels cool.',
+    'On a cool, windy day, hold a damp hand near the edges of doors and windows. A leak feels cool.',
     'Show your family one thing you could fix together.']},
   trash:{name:'Trash count', icon:'trash-2', kind:'waste', ask:'What did you throw away most?', steps:[
     'For one whole day, write down everything you throw away.',
@@ -772,7 +773,7 @@ const projects = {
     'Pick something reusable to use in its place, and try it for 3 days.']},
   food:{name:'Food rescue', icon:'carrot', kind:'grow', ask:'What did you save from the trash?', from:cite('https://www.epa.gov/recycle/preventing-wasted-food-home', 'EPA') + ' and ' + cite('https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/food-product-dating', 'USDA'), steps:[
     'Look through the fridge with an adult. List the food that needs to be used up this week.',
-    'Find a "Best if Used By" date. It\'s about flavor and quality. It isn\'t a safety date.',
+    'Find a "Best if Used By" date. It\'s about flavor and quality, not safety. But if food looks or smells bad, don\'t eat it.',
     'Plan one meal around the food on your list.',
     'Freeze something that won\'t be eaten in time, such as bread or sliced fruit.',
     'Compost the scraps, if you have somewhere to.']},
@@ -781,7 +782,7 @@ const projects = {
     'Look up 3 wildflowers that are native to where you live.',
     'Get seeds or plants that haven\'t been treated with pesticides.',
     'Plant them. Then weed and water them for two weeks.',
-    'When something is in flower, watch for 10 minutes and count the insects.']},
+    'When something is in flower, watch for 10 minutes and count the insects. Look, but don\'t touch.']},
   route:{name:'Car-free route', icon:'bike', kind:'move', ask:'How long did it take? Would you do it again?', steps:[
     'Pick a place your family usually drives to that\'s close enough to walk or bike.',
     'Plan a safe way there with an adult. Look for sidewalks, crosswalks and quiet streets.',
@@ -798,24 +799,24 @@ const guide = {
   acacia:['Some African acacias keep guards. Ants live in their swollen thorns and drink their nectar, and swarm anything that takes a bite, even an elephant.','https://www.nationalgeographic.com/science/article/threatened-by-elephants-try-recruiting-ants','National Geographic'],
   dark_oak:['Acorns are full of protein, fat and carbohydrates, and many forest animals eat them. Blue jays plant thousands of acorns each year.','https://www.nps.gov/articles/species-spotlight-oaks.htm','National Park Service'],
   sakura:['In 2021 the cherry trees in Kyoto, Japan, peaked on March 26. That was the earliest in more than 1,200 years of records.','https://www.cbsnews.com/news/climate-change-japan-cherry-blossom-season','CBS News'],
-  mangrove:['Young fish hide in the tangle of mangrove roots. The same roots protect the coast from storm damage.','https://floridakeys.noaa.gov/plants/mangroves.html','NOAA'],
+  mangrove:['Small fish hide in the tangle of mangrove roots. The same roots protect the coast from storm damage.','https://floridakeys.noaa.gov/plants/mangroves.html','NOAA'],
   pale_oak:['The gray "moss" hanging from southern oaks isn\'t moss. Spanish moss is in the pineapple family, and it only uses the tree for support.','https://sfyl.ifas.ufl.edu/natural-resources/sustainability-spanish-moss/','University of Florida'],
   azalea:['Flame azaleas need butterfly wings. Scientists found 56 times more of their pollen on the wings than on the bodies.','https://news.ncsu.edu/2015/06/epps-butterfly','NC State University'],
   mega_spruce:['In the rain forests of Olympic National Park, many young trees sprout on top of fallen, rotting ones.','https://www.nps.gov/olym/learn/nature/temperate-rain-forests.htm','National Park Service'],
-  ancient_oak:['The biggest, oldest trees grow fastest. In some cases, one adds as much carbon in a year as a whole smaller tree holds.','https://usgs.gov/news/large-old-trees-grow-fastest-storing-more-carbon','USGS'],
+  ancient_oak:['For most kinds of trees, the biggest ones grow fastest. In some cases, one adds as much carbon in a year as a whole smaller tree holds.','https://usgs.gov/news/large-old-trees-grow-fastest-storing-more-carbon','USGS'],
   bee:['The U.S. has about 4,000 native kinds of bees. One in 10 of them hasn\'t been named or described yet.','https://www.usgs.gov/faqs/what-role-native-bees-united-states','USGS'],
   wolf:['Yellowstone\'s wolves were brought back in 1995 and 1996, when 31 gray wolves were moved there from western Canada.','https://www.nps.gov/yell/learn/historyculture/wolf-management.htm','National Park Service'],
-  fox:['A red fox can hear a mouse squeak under several feet of snow, then jump up to 16 feet to land on it.','https://www.nps.gov/articles/species-spotlight-red-fox.htm','National Park Service'],
-  parrot:['Hundreds of macaws gather at riverbanks in Peru to eat clay. It may give them the sodium their diet is missing.','https://www.smithsonianmag.com/travel/why-do-hundreds-macaws-gather-these-peruvian-clay-banks-180955719/','Smithsonian Magazine'],
-  frog:['Scientists checked nearly every known kind of amphibian and found that 41% are threatened with extinction.','https://www.npr.org/2023/10/04/1203120401/scientists-looked-at-nearly-every-known-amphibian-type-theyre-not-doing-great','NPR, 2023'],
+  fox:['A red fox can hear a mouse squeak under several feet of snow, then leap and land on it from up to 16 feet away.','https://www.nps.gov/articles/species-spotlight-red-fox.htm','National Park Service'],
+  parrot:['Hundreds of macaws and other parrots gather at riverbanks in Peru to eat clay. It may give them the sodium their diet is missing.','https://www.smithsonianmag.com/travel/why-do-hundreds-macaws-gather-these-peruvian-clay-banks-180955719/','Smithsonian Magazine'],
+  frog:['Scientists checked 94% of the kinds of amphibians we know about. Of those, 41% are threatened with extinction.','https://www.npr.org/2023/10/04/1203120401/scientists-looked-at-nearly-every-known-amphibian-type-theyre-not-doing-great','NPR, 2023'],
   turtle:['Sand decides if a sea turtle is male or female. Eggs above 88.8°F hatch as females, and eggs below 81.9°F hatch as males.','https://oceanservice.noaa.gov/facts/temperature-dependent.html','NOAA'],
-  axolotl:['Axolotls can grow back lost limbs. In the wild they live only in lakes near Mexico City, and they\'re critically endangered.','https://www.nationalgeographic.com/animals/amphibians/facts/axolotl','National Geographic'],
+  axolotl:['Axolotls can grow back lost limbs. In the wild they\'re down to a few canals and lakes near Mexico City, and they\'re critically endangered.','https://www.nationalgeographic.com/animals/amphibians/facts/axolotl','National Geographic'],
   mooshroom:['Mooshrooms are made up. A real cow burps out about 220 lbs of methane, a greenhouse gas, every year.','https://www.ucdavis.edu/food/news/making-cattle-more-sustainable','UC Davis'],
   butterfly:['Monarch butterflies from eastern North America migrate up to 3,000 miles. Their caterpillars can eat only one thing, milkweed.','https://www.fws.gov/species/monarch-danaus-plexippus','U.S. Fish and Wildlife Service'],
   robin:['Robins pull worms out of lawns, so pesticides can poison them. That makes them a warning sign for pollution.','https://www.allaboutbirds.org/guide/American_Robin/overview','Cornell Lab of Ornithology'],
-  rabbit:['A cottontail nests in a shallow dip in the ground, lined with grass and its own fur.','https://mdc.mo.gov/discover-nature/field-guide/eastern-cottontail-cottontail-rabbit','Missouri Department of Conservation'],
+  rabbit:['A cottontail nests in a shallow dip in the ground, lined with grass and fur.','https://mdc.mo.gov/discover-nature/field-guide/eastern-cottontail-cottontail-rabbit','Missouri Department of Conservation'],
   squirrel:['Squirrels lose up to 74% of the nuts they bury. Some of those lost acorns grow into oak trees.','https://ssec.si.edu/stemvisions-blog/why-do-squirrels-bury-nuts-and-other-mysteries','Smithsonian'],
-  owl:['Owls fly almost silently. The front edges of their wing feathers have tiny combs that break up the rushing air.','https://www.audubon.org/magazine/silent-flight-of-owls-explained','Audubon'],
+  owl:['Most owls fly almost silently. The front edges of their wing feathers have tiny combs that break up the rushing air.','https://www.audubon.org/magazine/silent-flight-of-owls-explained','Audubon'],
   deer:['Deer grow a new set of antlers every year. Antlers are some of the fastest-growing animal tissue on Earth.','https://www.fws.gov/story/antlers','U.S. Fish and Wildlife Service']
 };
 // The quiz window shows the day's facts, and all of them on request: topic, then text with its source
@@ -974,7 +975,7 @@ const leagueText = v => String(v).replace(/[^\p{L}\d .&'-]/gu, '').replace(/^[ .
 // It stays in this browser: it's never sent and never goes into a backup.
 const AGE = 13;
 const ageOk = (s = S) => s.age === 'ok' || !!s.age && s.age <= dayStr().slice(0, 7);
-const LOG_DAYS = 400, NOTE = 140; // days kept for the calendar, and letters in a day's note
+const LOG_DAYS = 400, NOTE = 140; // days with an entry kept for the calendar, and letters in a day's note
 const codeName = v => String(v).replace(/[^\p{L}\d .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16).trim(); // the name on a class code
 const showerGoals = [3, 4, 5, 6, 8]; // minutes
 const count = (v, max = 1e6) => Math.min(max, Math.max(0, Math.floor(Number(v)) || 0));
@@ -996,8 +997,8 @@ function clean(d) {
   s.proofLabel = str('proofLabel', 80); s.proofMeta = str('proofMeta', 80);
   s.proofThumb = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(d.proofThumb) && d.proofThumb.length < 1e5 ? d.proofThumb : '';
   s.nativeOnly = !!d.nativeOnly; s.age = d.age === 'ok' || /^\d{4}-\d\d$/.test(d.age) ? d.age : ''; s.share = d.share === true && ageOk(s); s.listed = d.listed === true; s.nick = nickOk(d.nick) ? d.nick : newNick();
-  // Dates can be a day ahead after flying west or fixing a wrong clock. Anything later is a mistake.
-  const latest = dayStr(daysAgo(-1)), aDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && v <= latest;
+  // Days in the future are kept, because it may be the clock that's behind. Checking them against it here would erase real days.
+  const aDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && v > '2026' && v < '2100' && dayBefore(v, 0) === v; // the app is from 2026, so an earlier day came from a clock that lost its date
   for (const k of ['lastAction','rest','eco','quizDate','challengeDate']) if (!aDay(s[k])) s[k] = null;
   s.quizPicks = Array.isArray(d.quizPicks) ? d.quizPicks.slice(0, 5).map(v => count(v, 2)) : null; s.quizSet = count(d.quizSet);
   s.quizScore = s.quizScore === null ? null : count(s.quizScore, 5);
@@ -1010,7 +1011,8 @@ function clean(d) {
   s.projects = {};
   if (d.projects && typeof d.projects === 'object') for (const [id, p] of Object.entries(projects)) {
     const v = has(d.projects, id) && d.projects[id];
-    if (v && Array.isArray(v.s)) s.projects[id] = {s:[...new Set(v.s)].filter(i => Number.isInteger(i) && i >= 0 && i < p.steps.length).sort(), n:typeof v.n === 'string' ? v.n.slice(0, PROJ_NOTE) : '', d:aDay(v.d) ? v.d : null};
+    if (v && Array.isArray(v.s)) s.projects[id] = {s:[...new Set(v.s)].filter(i => Number.isInteger(i) && i >= 0 && i < p.steps.length).sort(), n:typeof v.n === 'string' ? v.n.slice(0, PROJ_NOTE) : '', d:null};
+    if (aDay(v.d) && s.projects[id].s.length === p.steps.length) s.projects[id].d = v.d;
   }
   s.sound = d.sound === true; s.shower = showerGoals.includes(d.shower) ? d.shower : 5;
   s.cards = {};
@@ -1018,9 +1020,8 @@ function clean(d) {
   const pv = d.prev;
   s.prev = pv && aDay(pv.day) ? {day:pv.day, streak:count(pv.streak), last:aDay(pv.last) ? pv.last : null, rest:aDay(pv.rest) ? pv.rest : null} : null;
   s.log = {};
-  const cutoff = dayStr(daysAgo(LOG_DAYS));
-  if (d.log && typeof d.log === 'object') for (const [k, v] of Object.entries(d.log))
-    if (aDay(k) && k > cutoff && v) s.log[k] = {pts:count(v.pts), h:tally(v.h), g:tally(v.g), x:Array.isArray(v.x) ? v.x.slice(0, 4).map(x => String(x).slice(0, 20)) : [], ...(typeof v.n === 'string' && v.n.trim() ? {n:v.n.trim().slice(0, NOTE)} : {})};
+  if (d.log && typeof d.log === 'object') for (const [k, v] of Object.entries(d.log).filter(([k, v]) => aDay(k) && v).sort(([a], [b]) => a < b ? 1 : -1).slice(0, LOG_DAYS))
+    s.log[k] = {pts:count(v.pts), h:tally(v.h), g:tally(v.g), x:Array.isArray(v.x) ? v.x.slice(0, 4).map(x => String(x).slice(0, 20)) : [], ...(typeof v.n === 'string' && v.n.trim() ? {n:v.n.trim().slice(0, NOTE)} : {})};
   const g = d.goal, gn = g && count(g.n);
   s.goal = g && allHabits(s).some(h => h[2] === g.h) && gn > 1 && gn < 8 && aDay(g.from) ? {h:g.h, n:gn, from:g.from, off:g.off === true, paid:g.paid === true} : null;
   const st = d.stats || {};
@@ -1194,14 +1195,23 @@ const today = (d = dayStr()) => S.log[d] ||= {pts:0, h:{}, g:{}, x:[]};
 // From a 7-day streak on, one missed day a week is forgiven, so a sick day doesn't wipe out a month. S.rest is the last day that was.
 const resting = (t = dayStr()) => S.lastAction === dayBefore(t, 2) && S.streak >= 7 && (!S.rest || S.rest < dayBefore(t, 7));
 const streakNow = (t = dayStr()) => S.lastAction && S.lastAction >= dayBefore(t) || resting(t) ? S.streak : 0;
-// Adds day t to the streak and returns its bonus points
-function countDay(t, paid = false) {
+function addDay(t) {
   S.prev = {day:t, streak:S.streak, last:S.lastAction, rest:S.rest}; // so a habit logged late for the day before can still be fitted in
   const missed = resting(t);
   S.streak = streakNow(t) + 1;
   if (missed) S.rest = dayBefore(t);
   S.lastAction = t;
   S.stats.best = Math.max(S.stats.best, S.streak);
+}
+// The streak only moves forward, so a wrong clock can leave it stuck in the future or missing days. Then it's counted again from the calendar.
+function mendStreak() {
+  const end = soon(), days = Object.keys(S.log).filter(k => S.log[k].pts && k <= end).sort();
+  if (!(S.lastAction > end || S.rest > end || days[days.length - 1] > (S.lastAction || ''))) return;
+  S.streak = 0; S.lastAction = S.rest = S.prev = null; days.forEach(addDay);
+}
+// Adds day t to the streak and returns its bonus points
+function countDay(t, paid = false) {
+  addDay(t);
   if (S.streak % 7 || paid) return 0;
   S.coins += 5;
   const n = S.streak;
@@ -1231,11 +1241,12 @@ function gain(pts, label, before = null, day = dayStr()) {
 const dayOf = s => { const [y, m, d] = s.split('-'); return new Date(y, m - 1, d); };
 function goalNow() {
   const g = S.goal; if (!g) return null;
-  const weeks = Math.floor((dayNum() - dayNum(dayOf(g.from))) / 7);
-  if (weeks > 0) { const d = dayOf(g.from); d.setDate(d.getDate() + weeks * 7); g.from = dayStr(d); g.paid = false; }
-  if (g.off) return null;
+  const weeks = Math.floor((dayNum() - dayNum(dayOf(g.from))) / 7), back = g.from > soon(); // back: the clock was ahead when this week started
+  if (weeks > 0 || back) { const d = dayOf(g.from); d.setDate(d.getDate() + weeks * 7); g.from = dayStr(d); g.paid = false; }
   const end = dayOf(g.from); end.setDate(end.getDate() + 6);
-  const done = Object.entries(S.log).filter(([k, v]) => k >= g.from && v.h[g.h]).length;
+  const last = dayStr(end), done = Object.entries(S.log).filter(([k, v]) => k >= g.from && k <= last && v.h[g.h]).length;
+  if (back) g.paid = done >= g.n;
+  if (g.off) return null;
   return {name:allHabits().find(h => h[2] === g.h)[0], n:g.n, done:Math.min(done, g.n), end};
 }
 function checkGoal() {
@@ -1328,7 +1339,7 @@ let shownDay = dayStr();
 function newDay() {
   if (shownDay === dayStr() || document.querySelector('dialog[open]')) return;
   if (calPick === shownDay) calPick = dayStr();
-  shownDay = dayStr(); challenge = pickChallenge(); quiz = dailyQuiz(); picks = quiz.map(() => null); weekPick = byWeek ? 7 : 6; late = false; render();
+  mendStreak(); shownDay = dayStr(); challenge = pickChallenge(); quiz = dailyQuiz(); picks = quiz.map(() => null); weekPick = byWeek ? 7 : 6; late = false; render();
 }
 setInterval(newDay, 30000);
 // A Home Screen app can stay open for days, so coming back on a new day reloads it, which also picks up new versions
@@ -1514,6 +1525,7 @@ $('oOff').onclick = () => {
 $('habits').addEventListener('click', e => {
   if (e.target.closest('[data-add]')) return openOwn();
   const b = e.target.closest('[data-h]'); if (!b) return;
+  if (late && shownDay !== dayStr()) return newDay(); // midnight just passed, so "yesterday" isn't the day on show anymore
   const [n, p, id] = habitOf(b), day = logDay();
   if (editing) {
     if (isOwn(id)) return openOwn(id);
@@ -1555,7 +1567,7 @@ const ecoDays = {
   '03-30':['International Day of Zero Waste', ['shopping-bag','glass-water'], UN + 'zero-waste-day'],
   '04-22':['Earth Day', [], UN + 'earth-day'],
   '05-20':['World Bee Day', ['flower-2'], 'https://www.fao.org/world-bee-day/en'],
-  '06-03':['World Bicycle Day', ['bike'], UN + 'bicycle-day'],
+  '06-03':['World Bicycle Day', ['bike'], UN + 'world-bicycle-day'],
   '06-05':['World Environment Day', [], UN + 'environment-day'],
   '06-08':['World Oceans Day', ['trash-2','glass-water'], UN + 'oceans-day'],
   '09-07':['International Day of Clean Air', ['bike','lightbulb'], 'https://www.cleanairblueskies.org/'],
@@ -1991,7 +2003,7 @@ function renderCal() {
     $('calDays').innerHTML = '<span></span>'.repeat(first.getDay()) + Array.from({length:days}, (_, i) => `<button type="button" data-day="${key(i + 1)}">${i + 1}</button>`).join('');
   }
   for (const b of $('calDays').querySelectorAll('[data-day]')) {
-    const k = b.dataset.day, log = S.log[k], pts = log ? log.pts : 0, note = log && log.n;
+    const k = b.dataset.day, log = k > t ? null : S.log[k], pts = log ? log.pts : 0, note = log && log.n;
     if (pts) active++;
     b.className = `s${shade(pts)}${k === t ? ' now' : ''}${note ? ' noted' : ''}${ecoDay(k) ? ' eco' : ''}`; b.disabled = k > t;
     b.setAttribute('aria-pressed', k === calPick);
@@ -2491,7 +2503,7 @@ $('bkNo').onclick = () => { restored = null; $('bkAsk').hidden = true; };
 $('bkYes').onclick = () => {
   if (!restored) return;
   if (party) { clearTimeout(party.timer); party = null; }
-  Object.assign(S, restored, {age:S.age, share:S.share, listed:S.listed}); restored = null; // the age answer and joining the leaderboard are up to this browser, not the backup
+  Object.assign(S, restored, {age:S.age, share:S.share, listed:S.listed}); restored = null; mendStreak(); // the age answer and joining the leaderboard are up to this browser, not the backup
   $('dProfile').close(); levelUp(); checkBadges(); save(); render(); toast('Backup restored', true);
 };
 
@@ -2547,7 +2559,7 @@ $('quizBtn').onclick = () => { if (S.quizDate !== shownDay) picks = quiz.map(() 
 // Spaced repetition: a right answer moves a question up a box, so it waits longer. A miss sends it back to box 0.
 // S.cards holds [box, day it was last answered]. Practice pays no points, only two badges.
 const waits = [0, 1, 3, 7, 21, 60];
-const dueOn = ([box, day]) => dayBefore(day, -waits[box]);
+const dueOn = ([box, day]) => day > soon() ? dayStr() : dayBefore(day, -waits[box]);
 const due = x => { const c = S.cards[x.id]; return !c || dueOn(c) <= dayStr(); };
 const learned = () => Object.values(S.cards).filter(c => c[0] > 1).length;
 function grade(x, right) {
@@ -3047,7 +3059,7 @@ $('ffNext').onclick = () => {
 $('ffAgain').onclick = startFace;
 
 addEventListener('storage', e => { if (e.key === KEY && !example) location.reload(); });
-levelUp(); checkBadges();
+mendStreak(); levelUp(); checkBadges();
 if (S.lifetime) save();
 render();
 document.body.dataset.on = 'today'; showPage(); firstTour();

@@ -1126,7 +1126,7 @@ const T = {
   // Questions come back after 1, 3, 7... days, misses right away
   async practice() {
     const at = (n) => new Date(2026, 6, 10 + n, 16);
-    const p = await pg({ lifetime: 10, badges: ['first'], cards: { 'led.1': [0, '2026-07-10'], 'tree.1': [1, '2026-07-09'], 'food.1': [1, '2026-07-10'], 'zzz.1': [3, '2026-07-01'], 'pizza.1': 'x', 'cans.1': [99, '2027-01-01'] } }, { time: at(0) });
+    const p = await pg({ lifetime: 10, badges: ['first'], cards: { 'led.1': [0, '2026-07-10'], 'tree.1': [1, '2026-07-09'], 'food.1': [1, '2026-07-10'], 'zzz.1': [3, '2026-07-01'], 'pizza.1': 'x', 'cans.1': [99, '2999-01-01'] } }, { time: at(0) });
     ok((await p.tx('#pracBtn')) === 'Practice (2 due)', 'practice button ' + (await p.tx('#pracBtn')));
     await p.click('#pracBtn');
     ok((await p.tx('#pcKnown')) === '0 of 45 learned' && (await p.tx('#pcNum')) === 'Question 1 of 10', 'starts at question 1 of 10');
@@ -1598,6 +1598,50 @@ const T = {
     is(await go('America/New_York', '2026-11-01T12:00:00Z', '2026-10-31'), '5-day streak > 6', 'clock change keeps the streak');
     is(await go('America/New_York', '2026-12-22T23:00:00Z', '2026-12-20'), '0-day streak > 1', 'a missed day ends it');
   },
+  // A device clock that's wrong for a while must not cost any saved days, the streak or the goal
+  async wrongclock() {
+    const at = (n) => new Date(2026, 6, 20 + n, 16),
+      log = {};
+    for (let i = 0; i < 12; i++) log[day(i, at(0))] = { pts: 15, h: { recycle: 1 }, g: {}, x: [], ...(i === 3 ? { n: 'Rain' } : {}) };
+    const st = { lifetime: 2000, level: 21, points: 0, coins: 9, streak: 12, lastAction: '2026-07-20', log, badges: ['first', 'week', 'start'], stats: { habits: { recycle: 30 }, best: 12 }, goal: { h: 'recycle', n: 3, from: '2026-07-18', paid: true }, cards: { 'led.1': [3, '2026-07-20'] } };
+    const p = await pg(st, { time: at(0) });
+    const go = async (when) => {
+      await p.clock.setSystemTime(when);
+      await p.reload();
+      return p.S();
+    };
+    for (const [when, what] of [
+      [new Date(2001, 0, 1, 8), 'a clock that lost its date'],
+      [at(-6), 'a clock a week behind'],
+      [at(900), 'a clock years ahead'],
+    ]) {
+      const wrong = await go(when);
+      ok(Object.keys(wrong.log).length === 12 && wrong.log['2026-07-17'].n === 'Rain', what + ' keeps every day');
+      const s = await go(at(0));
+      ok((await p.tx('#streak')) === '12-day streak' && s.coins === 9 && s.stats.best === 12 && s.lastAction === '2026-07-20', 'and the streak is back: ' + (await p.tx('#streak')));
+      ok(s.goal.from === '2026-07-18' && s.goal.paid && /Goal reached/.test(await p.tx('#goalBtn')) && s.cards['led.1'][0] === 3, 'and so is the goal, already paid');
+    }
+    await go(at(40));
+    await p.click('[data-h="1"]');
+    ok((await p.tx('#streak')) === '1-day streak', 'logging with the clock ahead starts over');
+    await go(at(1));
+    await p.click('[data-h="1"]');
+    const s = await p.S();
+    ok(s.streak === 13 && s.lastAction === '2026-07-21', 'the right date picks the streak up again: ' + s.streak);
+    ok((await p.tx('#goalBtn')).includes('Goal reached') && s.coins < 25, 'without paying the goal twice');
+    // The clock is fixed while the app is open
+    await go(at(-3));
+    await p.clock.setSystemTime(at(2));
+    await p.clock.runFor(31000);
+    ok((await p.tx('#streak')) === '13-day streak', 'a clock fixed while the app is open: ' + (await p.tx('#streak')));
+    // Midnight passes while logging for yesterday
+    await p.clock.setSystemTime(new Date(2026, 6, 22, 23, 59, 58));
+    await p.click('#lateBtn');
+    await p.clock.setSystemTime(new Date(2026, 6, 23, 0, 0, 3));
+    const was = JSON.stringify((await p.S()).log);
+    await p.click('[data-h="1"]');
+    ok(JSON.stringify((await p.S()).log) === was, 'a tap for "yesterday" just after midnight is not put on another day');
+  },
   async rapid() {
     const p = await pg();
     await p.evaluate(() => {
@@ -1702,8 +1746,8 @@ const T = {
         log: {
           '2026-07-11': { pts: 90, h: { recycle: 3 } },
           '2026-07-10': { pts: 15, h: { bike: 1 }, n: '<b>Rode to school</b>' },
-          '2025-09-30': { pts: 45, h: { bike: 3 } },
-          '2024-01-01': { pts: 45, h: { bike: 3 } },
+          '2026-01-30': { pts: 45, h: { bike: 3 } },
+          '2001-01-01': { pts: 45, h: { bike: 3 } },
         },
       },
       { time: new Date('2026-07-11T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } },
@@ -1727,9 +1771,9 @@ const T = {
     await p.click('#printBtn');
     ok((await p.locator('#report').textContent()).includes('<b>Rode to school</b>'), 'notes go on the weekly report, as plain text');
     ok(await p.isDisabled('#calNext'), 'no next month yet');
-    for (let i = 0; i < 10; i++) await p.click('#calPrev');
-    ok((await p.tx('#calT')) === 'September 2025' && (await p.isDisabled('#calPrev')), 'goes back over a school year, to the first day logged');
-    ok(!(await p.S()).log['2024-01-01'], 'days over 400 days old are dropped');
+    for (let i = 0; i < 6; i++) await p.click('#calPrev');
+    ok((await p.tx('#calT')) === 'January 2026' && (await p.isDisabled('#calPrev')), 'goes back to the first day logged');
+    ok(!(await p.S()).log['2001-01-01'], 'a day from before the app is dropped');
   },
   async reminder() {
     const p = await pg(null, { time: new Date('2026-07-11T17:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } });
