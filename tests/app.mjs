@@ -782,6 +782,40 @@ const T = {
     ok((await q.tx('#bkUndo')) === 'Undo the restore: back to level 7, 640 pts', await q.tx('#bkUndo'));
     await q.click('#bkUndo');
     ok((await q.S()).lifetime === 640 && (await q.S()).streak === 6, 'the wrong backup can be undone, even later');
+    await q.clock.setSystemTime(new Date(2026, 7, 20, 16));
+    await q.reload();
+    await q.click('#meBtn');
+    ok(await q.isHidden('#bkUndo'), 'for a month');
+    // Nothing to fall back on
+    await q.evaluate(() => (localStorage.removeItem('ecosphere.v1.copy'), (localStorage['ecosphere.v1'] = '{"lifeti')));
+    await q.reload();
+    ok(/couldn't be read/.test(await q.tx('#toasts')) && (await q.evaluate(() => localStorage['ecosphere.v1.damaged'] === '{"lifeti')), 'a damaged save without a copy says so, and is kept');
+  },
+  async whatsnext() {
+    const at = (n) => ({ time: new Date(2026, 9, n, 16) }),
+      day = (d) => `2026-10-${d}`,
+      log = Object.fromEntries([14, 15, 16, 17, 18, 19].map((d) => [day(d), { pts: 20, h: { recycle: 2 }, g: {}, x: [] }])),
+      st = { lifetime: 640, level: 7, points: 10, streak: 6, lastAction: day(19), log, badges: ['first'], stats: { best: 6 } };
+    const line = (p) => p.tx('#hSub'),
+      top = (p) => p.evaluate(() => document.getElementById('habits').getBoundingClientRect().top + scrollY);
+    const p = await pg(st, at(20)),
+      y = await top(p);
+    ok((await line(p)) === 'One habit brings your streak to day 7 and pays 50 points and 5 coins.', await line(p));
+    await p.click('[data-h="0"]');
+    ok((await line(p)) === 'Your streak is at day 7. Day 14 pays 50 points and 5 coins.' && (await top(p)) === y, 'after a habit it looks ahead, and nothing moves');
+    await p.click('.toast button');
+    ok(/^One habit brings your streak to day 7/.test(await line(p)), 'undo takes it back');
+    const q = await pg({ ...st, streak: 5 }, at(20));
+    await q.click('[data-h="0"]');
+    ok((await line(q)) === 'Your streak is at day 6. Tomorrow pays 50 points and 5 coins.', await line(q));
+    const e = await pg({ ...st, streak: 2, lastAction: '2026-12-03' }, { time: new Date(2026, 11, 4, 16) }); // December 5 is World Soil Day
+    await e.click('[data-h="0"]');
+    ok((await line(e)) === 'Your streak is at day 3. Tomorrow is an eco day: 3 extra coins.', await line(e));
+    const r = await pg({ ...st, streak: 2, lastAction: day(19) }, at(28));
+    ok((await line(r)) === 'One habit starts a new streak. Day 7 pays 50 points and 5 coins.', await line(r));
+    const n = await pg();
+    await n.click('[data-h="0"]');
+    ok(/^Tap up to 3 times each\. One a day keeps your streak/.test(await line(n)), 'the first day explains the basics');
   },
   async pipes() {
     const p = await pg();

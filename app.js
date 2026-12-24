@@ -1078,7 +1078,7 @@ function exampleSave() {
     name:'Example student', bio:'Bike to school twice a week', log, badges:['first','start','hundred','week','grove','woodland','wild','quiz','arcade','level','proof'],
     stats:{habits:{recycle:88, bike:60, droplet:31, carrot:14, 'glass-water':27, 'shopping-bag':16, 'shower-head':12, sprout:12, lightbulb:12}, games:{recycle:9, vampire:6, pipe:12, solar:7}, quiz:18, proofs:14, best:23, tops:{pipe:214, vampire:27, solar:148}}};
 }
-let stored = null, mended = false; // the save as this tab last read or wrote it, and whether it had to come from the copy
+let stored = null, mended = ''; // the save as this tab last read or wrote it, and what to say if it was damaged
 const S = clean(example ? exampleSave() : load());
 function readSave(raw) { const d = JSON.parse(raw); if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('not a save'); return d; }
 function load() {
@@ -1091,7 +1091,8 @@ function load() {
       return d;
     } catch {
       try { localStorage.setItem(DAMAGED, stored); } catch {} // keep it, because the next save replaces it
-      const d = readSave(localStorage.getItem(COPY)); mended = true; return d;
+      mended = "Your saved progress was damaged and couldn't be read. If you have a backup, you can restore it from your profile.";
+      const d = readSave(localStorage.getItem(COPY)); mended = 'Your saved progress was damaged, so this is how it was when you opened the app before.'; return d;
     }
   } catch { canSave = false; return {}; }
 }
@@ -1435,7 +1436,7 @@ function render() {
 // Sets each habit's color
 const kinds = {recycle:'waste', 'trash-2':'waste', newspaper:'waste', bike:'move', droplet:'water', 'shower-head':'water', 'shopping-bag':'reuse', 'glass-water':'reuse', package:'reuse', shirt:'reuse',
   lightbulb:'power', unplug:'power', sprout:'grow', carrot:'grow', 'flower-2':'grow'};
-let late = false, editing = false, showAll = false, listSig = ''; // late: logging for yesterday
+let late = false, editing = false, showAll = false, listSig = '', hintOn = false; // late: logging for yesterday
 const logDay = () => late ? dayStr(daysAgo(1)) : dayStr();
 const isOwn = id => id.startsWith('own-');
 // The listed habits logged most in the last 4 weeks, for a student who hasn't picked favorites
@@ -1447,10 +1448,18 @@ function usual() {
   const all = [...S.pins, ...top].slice(0, 5);
   return all.length > 2 ? all : [];
 }
+// What logging today does for the streak, then what's waiting. Shorter once today is logged, so the line never grows after a tap.
+function whatsNext() {
+  const did = S.lastAction >= dayStr(), n = streakNow() + !did, bonus = n + 7 - n % 7, pays = 'pays 50 points and 5 coins.';
+  return did ? `Your streak is at day ${n}. ${bonus === n + 1 ? `Tomorrow ${pays}` : ecoDay(dayStr(daysAgo(-1))) ? `Tomorrow is an eco day: ${ECO_COINS} extra coins.` : `Day ${bonus} ${pays}`}`
+    : n === 1 ? `One habit starts a new streak. Day 7 ${pays}`
+    : `One habit brings your streak to day ${n}${n % 7 ? `. Day ${bonus}` : ' and'} ${pays}`;
+}
 let firstTime = !S.lifetime; // until the page is opened again, so the list doesn't move right after the first tap
 // Favorites and the student's own habits come first. With 3 or more favorites, the rest wait behind a button.
 function renderHabits() {
   const h = S.log[logDay()]?.h || {}, list = liveHabits(), first = x => S.pins.includes(x[2]) || isOwn(x[2]);
+  const before = Object.keys(S.log).some(k => k < dayStr()); // has used the app on an earlier day
   const own = list.length - habits.length, few = S.pins.length > 2 && !showAll && !editing;
   // While the list is being edited nothing moves, so a tap can't land on the wrong habit
   const sig = JSON.stringify([S.own, editing || S.pins]);
@@ -1479,11 +1488,13 @@ function renderHabits() {
   $('moreBtn').textContent = often.length ? `Show just the ${often.length} I log most` : showAll ? 'Show only my favorites' : `Show the other ${hidden} habits`;
   $('moreBtn').setAttribute('aria-expanded', showAll || !!often.length);
   $('hH').textContent = editing ? 'Choose your favorites' : late ? 'What did you do yesterday?' : 'What did you do today?';
-  $('hSub').textContent = editing ? 'Favorites come first. Pick 3 or more and the rest fold away.'
+  const hint = $('hSub'), now = !editing && !late;
+  hint.style.minHeight = now && hintOn ? hint.offsetHeight + 'px' : ''; hintOn = now; // so the habits don't jump under a finger
+  hint.textContent = editing ? 'Favorites come first. Pick 3 or more and the rest fold away.'
     : late ? `These count for ${inWords(daysAgo(1), {weekday:'long'})}, and can fix a streak you forgot to log.`
-    : S.lifetime < 500 ? 'Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.' : 'Tap up to 3 times each.';
+    : before ? whatsNext() : 'Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.';
   $('also').hidden = editing || late || firstTime || S.quizDate === dayStr() && S.challengeDate === dayStr();
-  $('lateBtn').hidden = editing || !late && !Object.keys(S.log).some(k => k < dayStr());
+  $('lateBtn').hidden = editing || !late && !before;
   $('lateBtn').textContent = late ? 'Back to today' : 'Log yesterday';
   $('editBtn').hidden = late || firstTime && !S.pins.length && !S.own.length; $('editBtn').textContent = editing ? 'Done' : 'Edit list';
   $('editBtn').classList.toggle('go', editing);
@@ -2525,7 +2536,7 @@ $('bkFile').onchange = async e => {
 $('bkNo').onclick = () => { restored = null; $('bkAsk').hidden = true; };
 $('bkYes').onclick = () => {
   if (!restored) return;
-  if (S.lifetime && !example) try { localStorage.setItem(BEFORE, JSON.stringify(S)); } catch {}
+  if (S.lifetime) keepBefore();
   swapIn(restored, 'Backup restored'); restored = null;
 };
 function swapIn(d, says) {
@@ -2533,12 +2544,12 @@ function swapIn(d, says) {
   Object.assign(S, d, {age:S.age, share:S.share, listed:S.listed}); mendStreak(); // the age answer and joining the leaderboard are up to this browser, not the backup
   $('dProfile').close(); levelUp(); checkBadges(); save(); render(); toast(says, true);
 }
-// After restoring the wrong backup. It trades places with the progress on show, so it can be undone too.
-const before = () => { try { return example ? null : clean(readSave(localStorage.getItem(BEFORE))); } catch { return null; } };
+// After restoring the wrong backup, for a month. It trades places with the progress on show, so it can be undone too.
+function keepBefore() { if (!example) try { localStorage.setItem(BEFORE, JSON.stringify({...S, until:dayStr(daysAgo(-30))})); } catch {} }
+const before = () => { try { const d = readSave(localStorage.getItem(BEFORE)); return example || !(d.until >= dayStr()) ? null : clean(d); } catch { return null; } };
 $('bkUndo').onclick = () => {
   const d = before(); if (!d) return;
-  try { localStorage.setItem(BEFORE, JSON.stringify(S)); } catch {}
-  swapIn(d, 'Your earlier progress is back');
+  keepBefore(); swapIn(d, 'Your earlier progress is back');
 };
 
 /* ---------- quiz ---------- */
@@ -3097,7 +3108,7 @@ for (const back of ['visibilitychange', 'pageshow']) addEventListener(back, () =
 mendStreak(); levelUp(); checkBadges();
 if (S.lifetime) save();
 render(); askBackup();
-if (mended) toast("Your saved progress was damaged, so this is how it was when you opened the app before.", true);
+if (mended) toast(mended, true);
 document.body.dataset.on = 'today'; showPage(); firstTour();
 if (example) $('exampleBar').hidden = false; else initCloud();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline mode unavailable', e));
