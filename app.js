@@ -1122,6 +1122,7 @@ function nextGuest() {
   return can.sort((a, b) => (web[b].biome === S.biome) - (web[a].biome === S.biome) || (S.web[b] || 0) - (S.web[a] || 0))[0] || null;
 }
 const visitsLeft = id => web[id].stay - (S.web[id] || 0);
+let telling = 0;
 // The first habit of the day brings a visitor. Only real habits do, not games or yesterday's log.
 function visit() {
   if (S.guest && S.guest.d === dayStr()) return;
@@ -1129,7 +1130,12 @@ function visit() {
   S.guest = {d:dayStr(), id}; S.web[id] = (S.web[id] || 0) + 1;
   const left = visitsLeft(id), see = {label:'See it', run:() => { S.biome = web[id].biome; webAt = null; save(); render(); location.hash = 'forest'; }};
   if (!left) S.coins += GUEST_COINS;
-  setTimeout(() => { if (S.guest && S.guest.id === id) toast(left ? `${up(aName(id))} visited your forest` : `The ${nameOf(id).toLowerCase()} moved in: +${GUEST_COINS} coins`, true, see); }, 500);
+  const day = dayStr(), tell = () => {
+    if (!S.guest || S.guest.id !== id || S.guest.d !== day) return; // taken back
+    if ($('toasts').children.length > 2) return void (telling = setTimeout(tell, 500)); // wait for room
+    toast(left ? `${up(aName(id))} visited your forest` : `The ${nameOf(id).toLowerCase()} moved in: +${GUEST_COINS} coins`, true, see);
+  };
+  clearTimeout(telling); telling = setTimeout(tell, 500);
 }
 const GUEST_COINS = 5;
 function checkBadges() {

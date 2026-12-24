@@ -1634,7 +1634,10 @@ const T = {
     // A tree, a badge and a visitor at once: Undo stays on screen
     p = await pg({ ...st, points: 95, lifetime: 995, level: 10, trees: Array(9).fill('birch') }, at(10));
     await p.click('[data-h="0"]');
-    ok(/visited your forest/.test(await toasts(p)) && (await p.locator('.toast button:has-text("Undo")').count()) === 1, 'Undo stays when a lot happens at once');
+    const crowd = await toasts(p);
+    ok(/Undo/.test(crowd) && /fully grown/.test(crowd) && !/visited/.test(crowd), 'the visitor waits while a lot happens at once: ' + crowd);
+    await p.waitForTimeout(3600);
+    ok(/visited your forest/.test(await toasts(p)), 'and is announced after that');
 
     // Odd saves
     p = await pg({ ...st, web: { moth: 99, jay: -1, nope: 3, hawk: 'x', hare: null }, guest: { d: 'soon', id: 'jay' } }, at(10));
