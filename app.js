@@ -11,7 +11,9 @@ const dayNum = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMon
 const shuffle = (list, rnd = Math.random) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, glide = reduced ? 'auto' : 'smooth';
+const num = n => n.toLocaleString('en-US'), nOf = (word, n) => `${n} ${word}${n === 1 ? '' : 's'}`; // 1,234 and "3 habits"
+const inWords = (day, parts) => day.toLocaleDateString('en-US', parts);
 
 // Shared reusable SVG defs & elements to match the illustration
         const soilMound = `
@@ -1270,7 +1272,7 @@ function checkGoal() {
 function renderGoal() {
   const g = goalNow(), b = $('goalBtn');
   b.hidden = !g && !S.lifetime; // takes the place of the habit finder after the first habit
-  const until = g && g.end.toLocaleDateString('en-US', {weekday:'long'});
+  const until = g && inWords(g.end, {weekday:'long'});
   b.innerHTML = !g ? `${ic('calendar-check')}<span><b>Set a goal for the week</b><small>Pick one habit to work on, for 5 coins</small></span>`
     : `${ic('calendar-check')}<span><b>Goal: ${esc(g.name.toLowerCase())} on ${g.n} days</b><small>${g.done === g.n ? `Goal reached. A new week starts after ${until}` : `${g.done} of ${g.n} so far, through ${until}`}</small></span><span class="dots" aria-hidden="true">${Array.from({length:g.n}, (_, i) => `<i${i < g.done ? ' class="on"' : ''}></i>`).join('')}</span>`;
 }
@@ -1307,7 +1309,7 @@ function levelUp() {
     const t = titles.find(x => x.level === S.level), b = t && Object.keys(biomes).find(k => biomes[k].level === S.level);
     if (t) S.title = t.title;
     if (b) S.biome = b;
-    toast(`Your ${trees[tree].name.toLowerCase()} tree is fully grown: +${rate} coin${rate === 1 ? '' : 's'}`, true, {label:'See forest', run:() => { location.hash = 'forest'; }});
+    toast(`Your ${trees[tree].name.toLowerCase()} tree is fully grown: +${nOf('coin', rate)}`, true, {label:'See forest', run:() => { location.hash = 'forest'; }});
     boom();
     if (party) clearTimeout(party.timer);
     party = {tree, level, timer:setTimeout(() => {
@@ -1344,7 +1346,7 @@ function gameOver(g, pts, coin, label) {
   if (coin) S.stats.games[g] = (S.stats.games[g] || 0) + 1;
   reward(pts, coin, label);
   const left = paidLeft(g);
-  return `+${pts} pts${coin ? ' and 1 coin' : ''}. ${left ? `${left} paid round${left === 1 ? '' : 's'} left today.` : 'That was your last paid round today.'}`;
+  return `+${pts} pts${coin ? ' and 1 coin' : ''}. ${left ? `${nOf('paid round', left)} left today.` : 'That was your last paid round today.'}`;
 }
 // Past midnight (or when the iPad wakes up) the challenge, quiz, limits and streak move to the new day
 let shownDay = dayStr();
@@ -1397,7 +1399,7 @@ function render() {
   if (was) note.style.minHeight = note.offsetHeight + 'px'; // so the habits don't jump under a finger
   note.textContent = resting() ? `You missed yesterday, and that's okay. Log a habit today to keep your ${S.streak}-day streak.`
     : away > 2 ? `Welcome back${who}. Your forest is just as you left it. One habit starts a new streak${S.stats.best > 1 ? `, and your best is ${S.stats.best} days` : ''}.`
-    : was ? `Good to have you back. Your streak is at ${streakNow()} day${streakNow() === 1 ? '' : 's'}.` : '';
+    : was ? `Good to have you back. Your streak is at ${nOf('day', streakNow())}.` : '';
   note.hidden = !note.textContent;
   // challenge
   const done = S.challengeDate === dayStr();
@@ -1425,7 +1427,7 @@ function render() {
   document.querySelectorAll('[data-game]').forEach(b => { const p = b.querySelector('.pay'); p.dataset.full ||= p.textContent; const on = paidLeft(b.dataset.game); p.textContent = on ? p.dataset.full : 'Practice only'; p.classList.toggle('plain', !on);
     const s = b.querySelector('small'); s.dataset.full ||= s.textContent; s.textContent = s.dataset.full + (topText(b.dataset.game) ? `. Best: ${topText(b.dataset.game)}` : ''); });
   renderForest(); renderRanks();
-  $('life').textContent = S.lifetime.toLocaleString('en-US'); $('treesN').textContent = S.trees.length;
+  $('life').textContent = num(S.lifetime); $('treesN').textContent = S.trees.length;
   $('unsaved').hidden = canSave;
   if ($('dShop').open) renderShop();
 }
@@ -1478,7 +1480,7 @@ function renderHabits() {
   $('moreBtn').setAttribute('aria-expanded', showAll || !!often.length);
   $('hH').textContent = editing ? 'Choose your favorites' : late ? 'What did you do yesterday?' : 'What did you do today?';
   $('hSub').textContent = editing ? 'Favorites come first. Pick 3 or more and the rest fold away.'
-    : late ? `These count for ${daysAgo(1).toLocaleDateString('en-US', {weekday:'long'})}, and can fix a streak you forgot to log.`
+    : late ? `These count for ${inWords(daysAgo(1), {weekday:'long'})}, and can fix a streak you forgot to log.`
     : S.lifetime < 500 ? 'Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.' : 'Tap up to 3 times each.';
   $('also').hidden = editing || late || firstTime || S.quizDate === dayStr() && S.challengeDate === dayStr();
   $('lateBtn').hidden = editing || !late && !Object.keys(S.log).some(k => k < dayStr());
@@ -1495,7 +1497,7 @@ $('moreBtn').onclick = () => {
   const often = usual(), was = S.pins;
   if (!often.length) { showAll = !showAll; return renderHabits(); }
   S.pins = often; showAll = false; save(); renderHabits();
-  $('hH').scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
+  $('hH').scrollIntoView({block:'start', behavior:glide});
   toast('These are your favorites now. Edit list changes them.', false, undoPins(was));
 };
 // Adding or changing one of your own habits
@@ -1602,7 +1604,7 @@ function renderEco() {
   box.hidden = !e; if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
   let n = 1; while (!ecoDay(dayStr(daysAgo(-n)))) n++;
   const d = daysAgo(-n), next = ecoDay(dayStr(d));
-  $('calEco').innerHTML = `Next eco day: <a href="${next[2]}" target="_blank" rel="noopener">${next[0]}</a>, ${n === 1 ? 'tomorrow' : d.toLocaleDateString('en-US', {month:'long', day:'numeric'})}. Log ${ecoHabits(next)} that day for ${ECO_COINS} extra coins.`;
+  $('calEco').innerHTML = `Next eco day: <a href="${next[2]}" target="_blank" rel="noopener">${next[0]}</a>, ${n === 1 ? 'tomorrow' : inWords(d, {month:'long', day:'numeric'})}. Log ${ecoHabits(next)} that day for ${ECO_COINS} extra coins.`;
 }
 
 /* ---------- home projects ---------- */
@@ -1617,15 +1619,15 @@ function renderProj() {
   $('pjT').textContent = x ? x.name : 'Home projects';
   if (!x) {
     $('pjSub').textContent = `Take as many days as you need. Finishing one pays ${PROJ_PTS} points and ${PROJ_COINS} coins.`;
-    redraw($('pjList'), all.map(([id, p]) => { const {s, d} = projOf(id); return `<button class="habit k-${p.kind}${d ? ' did' : ''}" type="button" data-proj="${id}"><span class="tile">${ic(p.icon)}</span><span><b>${p.name}</b><small>${d ? `Finished ${dayOf(d).toLocaleDateString('en-US', {month:'long', day:'numeric'})}` : s.length ? `${s.length} of ${p.steps.length} steps done` : `${p.steps.length} steps`}</small></span><span class="end">${ic(d ? 'check' : 'chevron-right')}</span></button>`; }).join(''));
+    redraw($('pjList'), all.map(([id, p]) => { const {s, d} = projOf(id); return `<button class="habit k-${p.kind}${d ? ' did' : ''}" type="button" data-proj="${id}"><span class="tile">${ic(p.icon)}</span><span><b>${p.name}</b><small>${d ? `Finished ${inWords(dayOf(d), {month:'long', day:'numeric'})}` : s.length ? `${s.length} of ${p.steps.length} steps done` : `${p.steps.length} steps`}</small></span><span class="end">${ic(d ? 'check' : 'chevron-right')}</span></button>`; }).join(''));
     return;
   }
   const {s, n, d} = projOf(projAt), left = x.steps.length - s.length;
-  $('pjSub').textContent = d ? `Finished ${dayOf(d).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})}` : 'Tick each step when you\'ve done it.';
+  $('pjSub').textContent = d ? `Finished ${inWords(dayOf(d), {month:'long', day:'numeric', year:'numeric'})}` : 'Tick each step when you\'ve done it.';
   redraw($('pjSteps'), x.steps.map((t, i) => `<label class="check"><input type="checkbox" data-step="${i}"${s.includes(i) ? ' checked' : ''}${d ? ' disabled' : ''}><span>${t}</span></label>`).join(''));
   $('pjFrom').innerHTML = x.from ? `Steps based on advice from ${x.from.replace(/[()]/g, '')}.` : '';
   $('pjNote').placeholder = x.ask; if (document.activeElement !== $('pjNote')) $('pjNote').value = n;
-  $('pjDone').hidden = !!d; $('pjSays').textContent = d ? '' : left ? `${left} step${left === 1 ? '' : 's'} to go.` : $('pjNote').value.trim() ? '' : 'Last thing: write what you found out.';
+  $('pjDone').hidden = !!d; $('pjSays').textContent = d ? '' : left ? `${nOf('step', left)} to go.` : $('pjNote').value.trim() ? '' : 'Last thing: write what you found out.';
 }
 const openProj = id => { projAt = id; $('pjNote').blur(); renderProj(); $('pjT').focus({preventScroll:true}); };
 const setProj = change => { S.projects[projAt] = {...projOf(projAt), ...change}; };
@@ -1770,7 +1772,7 @@ function firstTour() {
 let weekPick = 6; // 0 = six days ago, 6 = today
 const lastWeek = () => Array.from({length:7}, (_, i) => { const d = daysAgo(6 - i); return {d, log:S.log[dayStr(d)] || {pts:0, h:{}, g:{}, x:[]}}; });
 function impact(counts = S.stats.habits) {
-  const h = id => counts[id] || 0, few = n => (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)).toLocaleString('en-US');
+  const h = id => counts[id] || 0, few = n => num(n < 10 ? Math.round(n * 10) / 10 : Math.round(n));
   return [
     ['water saved', h('droplet') * 4 + h('shower-head') * 2.5, 'gal'],
     ['CO₂ avoided', h('bike') * .9 + h('carrot') * 3, 'lbs'],
@@ -1780,7 +1782,7 @@ function impact(counts = S.stats.habits) {
 // What happened on a day, in words
 function didOn(log) {
   const names = allHabits().filter(h => log.h[h[2]]).map(h => h[0] + (log.h[h[2]] > 1 ? ` ×${log.h[h[2]]}` : '')), games = sum(log.g);
-  if (games) names.push(`${games} game${games === 1 ? '' : 's'}`);
+  if (games) names.push(nOf('game', games));
   return [...names, ...log.x].join(', ');
 }
 let byWeek = false;
@@ -1790,7 +1792,6 @@ const lastWeeks = () => Array.from({length:8}, (_, i) => {
   for (const [k, v] of Object.entries(S.log)) if (k >= a && k <= z) { log.pts += v.pts; for (const h in v.h) log.h[h] = (log.h[h] || 0) + v.h[h]; }
   return {d:from, to, log};
 });
-const nHabits = n => `${n} habit${n === 1 ? '' : 's'}`;
 function renderWeek() {
   const older = Object.keys(S.log).some(k => k < dayStr(daysAgo(6)));
   if (!older) byWeek = false;
@@ -1802,18 +1803,18 @@ function renderWeek() {
   $('weekT').textContent = byWeek ? 'Your weeks' : 'Your week';
   $('week').setAttribute('aria-label', byWeek ? 'Points each week, last 8 weeks' : 'Points each day, last 7 days');
   $('week').style.gridTemplateColumns = `repeat(${list.length},minmax(0,1fr))`;
-  $('weekSum').textContent = total ? `${total.toLocaleString('en-US')} points from the last ${span}, ${nHabits(n)} logged` : `Your points for the last ${span} show up here`;
+  $('weekSum').textContent = total ? `${num(total)} points from the last ${span}, ${nOf('habit', n)} logged` : `Your points for the last ${span} show up here`;
   if ($('week').children.length !== list.length) $('week').innerHTML = list.map((_, i) => `<button type="button" data-d="${i}"><span class="v"></span><i></i><span class="d"></span></button>`).join('');
   [...$('week').children].forEach((b, i) => {
     const {d, log} = list[i], [v, bar, l] = b.children;
     b.className = i === last ? 'now' : ''; b.setAttribute('aria-pressed', i === weekPick);
-    v.textContent = log.pts || ''; bar.style.height = log.pts ? Math.max(4, Math.round(log.pts / top * 116)) + 'px' : '0'; l.textContent = byWeek ? md(d) : i === last ? 'Today' : d.toLocaleDateString('en-US', {weekday:'short'});
+    v.textContent = log.pts || ''; bar.style.height = log.pts ? Math.max(4, Math.round(log.pts / top * 116)) + 'px' : '0'; l.textContent = byWeek ? md(d) : i === last ? 'Today' : inWords(d, {weekday:'short'});
     b.setAttribute('aria-label', `${v.textContent} ${l.textContent}, ${log.pts ? 'points' : 'no points'}`.trim());
   });
   const {d, to, log} = list[weekPick];
   const most = allHabits().filter(h => log.h[h[2]]).sort((a, b) => log.h[b[2]] - log.h[a[2]]).slice(0, 3).map(h => `${h[0]} ×${log.h[h[2]]}`);
-  const text = byWeek ? `${md(d)} to ${md(to)}: ${most.length ? `${nHabits(sum(log.h))}. Most often: ${most.join(', ')}` : 'nothing logged'}`
-    : `${weekPick === 6 ? 'Today' : d.toLocaleDateString('en-US', {weekday:'long'})}: ${didOn(log) || 'nothing logged' + (weekPick === 6 ? ' yet' : '')}`;
+  const text = byWeek ? `${md(d)} to ${md(to)}: ${most.length ? `${nOf('habit', sum(log.h))}. Most often: ${most.join(', ')}` : 'nothing logged'}`
+    : `${weekPick === 6 ? 'Today' : inWords(d, {weekday:'long'})}: ${didOn(log) || 'nothing logged' + (weekPick === 6 ? ' yet' : '')}`;
   if ($('weekDay').textContent !== text) $('weekDay').textContent = text;
   $('pledge').hidden = !S.bio; $('pledge').innerHTML = `My pledge: <b>${esc(S.bio)}</b>`;
   const said = noticed(); $('notice').hidden = !said.length || byWeek; $('noticeList').innerHTML = said.map(x => `<li>${esc(x)}</li>`).join('');
@@ -1827,27 +1828,27 @@ function noticed() {
   if (!keys.length || keys[0] > dayStr(daysAgo(14)) || S.lastAction < dayStr(daysAgo(6))) return out;
   const between = (a, b) => { const h = {}; for (let i = a; i <= b; i++) for (const [id, n] of Object.entries(S.log[dayStr(daysAgo(i))]?.h || {})) h[id] = (h[id] || 0) + n; return h; };
   const now = between(1, 7), before = between(8, 14), /* up to yesterday, because today isn't over */ diff = sum(now) - sum(before), list = liveHabits();
-  out.push(diff > 0 ? `${nHabits(diff)} more than the week before.` : diff < 0 ? `${nHabits(-diff)} fewer than the week before.` : 'The same number of habits as the week before.');
+  out.push(diff > 0 ? `${nOf('habit', diff)} more than the week before.` : diff < 0 ? `${nOf('habit', -diff)} fewer than the week before.` : 'The same number of habits as the week before.');
   const up = list.map(h => [h[0], (now[h[2]] || 0) - (before[h[2]] || 0), now[h[2]] || 0]).sort((a, b) => b[1] - a[1])[0];
   if (up[1] > 1) out.push(`${up[0]} went up the most: ${up[2]} times, from ${up[2] - up[1]}.`);
   // The weekday with the most habits over the last 8 weeks, if it stands out
   const days = [0, 0, 0, 0, 0, 0, 0], gone = {};
   for (let i = 0; i < 56; i++) { const d = daysAgo(i), h = S.log[dayStr(d)]?.h || {}; days[d.getDay()] += sum(h); for (const id in h) gone[id] ??= i; }
   const best = Math.max(...days), rest = (sum(days) - best) / 6;
-  if (keys.length > 13 && best > rest * 1.3) out.push(`${new Date(2026, 1, 1 + days.indexOf(best)).toLocaleDateString('en-US', {weekday:'long'})} is your busiest day.`);
+  if (keys.length > 13 && best > rest * 1.3) out.push(`${inWords(new Date(2026, 1, 1 + days.indexOf(best)), {weekday:'long'})} is your busiest day.`);
   const lost = list.filter(h => (S.stats.habits[h[2]] || 0) > 4 && (gone[h[2]] ?? 99) > 13).sort((a, b) => S.stats.habits[b[2]] - S.stats.habits[a[2]])[0];
   if (lost) out.push(`You used to log "${lost[0]}" often, but not in the last two weeks.`);
   return out.slice(0, 3);
 }
 $('spanBtn').onclick = () => { byWeek = !byWeek; weekPick = byWeek ? 7 : 6; renderWeek(); };
 $('printBtn').onclick = () => {
-  const goal = goalNow(), days = lastWeek(), date = d => d.toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'}), total = days.reduce((a, x) => a + x.log.pts, 0);
+  const goal = goalNow(), days = lastWeek(), date = d => inWords(d, {weekday:'long', month:'short', day:'numeric'}), total = days.reduce((a, x) => a + x.log.pts, 0);
   $('report').innerHTML = `<h1>EcoSphere weekly report</h1>
     <p><b>${esc(S.name)}</b>${S.league ? `, ${esc(S.league)}` : ''}<br>${date(days[0].d)} to ${date(days[6].d)}</p>
     <table><tr><th>Day</th><th>What I did</th><th>Points</th></tr>${days.map(({d, log}) => `<tr><td>${date(d)}</td><td>${esc(didOn(log)) || 'Nothing logged'}${log.n ? `<br><i>${esc(log.n)}</i>` : ''}</td><td>${log.pts}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td><b>${total}</b></td></tr></table>
     <h2>Since I started</h2><p>${[`${sum(S.stats.habits)} habits logged`, `${S.trees.length} trees`, `best streak ${S.stats.best} days`, `${S.badges.length} badges`, ...impact().map(([what, n]) => `${n} ${what}`)].join(', ')}</p>
     ${goal ? `<h2>My goal this week</h2><p>${esc(goal.name)} on ${goal.n} days: ${goal.done} of ${goal.n} so far</p>` : ''}
-    ${Object.keys(projects).some(id => projOf(id).d) ? `<h2>Home projects I finished</h2>${Object.entries(projects).filter(([id]) => projOf(id).d).map(([id, p]) => `<p><b>${p.name}</b>, ${dayOf(projOf(id).d).toLocaleDateString('en-US', {month:'short', day:'numeric'})}: ${esc(projOf(id).n)}</p>`).join('')}` : ''}
+    ${Object.keys(projects).some(id => projOf(id).d) ? `<h2>Home projects I finished</h2>${Object.entries(projects).filter(([id]) => projOf(id).d).map(([id, p]) => `<p><b>${p.name}</b>, ${inWords(dayOf(projOf(id).d), {month:'short', day:'numeric'})}: ${esc(projOf(id).n)}</p>`).join('')}` : ''}
     ${S.bio ? `<h2>My pledge</h2><p>${esc(S.bio)}</p>` : ''}
     <h2>What was easy, what was hard, and what I'll try next week</h2><div class="line"></div><div class="line"></div><div class="line"></div>
     <p>Habits are logged by the student. Savings are estimates.</p>`;
@@ -1889,7 +1890,7 @@ $('shGo').onclick = async () => {
     drawShower();
     try { const lock = await navigator.wakeLock?.request('screen'); if (sh.tick) sh.lock = lock; else lock?.release(); } catch {} // keeps the screen on where it can
   } else if (step === 'stop') {
-    const t = sh.took = Math.floor((Date.now() - sh.from) / 1000), gap = S.shower * 60 - t, gal = s => { const g = Math.round(s / 60 * 2.5 * 2) / 2; return `about ${g} gallon${g === 1 ? '' : 's'}`; };
+    const t = sh.took = Math.floor((Date.now() - sh.from) / 1000), gap = S.shower * 60 - t, gal = s => { const g = Math.round(s / 60 * 2.5 * 2) / 2; return `about ${nOf('gallon', g)}`; };
     stopShower(); drawShower(); $('shAgain').hidden = false;
     const real = t >= 60, won = real && gap >= 0;
     $('shSays').textContent = !real ? "That was under a minute, so it doesn't count as a shower." : `${clock(t)} and ${gal(t)}. ` + (won ? gap >= 12 ? `That's ${clock(gap)} under your goal, ${gal(gap)} less.` : 'Right on your goal.' : `That's ${clock(-gap)} over your goal. Try again next time.`);
@@ -1926,7 +1927,7 @@ function drawCode() {
   const week = lastWeek(), pts = week.reduce((a, x) => a + x.log.pts, 0), habitsN = week.reduce((a, x) => a + sum(x.log.h), 0);
   const x = {day:dayNum() - dayNum(codeStart), pts, habits:habitsN, trees:S.trees.length, streak:streakNow(), id:shortId(S.id)};
   $('cdCode').textContent = S.codeName ? `${makeCode(x)} ${S.codeName}` : ''; $('cdCopy').disabled = !S.codeName;
-  $('cdSays').textContent = `It holds this name and your totals: ${nHabits(habitsN)} and ${pts} points in the last 7 days, a ${x.streak}-day streak and ${nTrees(x.trees)}. It doesn't say which habits, and your notes stay here.`;
+  $('cdSays').textContent = `It holds this name and your totals: ${nOf('habit', habitsN)} and ${pts} points in the last 7 days, a ${x.streak}-day streak and ${nOf('tree', x.trees)}. It doesn't say which habits, and your notes stay here.`;
 }
 $('codeBtn').onclick = () => { $('cdName').value = S.codeName; drawCode(); open('dCode'); };
 $('cdName').oninput = () => { S.codeName = codeName($('cdName').value); drawCode(); save(); };
@@ -1952,10 +1953,10 @@ function classTotals() {
   const now = klass.list.filter(counts), add = k => now.reduce((a, x) => a + x[k], 0);
   return {n:now.length, habits:add('habits'), pts:add('pts'), trees:add('trees')};
 }
-const dateOf = x => codeDay(x.day).toLocaleDateString('en-US', {month:'short', day:'numeric'});
+const dateOf = x => inWords(codeDay(x.day), {month:'short', day:'numeric'});
 const byName = () => [...klass.list].sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric:true}));
 function renderClass() {
-  const any = klass.list.length > 0, t = classTotals(), num = n => n.toLocaleString('en-US');
+  const any = klass.list.length > 0, t = classTotals();
   $('clOut').hidden = $('clFoot').hidden = !any; $('clClear').textContent = 'Remove everyone'; $('clClear').dataset.sure = '';
   if (!any) return;
   $('clTot').innerHTML = [[t.n === 1 ? 'student' : 'students', t.n], ['habits this week', t.habits], ['points this week', t.pts], ['trees in all', t.trees]].map(([k, v]) => `<div><dt>${k}</dt><dd>${num(v)}</dd></div>`).join('');
@@ -1994,7 +1995,7 @@ $('clClear').onclick = () => {
 };
 $('clPrint').onclick = () => {
   const t = classTotals();
-  $('report').innerHTML = `<h1>EcoSphere class board</h1><p>${t.n} student${t.n === 1 ? '' : 's'}, ${nHabits(t.habits)} and ${t.pts} points this week, ${nTrees(t.trees)} in all${klass.goal ? `<br>Class goal: ${t.habits} of ${klass.goal} habits` : ''}</p>
+  $('report').innerHTML = `<h1>EcoSphere class board</h1><p>${nOf('student', t.n)}, ${nOf('habit', t.habits)} and ${t.pts} points this week, ${nOf('tree', t.trees)} in all${klass.goal ? `<br>Class goal: ${t.habits} of ${klass.goal} habits` : ''}</p>
     <table><tr><th>Student</th><th>Habits</th><th>Points</th><th>Streak</th><th>Trees</th></tr>${byName().filter(counts).map(x => `<tr><td>${esc(x.name)}</td><td>${x.habits}</td><td>${x.pts}</td><td>${x.streak}</td><td>${x.trees}</td></tr>`).join('')}</table>
     <p>Habits and points are from the 7 days before each code was made. Habits are logged on trust.</p>`;
   print();
@@ -2006,7 +2007,7 @@ const shade = pts => pts >= 80 ? 3 : pts >= 40 ? 2 : pts ? 1 : 0;
 function renderCal() {
   const first = calMonth || monthOf(calPick), y = first.getFullYear(), m = first.getMonth(), t = dayStr(), days = new Date(y, m + 1, 0).getDate();
   const logged = Object.keys(S.log).filter(k => S.log[k].pts || S.log[k].n).sort(), key = d => dayStr(new Date(y, m, d));
-  $('calT').textContent = first.toLocaleDateString('en-US', {month:'long', year:'numeric'});
+  $('calT').textContent = inWords(first, {month:'long', year:'numeric'});
   $('calPrev').disabled = key(1) <= (logged[0] || t); $('calNext').disabled = key(days) >= t;
   let active = 0;
   // The buttons stay in place while a month is open, because leaving the note box saves and redraws in the middle of the next tap
@@ -2019,15 +2020,15 @@ function renderCal() {
     if (pts) active++;
     b.className = `s${shade(pts)}${k === t ? ' now' : ''}${note ? ' noted' : ''}${ecoDay(k) ? ' eco' : ''}`; b.disabled = k > t;
     b.setAttribute('aria-pressed', k === calPick);
-    b.setAttribute('aria-label', `${dayOf(k).toLocaleDateString('en-US', {month:'long', day:'numeric'})}, ${pts ? `${pts} points` : 'no points'}${note ? ', has a note' : ''}${ecoDay(k) ? `, ${ecoDay(k)[0]}` : ''}`);
+    b.setAttribute('aria-label', `${inWords(dayOf(k), {month:'long', day:'numeric'})}, ${pts ? `${pts} points` : 'no points'}${note ? ', has a note' : ''}${ecoDay(k) ? `, ${ecoDay(k)[0]}` : ''}`);
   }
   $('calPic').hidden = !active;
   // The year's button waits for a second month, because one month already has its own picture
   $('calYear').hidden = new Set(logged.filter(k => S.log[k].pts && k.startsWith(`${y}-`)).map(k => k.slice(0, 7))).size < 2;
   $('calYearN').textContent = `Save all of ${y}`;
-  $('calSum').textContent = `${active} active day${active === 1 ? '' : 's'}. Stronger green means more points.`;
+  $('calSum').textContent = `${nOf('active day', active)}. Stronger green means more points.`;
   const log = S.log[calPick], what = log && didOn(log);
-  $('dayT').textContent = calPick === t ? 'Today' : dayOf(calPick).toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'});
+  $('dayT').textContent = calPick === t ? 'Today' : inWords(dayOf(calPick), {weekday:'long', month:'short', day:'numeric'});
   $('dayPts').textContent = (ecoDay(calPick) ? `${ecoDay(calPick)[0]}. ` : '') + (log && log.pts ? `${log.pts} points` : 'No points');
   $('dayDid').textContent = what || (calPick === t ? 'Nothing logged yet' : 'Nothing logged');
   if (document.activeElement !== $('dayNote') || $('dayNote').dataset.day !== calPick) { $('dayNote').value = log && log.n || ''; $('dayNote').dataset.day = calPick; }
@@ -2145,13 +2146,13 @@ function renderForest() {
   $('guideBtn').textContent = `Field guide ${species().filter(x => x.found).length}/${species().length}`;
   $('wildLine').textContent = (here.length ? `Wildlife here: ${wildNames.join(', ')}. ` : '') + (next ? `${next.name === 'owl' ? 'An' : 'A'} ${next.name} moves in ${next.of === 'trees' ? `at ${next.need} trees` : `once you have ${next.need} kinds of trees`} (${have[next.of]} so far).` : 'All 6 wild animals live here.');
   const hidden = ts.length - shown.length;
-  box.setAttribute('aria-label', `${b.name}${S.biome === 'meadow' ? ` in ${seasonNow()}` : ''} with ${nTrees(ts.length)} and ${ps.length} pet${ps.length === 1 ? '' : 's'}`);
+  box.setAttribute('aria-label', `${b.name}${S.biome === 'meadow' ? ` in ${seasonNow()}` : ''} with ${nOf('tree', ts.length)} and ${nOf('pet', ps.length)}`);
   const empty = !ts.length && !ps.length;
   $('forestEmpty').hidden = !empty;
   $('forestEmpty').firstElementChild.textContent = S.nativeOnly && (S.trees.length || S.pets.length)
     ? `Nothing native to the ${b.name.toLowerCase()} yet. Turn off "Native only" to see everything.`
     : 'Reach 100 points to plant your first tree';
-  $('forestCount').textContent = `${S.trees.length} tree${S.trees.length === 1 ? '' : 's'} · ${S.pets.length} pet${S.pets.length === 1 ? '' : 's'}${S.nativeOnly ? ' (showing native only)' : ''}${hidden > 0 ? `. Showing the newest ${shown.length} trees` : ''}`;
+  $('forestCount').textContent = `${nOf('tree', S.trees.length)} · ${nOf('pet', S.pets.length)}${S.nativeOnly ? ' (showing native only)' : ''}${hidden > 0 ? `. Showing the newest ${shown.length} trees` : ''}`;
   $('forestSpecies').textContent = !S.nativeOnly ? '' : `${b.name} natives: ${b.trees.map(t => trees[t].name.toLowerCase()).join(', ')}; ${b.pets.map(p => pets[p].name.toLowerCase()).join(', ')}`;
   $('nativeBtn').hidden = !S.trees.length && !S.pets.length && !S.nativeOnly;
   $('nativeBtn').setAttribute('aria-pressed', S.nativeOnly);
@@ -2219,8 +2220,8 @@ async function forestPicture() {
     x.fillStyle = css(box); x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
     x.fillStyle = '#0f3d2a'; x.fillRect(0, H, W, foot);
     const kindsN = new Set(S.trees).size;
-    x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.font = '800 60px Gabarito, sans-serif'; x.fillText(`My forest: ${nTrees(S.trees.length)}`, 48, H + 60);
-    x.font = '500 34px Figtree, sans-serif'; x.fillText([`${kindsN} kind${kindsN === 1 ? '' : 's'} of tree`, `level ${S.level}`, `best streak ${S.stats.best} day${S.stats.best === 1 ? '' : 's'}`].join('  ·  '), 48, H + 122);
+    x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.font = '800 60px Gabarito, sans-serif'; x.fillText(`My forest: ${nOf('tree', S.trees.length)}`, 48, H + 60);
+    x.font = '500 34px Figtree, sans-serif'; x.fillText([`${nOf('kind', kindsN)} of tree`, `level ${S.level}`, `best streak ${nOf('day', S.stats.best)}`].join('  ·  '), 48, H + 122);
     x.textAlign = 'right'; x.font = '800 44px Gabarito, sans-serif'; x.fillStyle = '#ffc93c'; x.fillText('EcoSphere', W - 48, H + foot / 2);
     return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('no picture')), 'image/png'));
   } finally { URL.revokeObjectURL(url); }
@@ -2240,7 +2241,7 @@ function logPicture(title, keys, top, draw, extra = []) {
   text(title, L, 142, 84, white);
   draw(text, box, L, white, soft);
   [[active, active === 1 ? 'active day' : 'active days'], [sum(counts), 'habits logged'], [pts, 'points']].forEach(([n, what], i) => {
-    text(n.toLocaleString('en-US'), L + i * 316, top + 62, 76, gold); text(what, L + i * 316, top + 106, -32, soft);
+    text(num(n), L + i * 316, top + 62, 76, gold); text(what, L + i * 316, top + 106, -32, soft);
   });
   let line = top + 180;
   for (const [title, list] of lines) {
@@ -2252,7 +2253,7 @@ function logPicture(title, keys, top, draw, extra = []) {
 function monthPicture() {
   const first = shownMonth(), y = first.getFullYear(), m = first.getMonth(), start = first.getDay(), t = dayStr();
   const keys = Array.from({length:new Date(y, m + 1, 0).getDate()}, (_, i) => dayStr(new Date(y, m, i + 1)));
-  return logPicture(first.toLocaleDateString('en-US', {month:'long', year:'numeric'}), keys, 268 + Math.ceil((start + keys.length) / 7) * 88, (text, box, L, white, soft) => {
+  return logPicture(inWords(first, {month:'long', year:'numeric'}), keys, 268 + Math.ceil((start + keys.length) / 7) * 88, (text, box, L, white, soft) => {
     [...'SMTWTFS'].forEach((d, i) => text(d, L + i * 136 + 60, 208, -28, soft, 'center'));
     keys.forEach((k, i) => {
       const px = L + (start + i) % 7 * 136, py = 228 + Math.floor((start + i) / 7) * 88, s = shade(S.log[k] ? S.log[k].pts : 0);
@@ -2265,14 +2266,14 @@ function monthPicture() {
 function yearPicture() {
   const y = shownMonth().getFullYear(), keys = [], months = Array(12).fill(0);
   for (let d = new Date(y, 0, 1); d.getFullYear() === y; d = new Date(y, d.getMonth(), d.getDate() + 1)) { const k = dayStr(d); keys.push(k); months[d.getMonth()] += S.log[k] ? S.log[k].pts : 0; }
-  const best = Math.max(...months), name = m => new Date(y, m, 1).toLocaleDateString('en-US', {month:'long'});
+  const best = Math.max(...months), name = m => inWords(new Date(y, m, 1), {month:'long'});
   return logPicture(`My ${y}`, keys, 936, (text, box, L, white) => {
     for (let m = 0; m < 12; m++) text(name(m), L + m % 4 * 244, 222 + Math.floor(m / 4) * 234, 30, white);
     for (const k of keys) {
       const [, m, d] = k.split('-').map(Number), at = new Date(y, m - 1, 1).getDay() + d - 1;
       box(L + (m - 1) % 4 * 244 + at % 7 * 29, 238 + Math.floor((m - 1) / 4) * 234 + Math.floor(at / 7) * 29, 25, 25, 6, dayShades[shade(S.log[k] ? S.log[k].pts : 0)]);
     }
-  }, months.filter(Boolean).length > 1 ? [['Busiest month', [`${name(months.indexOf(best))}, ${best.toLocaleString('en-US')} points`]]] : []);
+  }, months.filter(Boolean).length > 1 ? [['Busiest month', [`${name(months.indexOf(best))}, ${num(best)} points`]]] : []);
 }
 $('picBtn').onclick = () => savePicture($('picBtn'), forestPicture, `my-forest-${dayStr()}.png`);
 $('calPic').onclick = () => savePicture($('calPic'), monthPicture, `my-month-${dayStr(shownMonth()).slice(0, 7)}.png`);
@@ -2395,17 +2396,16 @@ function standings() {
   for (const p of others) if (p.league && !openTo(map.get(key(p.league)))) p.hideLeague = true; else delete p.hideLeague;
   return {people, lg, myRank:people.findIndex(p => p.me) + 1, myLeague:lg.findIndex(l => l.mine) + 1};
 }
-const nTrees = n => `${n} tree${n === 1 ? '' : 's'}`;
 function personRow(p, r) {
   return `<div class="rank${p.me ? ' me' : ''}${r === 1 ? ' first' : ''}"><span class="n">${r}</span><span class="av">${face(p.avatar)}</span>
     <span class="who"><b>${esc(p.name)}${p.me ? ' <em>(you)</em>' : ''}</b><small>${esc(p.title)}${p.league && !p.hideLeague ? ' · ' + esc(p.league) : ''}</small></span>
-    <span class="p"><b>${count(p.pts).toLocaleString('en-US')}</b><small>${nTrees(count(p.trees))} · lv ${count(p.level)}</small></span></div>`;
+    <span class="p"><b>${num(count(p.pts))}</b><small>${nOf('tree', count(p.trees))} · lv ${count(p.level)}</small></span></div>`;
 }
 function leagueRow(l, r) {
   const {mine} = l;
   return `<div class="rank${mine ? ' me' : ''}${r === 1 ? ' first' : ''}"><span class="n">${r}</span>
-    <span class="who"><b>${esc(l.name)}</b><small>${l.n} student${l.n === 1 ? '' : 's'}${mine ? ' · your league' : ''}</small></span>
-    <span class="p"><b>${l.pts.toLocaleString('en-US')}</b><small>${nTrees(l.trees)}</small></span></div>`;
+    <span class="who"><b>${esc(l.name)}</b><small>${nOf('student', l.n)}${mine ? ' · your league' : ''}</small></span>
+    <span class="p"><b>${num(l.pts)}</b><small>${nOf('tree', l.trees)}</small></span></div>`;
 }
 const emptyNote = msg => `<p class="note" style="margin:8px 0">${msg}</p>`;
 function renderRanks() {
@@ -2422,9 +2422,9 @@ function renderRanks() {
     const top = s.people.slice(0, 3); const me = s.people[s.myRank - 1];
     $('ranksTop').innerHTML = top.map((p, k) => personRow(p, k + 1)).join('') + (s.myRank > 3 ? personRow(me, s.myRank) : '');
     $('ranksAll').innerHTML = s.people.map((p, k) => personRow(p, k + 1)).join('');
-    $('myRank').innerHTML = live && s.myRank > TOP ? `<b>You have ${S.lifetime.toLocaleString('en-US')} points</b>Log habits to reach the top ${TOP}.`
-      : live ? `<b>You're #${s.myRank} of ${s.people.length} with ${S.lifetime.toLocaleString('en-US')} points</b>Log habits to climb.`
-      : `<b>You have ${S.lifetime.toLocaleString('en-US')} points</b>Your rank shows once the shared leaderboard is connected.`;
+    $('myRank').innerHTML = live && s.myRank > TOP ? `<b>You have ${num(S.lifetime)} points</b>Log habits to reach the top ${TOP}.`
+      : live ? `<b>You're #${s.myRank} of ${s.people.length} with ${num(S.lifetime)} points</b>Log habits to climb.`
+      : `<b>You have ${num(S.lifetime)} points</b>Your rank shows once the shared leaderboard is connected.`;
   } else {
     const none = emptyNote(S.league ? 'No other leagues yet.' : 'No leagues yet. Add your school or class in your profile to start one.');
     const top = s.lg.slice(0, 3);
@@ -2432,7 +2432,7 @@ function renderRanks() {
     $('ranksAll').innerHTML = s.lg.length ? s.lg.map((l, k) => leagueRow(l, k + 1)).join('') : none;
     const l = s.lg[s.myLeague - 1];
     $('myRank').innerHTML = !S.league ? `<b>You're not in a league yet</b>Pick "Change league" to add your school or class.`
-      : `<b>${esc(S.league)} is #${s.myLeague} of ${s.lg.length}</b>${l.n} student${l.n === 1 ? '' : 's'} · ${l.pts.toLocaleString('en-US')} points · ${nTrees(l.trees)}. Every habit you log adds to it.`;
+      : `<b>${esc(S.league)} is #${s.myLeague} of ${s.lg.length}</b>${nOf('student', l.n)} · ${num(l.pts)} points · ${nOf('tree', l.trees)}. Every habit you log adds to it.`;
   }
 }
 document.querySelectorAll('[data-lb]').forEach(b => b.onclick = () => { lbMode = b.dataset.lb; renderRanks(); });
@@ -2464,7 +2464,7 @@ function openProfile() {
   pickAv = S.avatar; pickNick = S.nick; $('pNick').textContent = pickNick;
   $('avatars').innerHTML = avatars.map((a, k) => `<button type="button" data-av="${a}" aria-pressed="${a === pickAv}" aria-label="${avatarNames[k]}">${face(a)}</button>`).join('');
   $('pName').value = S.name; $('pBio').value = S.bio; $('pShare').checked = S.share; $('pSound').checked = S.sound; $('pShareWrap').hidden = !FIREBASE_CONFIG || example;
-  $('pMonth').innerHTML = '<option value="">Month</option>' + Array.from({length:12}, (_, k) => `<option value="${k + 1}">${new Date(2000, k, 1).toLocaleString('en-US', {month:'long'})}</option>`).join('');
+  $('pMonth').innerHTML = '<option value="">Month</option>' + Array.from({length:12}, (_, k) => `<option value="${k + 1}">${inWords(new Date(2000, k, 1), {month:'long'})}</option>`).join('');
   $('pYear').innerHTML = '<option value="">Year</option>' + Array.from({length:100}, (_, k) => `<option>${new Date().getFullYear() - k}</option>`).join('');
   $('pAgeErr').textContent = ''; shareStep();
   $('pTitle').innerHTML = titles.map(t => `<option value="${t.title}" ${S.level < t.level ? 'disabled' : ''} ${t.title === S.title ? 'selected' : ''}>${t.title}${S.level < t.level ? ` (level ${t.level})` : ''}</option>`).join('');
@@ -2518,8 +2518,8 @@ $('bkFile').onchange = async e => {
   try { if (f.size > 2e6) throw 0; const j = JSON.parse(await f.text()); if (j.app !== 'ecosphere' || !j.data) throw 0; restored = clean(j.data); restored.day = new Date(j.saved); }
   catch { restored = null; $('bkAsk').hidden = true; toast("That isn't an EcoSphere backup file"); return; }
   $('bkAskT').textContent = `Replace this progress with ${restored.name}'s backup?`;
-  const made = isNaN(restored.day) ? 'Backup' : `Backup from ${restored.day.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})}`; delete restored.day;
-  $('bkAskD').textContent = (restored.lifetime < S.lifetime ? 'You have more points now than in this backup. ' : '') + `${made}: level ${restored.level}, ${restored.lifetime} pts, ${nTrees(restored.trees.length)}. Here now: level ${S.level}, ${S.lifetime} pts, ${nTrees(S.trees.length)}.`;
+  const made = isNaN(restored.day) ? 'Backup' : `Backup from ${inWords(restored.day, {month:'long', day:'numeric', year:'numeric'})}`; delete restored.day;
+  $('bkAskD').textContent = (restored.lifetime < S.lifetime ? 'You have more points now than in this backup. ' : '') + `${made}: level ${restored.level}, ${restored.lifetime} pts, ${nOf('tree', restored.trees.length)}. Here now: level ${S.level}, ${S.lifetime} pts, ${nOf('tree', S.trees.length)}.`;
   $('bkAsk').hidden = false; $('bkAsk').scrollIntoView({block:'nearest'});
 };
 $('bkNo').onclick = () => { restored = null; $('bkAsk').hidden = true; };
@@ -2577,16 +2577,16 @@ $('quizQs').addEventListener('click', e => {
 $('quizDone').onclick = () => {
   if (S.quizDate === shownDay) { $('dQuiz').close(); return; }
   const miss = picks.findIndex(p => p === null);
-  if (miss > -1) { toast(`Answer question ${miss + 1} first`); $('quizQs').children[miss].scrollIntoView({block:'center', behavior: reduced ? 'auto' : 'smooth'}); return; }
+  if (miss > -1) { toast(`Answer question ${miss + 1} first`); $('quizQs').children[miss].scrollIntoView({block:'center', behavior:glide}); return; }
   const score = quiz.filter((x, i) => picks[i] === x.a).length;
   S.quizDate = shownDay; S.quizScore = score; S.quizPicks = [...picks]; S.quizSet = quizPool.length;
   quiz.forEach((x, i) => grade(x, picks[i] === x.a));
   if (score === 5) { S.coins++; S.stats.quiz++; toast('5 of 5. You earned a coin.', true); boom(); }
   else toast(`${score} of 5. You need all 5 for the coin. Try again tomorrow.`);
   checkBadges(); save(); render(); renderQuiz();
-  $('quizLock').scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
+  $('quizLock').scrollIntoView({block:'start', behavior:glide});
 };
-$('quizJump').onclick = () => $(S.quizDate === shownDay ? 'quizLock' : 'quizQs').scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
+$('quizJump').onclick = () => $(S.quizDate === shownDay ? 'quizLock' : 'quizQs').scrollIntoView({block:'start', behavior:glide});
 $('quizBtn').onclick = () => { if (S.quizDate !== shownDay) picks = quiz.map(() => null); renderQuiz(); open('dQuiz'); };
 
 /* ---------- quiz practice ---------- */
@@ -2615,7 +2615,7 @@ function drawPrac() {
   if (done) {
     const next = quizPool.map(x => dueOn(S.cards[x.id] || [0, dayStr()])).sort()[0], more = next <= dayStr();
     $('pcEndT').textContent = !asked ? 'All caught up' : firstTry === asked ? `All ${asked} right the first time` : `${firstTry} of ${asked} right the first time`;
-    $('pcEndD').textContent = more ? 'There are more to practice.' : `Nothing left to practice today. The next one comes back ${next === dayBefore(dayStr(), -1) ? 'tomorrow' : 'on ' + dayOf(next).toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'})}.`;
+    $('pcEndD').textContent = more ? 'There are more to practice.' : `Nothing left to practice today. The next one comes back ${next === dayBefore(dayStr(), -1) ? 'tomorrow' : 'on ' + inWords(dayOf(next), {weekday:'long', month:'long', day:'numeric'})}.`;
     $('pcNext').parentElement.hidden = false; $('pcNext').textContent = more ? 'Practice more' : 'Close';
     if (asked) $('pcEnd').focus({preventScroll:true});
     return;
@@ -2633,7 +2633,7 @@ $('pcQ').addEventListener('click', e => {
   $('pcWhy').hidden = false; $('pcWhy').innerHTML = `<b>${right ? 'Right.' : `Not quite. It's ${x.o[0].replace(/^[A-Z](?=[a-z])/, l => l.toLowerCase())}.`}</b>${facts[x.f][1]}`;
   if (ri + 1 >= round.length) $('pcNext').textContent = 'Finish';
   $('pcNext').parentElement.hidden = false; $('pcNext').focus({preventScroll:true});
-  $('pcWhy').scrollIntoView({block:'nearest', behavior: reduced ? 'auto' : 'smooth'});
+  $('pcWhy').scrollIntoView({block:'nearest', behavior:glide});
   checkBadges(); save(); render();
   const n = learned(); $('pcKnown').textContent = `${n} of ${quizPool.length} learned`; $('pcBar').style.transform = `scaleX(${n / quizPool.length})`;
 });
@@ -2722,7 +2722,7 @@ function openProof() {
 }
 $('chBtn').onclick = openProof;
 $('alsoQuiz').onclick = () => $('quizBtn').click();
-$('alsoPhoto').onclick = () => { $('challenge').scrollIntoView({block:'center', behavior: reduced ? 'auto' : 'smooth'}); $('chBtn').focus({preventScroll:true}); };
+$('alsoPhoto').onclick = () => { $('challenge').scrollIntoView({block:'center', behavior:glide}); $('chBtn').focus({preventScroll:true}); };
 // After a miss, a tap on the photo checks just that spot. Otherwise it opens the photo picker.
 $('prDrop').onclick = e => {
   const img = $('prImg');

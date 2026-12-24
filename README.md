@@ -42,6 +42,8 @@ Works in Chrome 88 (January 2021) and newer. On iPads it should work from iPadOS
 
 Progress is saved in the browser's localStorage, so it stays on one device. To move it, open your profile and use **Download backup** and **Restore backup**. On an iPad, a Home Screen app keeps its own progress, separate from Safari, so restore a backup there after you add it.
 
+Safari can delete a site's saved data after 7 days of use without a visit to that site, though not a Home Screen app's. So after 5 active days the app asks once a month for a backup. It also keeps a spare copy from the last time it opened, for when the save is damaged, and restoring a backup can be undone from the profile.
+
 ## Try it on an iPad
 
 These are the things only a real iPad can show:
