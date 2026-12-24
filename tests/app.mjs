@@ -1631,7 +1631,12 @@ const T = {
     await p.click('[data-webshop]');
     ok((await p.isVisible('#dShop')) && /Helps bring: eastern bluebird/.test(await p.tx('#shopGrid')), 'the shop says what a birdhouse is for');
 
-    // Odd saves, and games
+    // A tree, a badge and a visitor at once: Undo stays on screen
+    p = await pg({ ...st, points: 95, lifetime: 995, level: 10, trees: Array(9).fill('birch') }, at(10));
+    await p.click('[data-h="0"]');
+    ok(/visited your forest/.test(await toasts(p)) && (await p.locator('.toast button:has-text("Undo")').count()) === 1, 'Undo stays when a lot happens at once');
+
+    // Odd saves
     p = await pg({ ...st, web: { moth: 99, jay: -1, nope: 3, hawk: 'x', hare: null }, guest: { d: 'soon', id: 'jay' } }, at(10));
     s = await p.S();
     ok(JSON.stringify(s.web) === '{"moth":3}' && s.guest === null, 'odd values are dropped');

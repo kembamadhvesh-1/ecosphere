@@ -1250,7 +1250,8 @@ function toast(msg, big = false, action = null) {
   if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; b.onclick = action.run; t.append(b); }
   if ($('toasts').parentNode !== layer()) layer().append($('toasts'));
   $('toasts').append(t);
-  while ($('toasts').children.length > 3) $('toasts').firstElementChild.remove();
+  // 3 at a time; the ones with a button, like Undo, go last
+  while ($('toasts').children.length > 3) { const l = [...$('toasts').children]; (l.slice(0, -1).find(x => !x.querySelector('button')) || l[0]).remove(); }
   setTimeout(() => t.remove(), action ? 6000 : 3200);
   return t;
 }
