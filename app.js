@@ -960,8 +960,8 @@ const oldSampleLeagues = ['Lincoln High Green Team','Room 204 Eco-Warriors','Oak
 const FIREBASE_CONFIG = null;
 
 /* ---------- state ---------- */
-const KEY = 'ecosphere.v1';
-const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,eco:null,lastAction:null,rest:null,prev:null,own:[],pins:[],cards:{},codeName:'',extras:{},projects:{},sound:false,shower:5,biome:'meadow',nativeOnly:false,
+const KEY = 'ecosphere.v1', COPY = KEY + '.copy', BEFORE = KEY + '.before', DAMAGED = KEY + '.damaged'; // the save, as it was when the app was last opened, as it was before a restore, and one that couldn't be read
+const base = {points:0,lifetime:0,level:1,coins:0,trees:[],pets:[],activeTree:'oak',streak:0,eco:null,lastAction:null,rest:null,backed:null,prev:null,own:[],pins:[],cards:{},codeName:'',extras:{},projects:{},sound:false,shower:5,biome:'meadow',nativeOnly:false,
   quizDate:null,quizScore:null,quizPicks:null,quizSet:0,challengeDate:null,proofLabel:'',proofMeta:'',proofThumb:'',
   goal:null,log:{},stats:{habits:{},games:{},tops:{},quiz:0,proofs:0,goals:0,best:0},badges:[],
   age:'',share:false,listed:false,nick:'',name:'Eco Explorer',avatar:'🌱',title:'Eco Explorer',bio:'Making every day Earth Day',league:'',id:''};
@@ -999,7 +999,7 @@ function clean(d) {
   s.nativeOnly = !!d.nativeOnly; s.age = d.age === 'ok' || /^\d{4}-\d\d$/.test(d.age) ? d.age : ''; s.share = d.share === true && ageOk(s); s.listed = d.listed === true; s.nick = nickOk(d.nick) ? d.nick : newNick();
   // Days in the future are kept, because it may be the clock that's behind. Checking them against it here would erase real days.
   const aDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && v > '2026' && v < '2100' && dayBefore(v, 0) === v; // the app is from 2026, so an earlier day came from a clock that lost its date
-  for (const k of ['lastAction','rest','eco','quizDate','challengeDate']) if (!aDay(s[k])) s[k] = null;
+  for (const k of ['lastAction','rest','backed','eco','quizDate','challengeDate']) if (!aDay(s[k])) s[k] = null;
   s.quizPicks = Array.isArray(d.quizPicks) ? d.quizPicks.slice(0, 5).map(v => count(v, 2)) : null; s.quizSet = count(d.quizSet);
   s.quizScore = s.quizScore === null ? null : count(s.quizScore, 5);
   const names = new Set();
@@ -1076,16 +1076,25 @@ function exampleSave() {
     name:'Example student', bio:'Bike to school twice a week', log, badges:['first','start','hundred','week','grove','woodland','wild','quiz','arcade','level','proof'],
     stats:{habits:{recycle:88, bike:60, droplet:31, carrot:14, 'glass-water':27, 'shopping-bag':16, 'shower-head':12, sprout:12, lightbulb:12}, games:{recycle:9, vampire:6, pipe:12, solar:7}, quiz:18, proofs:14, best:23, tops:{pipe:214, vampire:27, solar:148}}};
 }
+let stored = null, mended = false; // the save as this tab last read or wrote it, and whether it had to come from the copy
 const S = clean(example ? exampleSave() : load());
+function readSave(raw) { const d = JSON.parse(raw); if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('not a save'); return d; }
 function load() {
-  let raw = null;
-  try { raw = localStorage.getItem(KEY); return JSON.parse(raw) || {}; }
-  catch {
-    canSave = false;
-    try { if (raw) localStorage.setItem(KEY + '.damaged', raw); } catch {} // keep a copy, because the next save replaces it
-    return {};
-  }
+  try {
+    stored = localStorage.getItem(KEY);
+    if (stored === null) return {};
+    try {
+      const d = readSave(stored);
+      try { localStorage.setItem(COPY, stored); } catch {}
+      return d;
+    } catch {
+      try { localStorage.setItem(DAMAGED, stored); } catch {} // keep it, because the next save replaces it
+      const d = readSave(localStorage.getItem(COPY)); mended = true; return d;
+    }
+  } catch { canSave = false; return {}; }
 }
+// Another tab saved after this one last looked. iPads pause tabs in the background, so this one may not have heard about it.
+const behind = () => { try { const now = localStorage.getItem(KEY); return !example && now !== null && now !== stored; } catch { return false; } };
 const save = () => {
   if (undo) { undo.toast.remove(); undo = null; }
   if (example) return;
@@ -1093,11 +1102,14 @@ const save = () => {
   write();
 };
 function write() {
-  try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; }
-  catch {
-    if (!warned) toast("Progress can't be saved in this browser. It will reset when you leave.");
-    canSave = false; warned = true;
-  }
+  if (behind()) return location.reload(); // saving now would wipe out what the other tab saved
+  const text = JSON.stringify(S);
+  for (const spare of [null, DAMAGED, COPY, BEFORE]) try { // when storage is full, the spare copies go first
+    if (spare) localStorage.removeItem(spare);
+    localStorage.setItem(KEY, text); stored = text; canSave = true; return;
+  } catch {}
+  if (!warned) toast("This browser isn't saving. Download a backup from your profile before you leave.");
+  canSave = false; warned = true;
 }
 let preview = false, lbMode = 'people', shopTab = 'trees', shownStage = -1;
 let party = null; // {tree, level, timer} while a finished tree is on show; the saved state has already moved on
@@ -2463,6 +2475,7 @@ function openProfile() {
     + [...(S.league ? [S.league] : []), ...known].map(l => `<option value="${esc(l)}" ${l === S.league ? 'selected' : ''}>${esc(l)}</option>`).join('')
     + `<option value="custom">New league (type a name)</option>`;
   $('pCustom').value = ''; $('bkAsk').hidden = true;
+  const was = before(); $('bkUndoRow').hidden = !was; $('bkUndo').textContent = was ? `Undo the restore: back to level ${was.level}, ${was.lifetime} pts` : '';
   $('pCustomWrap').hidden = true;
   open('dProfile');
 }
@@ -2485,26 +2498,47 @@ $('pNewNick').onclick = () => { $('pNick').textContent = pickNick = newNick(); }
 $('pJoinBtn').onclick = () => { shareStep(true); $('pMonth').focus(); };
 $('pAgeGo').onclick = checkAge;
 $('meBtn').onclick = openProfile;
-$('bkSave').onclick = () => {
+function saveBackup() {
+  S.backed = dayStr(); save(); $('keep').hidden = true;
   download(new Blob([JSON.stringify({app:'ecosphere', v:1, saved:new Date().toISOString(), data:{...S, age:undefined}})], {type:'application/json'}), `ecosphere-backup-${dayStr()}.json`);
   toast('Backup downloaded');
-};
+}
+$('bkSave').onclick = $('keepGo').onclick = saveBackup;
+$('keepNo').onclick = () => { S.backed = dayStr(); save(); $('keep').hidden = true; $('hH').focus({preventScroll:true}); };
+// Asks once a month, and only when the app opens and there's something to lose
+function askBackup() {
+  const month = dayStr(daysAgo(30)), days = Object.values(S.log).filter(l => l.pts).length;
+  $('keep').hidden = example || days < 5 || S.backed > month && S.backed <= soon();
+  $('keepD').textContent = matchMedia('(display-mode:standalone)').matches || navigator.standalone ? 'It\'s only on this device. A backup file brings it back if something happens to it.' : 'It\'s only in this browser, and Safari can clear it after a week without a visit. A backup file brings it back.';
+}
 let restored = null;
 $('bkLoad').onclick = () => { $('bkFile').value = ''; $('bkFile').click(); };
 $('bkFile').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  try { if (f.size > 2e6) throw 0; const j = JSON.parse(await f.text()); if (j.app !== 'ecosphere' || !j.data) throw 0; restored = clean(j.data); }
+  try { if (f.size > 2e6) throw 0; const j = JSON.parse(await f.text()); if (j.app !== 'ecosphere' || !j.data) throw 0; restored = clean(j.data); restored.day = new Date(j.saved); }
   catch { restored = null; $('bkAsk').hidden = true; toast("That isn't an EcoSphere backup file"); return; }
   $('bkAskT').textContent = `Replace this progress with ${restored.name}'s backup?`;
-  $('bkAskD').textContent = `Backup: level ${restored.level}, ${restored.lifetime} pts, ${nTrees(restored.trees.length)}. Here now: level ${S.level}, ${S.lifetime} pts, ${nTrees(S.trees.length)}.`;
+  const made = isNaN(restored.day) ? 'Backup' : `Backup from ${restored.day.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'})}`; delete restored.day;
+  $('bkAskD').textContent = (restored.lifetime < S.lifetime ? 'You have more points now than in this backup. ' : '') + `${made}: level ${restored.level}, ${restored.lifetime} pts, ${nTrees(restored.trees.length)}. Here now: level ${S.level}, ${S.lifetime} pts, ${nTrees(S.trees.length)}.`;
   $('bkAsk').hidden = false; $('bkAsk').scrollIntoView({block:'nearest'});
 };
 $('bkNo').onclick = () => { restored = null; $('bkAsk').hidden = true; };
 $('bkYes').onclick = () => {
   if (!restored) return;
+  if (S.lifetime && !example) try { localStorage.setItem(BEFORE, JSON.stringify(S)); } catch {}
+  swapIn(restored, 'Backup restored'); restored = null;
+};
+function swapIn(d, says) {
   if (party) { clearTimeout(party.timer); party = null; }
-  Object.assign(S, restored, {age:S.age, share:S.share, listed:S.listed}); restored = null; mendStreak(); // the age answer and joining the leaderboard are up to this browser, not the backup
-  $('dProfile').close(); levelUp(); checkBadges(); save(); render(); toast('Backup restored', true);
+  Object.assign(S, d, {age:S.age, share:S.share, listed:S.listed}); mendStreak(); // the age answer and joining the leaderboard are up to this browser, not the backup
+  $('dProfile').close(); levelUp(); checkBadges(); save(); render(); toast(says, true);
+}
+// After restoring the wrong backup. It trades places with the progress on show, so it can be undone too.
+const before = () => { try { return example ? null : clean(readSave(localStorage.getItem(BEFORE))); } catch { return null; } };
+$('bkUndo').onclick = () => {
+  const d = before(); if (!d) return;
+  try { localStorage.setItem(BEFORE, JSON.stringify(S)); } catch {}
+  swapIn(d, 'Your earlier progress is back');
 };
 
 /* ---------- quiz ---------- */
@@ -3058,10 +3092,12 @@ $('ffNext').onclick = () => {
 };
 $('ffAgain').onclick = startFace;
 
-addEventListener('storage', e => { if (e.key === KEY && !example) location.reload(); });
+addEventListener('storage', e => { if (e.key === KEY && behind()) location.reload(); });
+for (const back of ['visibilitychange', 'pageshow']) addEventListener(back, () => { if (!document.hidden && behind()) location.reload(); });
 mendStreak(); levelUp(); checkBadges();
 if (S.lifetime) save();
-render();
+render(); askBackup();
+if (mended) toast("Your saved progress was damaged, so this is how it was when you opened the app before.", true);
 document.body.dataset.on = 'today'; showPage(); firstTour();
 if (example) $('exampleBar').hidden = false; else initCloud();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline mode unavailable', e));

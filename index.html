@@ -617,6 +617,27 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .panel.hit{background:var(--sun)}
 .pole{width:4px;height:16px;background:#374151}
 .sky p{align-self:center;justify-self:center;font-size:14px;line-height:20px;font-weight:500;text-align:center}
+/* On short screens a game has to fit without scrolling, because some of them are timed */
+@media (max-height:640px){
+  #dGames .dh{align-items:center;padding:8px 16px}#dGames .dh p{display:none}#dGames .x{margin:0 -8px 0 0}
+  #dGames .db{padding:12px 16px 16px;gap:12px}#dGames .game-panel{gap:8px}
+  #dGames .cell{height:52px;gap:0}#dGames .cell .ic{width:20px;height:20px}
+  #dGames .cell .pipe svg{width:40px;height:40px}
+  #dGames .sky{height:160px}
+  #dGames .duel button{padding:8px 8px 4px}#dGames .duel .ic{width:32px;height:32px;margin:0}#dGames .duel .amt{margin-top:4px}
+  #dGames .card-item{padding:12px}
+}
+@media (max-height:480px) and (min-width:600px){
+  #dGames{width:min(760px,calc(100vw - 24px))}
+  #dGames [data-panel]:not([data-panel=face]){grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);column-gap:16px}
+  #dGames .meta{grid-column:1/-1}
+  #dGames [data-panel] .row{align-content:start}
+  #dGames #rrBins,#dGames #spCtl{grid-template-columns:repeat(2,minmax(0,1fr))}#dGames #spCatch{order:-1;grid-column:1/-1}
+  #dGames .banner{grid-column:1/-1}
+  #dGames .grid4{gap:6px}#dGames .grid4 .cell{height:44px}#dGames .grid4 .pipe svg{width:36px;height:36px}
+  #dGames [data-panel=face] .row{order:1;min-height:44px}#dGames .duel{order:2}
+  #dGames .duel .amt{min-height:32px}#dGames .duel .amt i{height:8px;margin-bottom:4px}
+}
 
 /* The tutorial: dims the page, lights up one part of it and explains that part in a card */
 #dTour{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;background:none;box-shadow:none;overflow:hidden;animation:none}
@@ -859,11 +880,12 @@ dialog .toasts{top:16px;bottom:auto}
 
     <div class="side">
       <div class="head roomy"><div>
-        <h2 id="hH">What did you do today?</h2>
+        <h2 id="hH" tabindex="-1">What did you do today?</h2>
         <p id="hSub">Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.</p>
       </div><div class="btns"><button class="btn small" type="button" id="lateBtn" hidden>Log yesterday</button><button class="btn small" type="button" id="editBtn" hidden>Edit list</button></div></div>
       <div class="btns" id="also" role="group" aria-label="Also today"><button class="btn small" type="button" id="alsoQuiz"></button><button class="btn small" type="button" id="alsoPhoto"></button></div>
       <div class="goal eco" id="ecoDay" hidden></div>
+      <div class="banner plain" id="keep" role="group" aria-labelledby="keepT" hidden><b id="keepT">Keep your forest safe</b><span id="keepD"></span><div class="btns"><button class="btn small" type="button" id="keepGo">Download backup</button><button class="btn small" type="button" id="keepNo">Not now</button></div></div>
       <div class="goals"><button class="goal" id="goalBtn" type="button"></button>
       <button class="goal" id="findBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span><b>Find habits that fit you</b><small>7 quick questions, then 3 habits to start with</small></span></button></div>
       <div class="habits" id="habits" role="group" aria-labelledby="hH"></div>
@@ -1065,8 +1087,9 @@ dialog .toasts{top:16px;bottom:auto}
     </div>
     <div class="backup">
       <h3>Back up or move progress</h3>
-      <p>Progress lives in this browser only. Safari can clear it after a week without a visit, so keep a backup.</p>
+      <p>Progress lives in this browser only. Safari can clear it after a week without a visit, so keep a backup. An app on the Home Screen isn't cleared like that, but it starts empty, so restore your backup there.</p>
       <div class="row"><button class="btn small" type="button" id="bkSave">Download backup</button><button class="btn small" type="button" id="bkLoad">Restore backup</button></div>
+      <div class="row" id="bkUndoRow" hidden><button class="btn small" type="button" id="bkUndo"></button></div>
       <input id="bkFile" type="file" accept="application/json,.json" hidden>
       <div class="banner warn" id="bkAsk" hidden><b id="bkAskT"></b><span id="bkAskD"></span><div class="row"><button class="btn small" type="button" id="bkYes">Replace my progress</button><button class="btn small" type="button" id="bkNo">Keep what I have</button></div></div>
     </div>

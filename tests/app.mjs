@@ -716,6 +716,73 @@ const T = {
     await q.click('#pSave');
     ok((await q.tx('#pledge')).includes('Bike <i>daily</i>'), 'pledge shown, escaped');
   },
+  // Ways to lose saved progress, and what stops them
+  async keepsafe() {
+    const at = { time: new Date(2026, 6, 20, 16) },
+      log = Object.fromEntries([15, 16, 17, 18, 19, 20].map((d) => [`2026-07-${d}`, { pts: 20, h: { recycle: 2 }, g: {}, x: [] }])),
+      st = { lifetime: 640, level: 7, points: 40, coins: 9, streak: 6, lastAction: '2026-07-20', log, badges: ['first'], stats: { habits: { recycle: 30 }, best: 6 } };
+    const p = await pg(st, at),
+      raw = () => p.evaluate(() => localStorage['ecosphere.v1']);
+    // A second tab saves while this one is paused and hears nothing about it
+    const newer = JSON.stringify({ ...(await p.S()), lifetime: 700, points: 0, level: 8 });
+    await p.evaluate((x) => (localStorage['ecosphere.v1'] = x), newer);
+    await Promise.all([p.waitForEvent('load'), p.click('[data-h="0"]')]);
+    ok((await p.S()).lifetime === 700, "an old tab doesn't save over a newer one");
+    await p.click('[data-h="1"]');
+    ok((await p.S()).lifetime === 715, 'and carries on from it');
+    await p.evaluate((x) => (localStorage['ecosphere.v1'] = x), newer);
+    await Promise.all([p.waitForEvent('load'), p.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))]);
+    ok((await p.tx('#life')) === '700', 'coming back to an old tab catches it up');
+    // A damaged save falls back to the copy from the last time the app was opened
+    for (const broken of ['{"lifetime":7', '[]', '7']) {
+      await p.evaluate((x) => (localStorage['ecosphere.v1'] = x), broken);
+      await p.reload();
+      ok((await p.S()).lifetime === 700 && /was damaged/.test(await p.tx('#toasts')), 'a damaged save comes back: ' + broken);
+    }
+    // Full storage: the spare copies go before the save does
+    await p.evaluate(() => {
+      const real = Storage.prototype.setItem;
+      window.room = 1;
+      Storage.prototype.setItem = function (k, v) {
+        if (Object.keys(localStorage).filter((x) => /copy|damaged|before/.test(x)).length > window.room) throw new DOMException('full', 'QuotaExceededError');
+        real.call(this, k, v);
+      };
+    });
+    await p.click('[data-h="2"]');
+    ok((await p.S()).lifetime === 710 && (await p.evaluate(() => !localStorage['ecosphere.v1.damaged'] && !!localStorage['ecosphere.v1.copy'])), 'full storage drops a spare copy first');
+    await p.evaluate(() => (window.room = -1));
+    await p.click('[data-h="2"]');
+    ok(/Download a backup/.test(await p.tx('#toasts')) && (await p.isVisible('#unsaved')) && (await p.S()).lifetime === 710, 'when nothing helps it says so, and the last save stays');
+    // The reminder: once a month, only when there's something to lose
+    await p.reload();
+    ok(await p.isVisible('#keep'), 'offers a backup after 5 days');
+    await p.click('#keepNo');
+    await p.reload();
+    ok(await p.isHidden('#keep'), '"Not now" is remembered');
+    await p.clock.setSystemTime(new Date(2026, 7, 18, 16));
+    await p.reload();
+    ok(await p.isHidden('#keep'), 'quiet for a month');
+    await p.clock.setSystemTime(new Date(2026, 7, 20, 16));
+    await p.reload();
+    const [d] = await Promise.all([p.waitForEvent('download'), p.click('#keepGo')]);
+    ok((await p.isHidden('#keep')) && JSON.parse(fs.readFileSync(await d.path(), 'utf8')).data.lifetime === 710, 'then once more, and it downloads the backup');
+    const q = await pg({ ...st, log: { '2026-07-20': log['2026-07-20'] } }, at);
+    ok(await q.isHidden('#keep'), 'not in the first days');
+    // The wrong backup
+    await q.click('#meBtn');
+    ok(await q.isHidden('#bkUndo'), 'nothing to undo yet');
+    fs.writeFileSync(tmp + '/old.json', JSON.stringify({ app: 'ecosphere', saved: '2026-06-01T12:00:00Z', data: { lifetime: 50, points: 50, name: 'Old' } }));
+    await q.setInputFiles('#bkFile', tmp + '/old.json');
+    await q.waitForSelector('#bkAsk:not([hidden])');
+    ok(/^You have more points now than in this backup\. Backup from June 1, 2026: level 1/.test(await q.tx('#bkAskD')), await q.tx('#bkAskD'));
+    await q.click('#bkYes');
+    ok((await q.S()).lifetime === 50, 'restored anyway');
+    await q.reload();
+    await q.click('#meBtn');
+    ok((await q.tx('#bkUndo')) === 'Undo the restore: back to level 7, 640 pts', await q.tx('#bkUndo'));
+    await q.click('#bkUndo');
+    ok((await q.S()).lifetime === 640 && (await q.S()).streak === 6, 'the wrong backup can be undone, even later');
+  },
   async pipes() {
     const p = await pg();
     await p.click('[data-game="pipe"]');
