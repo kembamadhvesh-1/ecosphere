@@ -876,9 +876,9 @@ const T = {
         return real.call(this, t, ...a);
       };
     });
-    const get = async () => {
+    const get = async (btn = '#calPic') => {
       await p.evaluate(() => { window.said = []; });
-      const [file] = await Promise.all([p.waitForEvent('download'), p.click('#calPic')]);
+      const [file] = await Promise.all([p.waitForEvent('download'), p.click(btn)]);
       return [file.suggestedFilename(), await p.evaluate(() => window.said)];
     };
     let [name, said] = await get();
@@ -889,9 +889,12 @@ const T = {
     await p.click('#calPrev');
     [name, said] = await get();
     ok(name === 'my-month-2026-06.png' && said[0] === 'June 2026' && said.includes('Walked or biked ×2'), 'the month before');
+    [name, said] = await get('#calYear');
+    ok(name === 'my-year-2026.png' && said[0] === 'My 2026' && said.includes('December') && said.includes('135') && said.includes('July, 105 points') && said.includes('3'), 'the whole year ' + said.slice(-9).join(' | '));
+    ok(!said.some(t => /secret/.test(t)), 'notes stay out of the year too');
     const q = await pg({}, { time: new Date(2026, 6, 10, 16) });
     await q.go('progress');
-    ok(await q.isHidden('#calPic'), 'no picture of an empty month');
+    ok(await q.isHidden('#calPic') && (await q.isHidden('#calYear')), 'no picture of an empty month or year');
   },
   async shower() {
     const p = await pg({ lifetime: 10, badges: ['first'], shower: 4 }, { time: new Date(2026, 6, 10, 16) });
@@ -1197,6 +1200,7 @@ const T = {
     await p.waitForTimeout(300);
     ok(/\+25 pts and 1 coin/.test(await p.tx('#vpMsg')), await p.tx('#vpMsg'));
     ok(!(await p.locator('#vpGrid .vamp').count()), 'nothing left to tap');
+    await p.evaluate(() => { Math.random = () => 0.3; }); // always one green, so the test doesn't wait on luck
     await p.click('#vpStart');
     await p.locator('#vpGrid .keep').first().click({ timeout: 9000 });
     ok(/has to stay on/.test(await p.tx('#vpMsg')), await p.tx('#vpMsg'));

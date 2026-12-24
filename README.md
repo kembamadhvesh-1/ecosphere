@@ -17,11 +17,11 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - 12 rotating daily photo challenges, checked on the device by an image model (the photo is never uploaded)
 - 35 eco facts with sources and a daily quiz: 5 of 45 questions, no repeats within 9 days
 - Quiz practice with spaced repetition: missed questions come back sooner, and one counts as learned once it's been right on two different days
-- 5 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align, Footprint face-off. The first 3 rounds of each pay every day.
+- 5 mini-games: Recycle rush (32 items, 4 bins), Vampire power, Leaky pipes, Solar align, Footprint face-off. The first 3 rounds of each pay every day.
 - 16 eco days (World Water Day, Earth Day, Arbor Day and more) on the calendar, with 3 extra coins for a matching habit
 - 6 home projects, such as a leak hunt and an energy check: 5 steps each, a note on what you found, 30 points and 10 coins
 - Habit finder: 7 questions that pick 3 habits with the most room to change
-- A picture of any month to save or share (notes are left out)
+- A picture of any month or a whole year to save or share (notes are left out)
 - A shower timer that chimes with a minute left and can log the habit when you beat your goal
 - Sounds, off until they're turned on in the profile
 - Shop with 12 trees, 8 pets and 8 extras for looks (pond, bench, wind turbine and more), 4 biomes and profile titles
@@ -38,7 +38,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 
 There's no build step. Put the folder on any web host, or run `python3 -m http.server` in it and open http://localhost:8000. Opening `index.html` directly also works, but without the image model and offline mode.
 
-Works in Chrome 88 (January 2021) and newer. On iPads it should work from iPadOS 15.4, but that hasn't been tried on a real one. Older browsers show a message instead of a broken page.
+Works in Chrome 88 (January 2021) and newer. On iPads it should work from iPadOS 15.4, but that hasn't been tried on a real one. Older browsers show a message instead of a broken page. High contrast mode in Windows works too.
 
 Progress is saved in the browser's localStorage, so it stays on one device. To move it, open your profile and use **Download backup** and **Restore backup**. On an iPad, a Home Screen app keeps its own progress, separate from Safari, so restore a backup there after you add it.
 

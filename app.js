@@ -1969,6 +1969,9 @@ function renderCal() {
     b.setAttribute('aria-label', `${dayOf(k).toLocaleDateString('en-US', {month:'long', day:'numeric'})}, ${pts ? `${pts} points` : 'no points'}${note ? ', has a note' : ''}${ecoDay(k) ? `, ${ecoDay(k)[0]}` : ''}`);
   }
   $('calPic').hidden = !active;
+  // The year's button waits for a second month, because one month already has its own picture
+  $('calYear').hidden = new Set(logged.filter(k => S.log[k].pts && k.startsWith(`${y}-`)).map(k => k.slice(0, 7))).size < 2;
+  $('calYearN').textContent = `Save all of ${y}`;
   $('calSum').textContent = `${active} active day${active === 1 ? '' : 's'}. Stronger green means more points.`;
   const log = S.log[calPick], what = log && didOn(log);
   $('dayT').textContent = calPick === t ? 'Today' : dayOf(calPick).toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'});
@@ -2168,38 +2171,58 @@ async function forestPicture() {
     return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('no picture')), 'image/png'));
   } finally { URL.revokeObjectURL(url); }
 }
-// A month as a picture: the calendar, the totals and the habits logged most. Notes are left out.
-async function monthPicture() {
-  const first = calMonth || monthOf(calPick), y = first.getFullYear(), m = first.getMonth(), days = new Date(y, m + 1, 0).getDate(), t = dayStr();
-  const counts = {}, logs = Array.from({length:days}, (_, i) => S.log[dayStr(new Date(y, m, i + 1))]);
+// A month or a year as a picture: its days, the totals and the habits logged most. Notes are left out.
+const shownMonth = () => calMonth || monthOf(calPick), dayShades = ['#184c36','#3f8f56','#6cc06f','#b4ec94'];
+function logPicture(title, keys, top, draw, extra = []) {
+  const logs = keys.map(k => S.log[k]), counts = {}, pts = logs.reduce((a, l) => a + (l ? l.pts : 0), 0), active = logs.filter(l => l && l.pts).length;
   for (const log of logs) if (log) for (const h in log.h) counts[h] = (counts[h] || 0) + log.h[h];
-  const pts = logs.reduce((a, l) => a + (l ? l.pts : 0), 0), active = logs.filter(l => l && l.pts).length;
   const most = allHabits().filter(h => counts[h[2]]).sort((a, b) => counts[b[2]] - counts[a[2]]).slice(0, 3).map(h => `${h[0]} ×${counts[h[2]]}`), did = impact(counts).map(([what, n]) => `${n} ${what}`);
-  const lines = [['Most often', most], ['Estimated savings', did]].filter(l => l[1].length), top = 268 + Math.ceil((first.getDay() + days) / 7) * 88;
+  const lines = [...extra, ['Most often', most], ['Estimated savings', did]].filter(l => l[1].length);
   const c = document.createElement('canvas'), x = c.getContext('2d'), W = 1080, H = top + 150 + lines.length * 112, L = 72; c.width = W; c.height = H;
-  const text = (s, px, py, font, color, align = 'left', max) => { x.font = font; x.fillStyle = color; x.textAlign = align; x.fillText(s, px, py, max); };
+  const text = (s, px, py, size, color, align = 'left', max) => { x.font = size < 0 ? `500 ${-size}px Figtree, sans-serif` : `800 ${size}px Gabarito, sans-serif`; x.fillStyle = color; x.textAlign = align; x.fillText(s, px, py, max); };
   const box = (px, py, w, h, r, color) => { x.fillStyle = color; x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.fill(); };
-  const big = '800 {}px Gabarito, sans-serif', small = '500 {}px Figtree, sans-serif', at = (f, n) => f.replace('{}', n), white = '#fff', soft = '#b9d6c4', gold = '#ffc93c';
+  const white = '#fff', soft = '#b9d6c4', gold = '#ffc93c';
   x.fillStyle = '#0f3d2a'; x.fillRect(0, 0, W, H);
-  text(first.toLocaleDateString('en-US', {month:'long', year:'numeric'}), L, 142, at(big, 84), white);
-  'SMTWTFS'.split('').forEach((d, i) => text(d, L + i * 136 + 60, 208, at(small, 28), soft, 'center'));
-  for (let d = 1; d <= days; d++) {
-    const k = dayStr(new Date(y, m, d)), log = logs[d - 1], at0 = first.getDay() + d - 1, px = L + at0 % 7 * 136, py = 228 + Math.floor(at0 / 7) * 88, s = shade(log ? log.pts : 0);
-    box(px, py, 120, 74, 18, ['#184c36', '#3f8f56', '#6cc06f', '#b4ec94'][s]);
-    text(d, px + 60, py + 48, at(big, 32), s > 1 ? '#0f3d2a' : k > t ? '#6d9a82' : white, 'center');
-  }
+  text(title, L, 142, 84, white);
+  draw(text, box, L, white, soft);
   [[active, active === 1 ? 'active day' : 'active days'], [sum(counts), 'habits logged'], [pts, 'points']].forEach(([n, what], i) => {
-    text(n.toLocaleString('en-US'), L + i * 316, top + 62, at(big, 76), gold); text(what, L + i * 316, top + 106, at(small, 32), soft);
+    text(n.toLocaleString('en-US'), L + i * 316, top + 62, 76, gold); text(what, L + i * 316, top + 106, -32, soft);
   });
   let line = top + 180;
   for (const [title, list] of lines) {
-    text(title, L, line, at(big, 36), white); text(list.join('  ·  '), L, line + 46, at(small, 32), soft, 'left', W - L * 2); line += 112;
+    text(title, L, line, 36, white); text(list.join('  ·  '), L, line + 46, -32, soft, 'left', W - L * 2); line += 112;
   }
-  text('EcoSphere', W - L, 142, at(big, 40), gold, 'right');
+  text('EcoSphere', W - L, 142, 40, gold, 'right');
   return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('no picture')), 'image/png'));
 }
+function monthPicture() {
+  const first = shownMonth(), y = first.getFullYear(), m = first.getMonth(), start = first.getDay(), t = dayStr();
+  const keys = Array.from({length:new Date(y, m + 1, 0).getDate()}, (_, i) => dayStr(new Date(y, m, i + 1)));
+  return logPicture(first.toLocaleDateString('en-US', {month:'long', year:'numeric'}), keys, 268 + Math.ceil((start + keys.length) / 7) * 88, (text, box, L, white, soft) => {
+    [...'SMTWTFS'].forEach((d, i) => text(d, L + i * 136 + 60, 208, -28, soft, 'center'));
+    keys.forEach((k, i) => {
+      const px = L + (start + i) % 7 * 136, py = 228 + Math.floor((start + i) / 7) * 88, s = shade(S.log[k] ? S.log[k].pts : 0);
+      box(px, py, 120, 74, 18, dayShades[s]);
+      text(i + 1, px + 60, py + 48, 32, s > 1 ? '#0f3d2a' : k > t ? '#6d9a82' : white, 'center');
+    });
+  });
+}
+// 12 small months, 4 in a row
+function yearPicture() {
+  const y = shownMonth().getFullYear(), keys = [], months = Array(12).fill(0);
+  for (let d = new Date(y, 0, 1); d.getFullYear() === y; d = new Date(y, d.getMonth(), d.getDate() + 1)) { const k = dayStr(d); keys.push(k); months[d.getMonth()] += S.log[k] ? S.log[k].pts : 0; }
+  const best = Math.max(...months), name = m => new Date(y, m, 1).toLocaleDateString('en-US', {month:'long'});
+  return logPicture(`My ${y}`, keys, 936, (text, box, L, white) => {
+    for (let m = 0; m < 12; m++) text(name(m), L + m % 4 * 244, 222 + Math.floor(m / 4) * 234, 30, white);
+    for (const k of keys) {
+      const [, m, d] = k.split('-').map(Number), at = new Date(y, m - 1, 1).getDay() + d - 1;
+      box(L + (m - 1) % 4 * 244 + at % 7 * 29, 238 + Math.floor((m - 1) / 4) * 234 + Math.floor(at / 7) * 29, 25, 25, 6, dayShades[shade(S.log[k] ? S.log[k].pts : 0)]);
+    }
+  }, months.filter(Boolean).length > 1 ? [['Busiest month', [`${name(months.indexOf(best))}, ${best.toLocaleString('en-US')} points`]]] : []);
+}
 $('picBtn').onclick = () => savePicture($('picBtn'), forestPicture, `my-forest-${dayStr()}.png`);
-$('calPic').onclick = () => savePicture($('calPic'), monthPicture, `my-month-${dayStr(calMonth || monthOf(calPick)).slice(0, 7)}.png`);
+$('calPic').onclick = () => savePicture($('calPic'), monthPicture, `my-month-${dayStr(shownMonth()).slice(0, 7)}.png`);
+$('calYear').onclick = () => savePicture($('calYear'), yearPicture, `my-year-${shownMonth().getFullYear()}.png`);
 async function savePicture(btn, make, name) {
   btn.disabled = true;
   try {
