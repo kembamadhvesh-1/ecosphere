@@ -2259,7 +2259,7 @@ function drawGuests(deep) {
     const down = {canopy:.34, top:.16, trunk:.74}[x.at], mine = standing.filter(t => kinds.includes(t.sp));
     let spots = down === undefined ? [] : (mine.length ? mine : standing).map(t => ({l:t.l + t.w / 2 - s / 2, t:t.t + t.h * down - s / 2, z:t.z}));
     if (id === 'bluebird' && house) { const q = at(house); spots = [{l:q.l + q.w / 2 - s / 2, t:q.t - s + 6}]; }
-    if (!spots.length) for (const foot of x.at === 'water' ? [-2] : [3, 12 + deep * .35]) for (let l = 4; l < w - s - 4; l += 8) spots.push({l, t:box.height - s - foot});
+    if (!spots.length) for (const foot of x.at === 'water' ? [-2] : [3, 12 + deep * .35]) for (let l = 4; l < w - s - 4; l += 8) spots.push({l, t:box.height - s - foot, z:foot > 8 ? 100 - (foot - 8) / deep * 100 : 101});
     spots = spots.filter(q => q.l >= 0 && q.l + s <= w).map(q => ({...q, t:Math.max(2, q.t), w:s, h:s}));
     const hides = q => q.z === undefined ? 0 : standing.filter(t => t.z > q.z && over({l:t.l + t.w * .15, t:t.t + t.h * .08, w:t.w * .7, h:t.h * .6}, q) > s * s * .3).length;
     const spot = spots.map(q => [q, taken.reduce((n, o) => n + over(q, o) * 3, 0) + hides(q) * s * s * .6 + Math.abs(q.l / w - (i * .618 + .3) % 1)]).sort((a, b) => a[1] - b[1])[0]?.[0] || {l:w / 2 - s / 2, t:box.height - s - 3, w:s, h:s};
@@ -2318,15 +2318,16 @@ function drawWebOne() {
   const fact = here && guide[id];
   redraw($('webOne'), `<h3>${name}</h3><p>${text}</p>${list.length ? `<ul>${list.join('')}</ul>` : ''}${fact ? `<p>${fact[0].slice(0, -1)} ${cite(fact[1], fact[2])}.</p>` : ''}${btn}`);
 }
-// Lines from the chosen one to everything it's tied to: solid once that's there, dashed until then
+// Lines from the chosen one to everything it's tied to: solid once there's enough of it, dashed until then
 function drawLines() {
   const map = $('webMap'), svg = map.querySelector('.web-lines'), box = map.getBoundingClientRect(), of = id => map.querySelector(`[data-web="${id}"]`), from = of(webAt);
   if (!svg || !from || !box.width) return;
   const mid = e => { const q = e.getBoundingClientRect(); return [q.left - box.left + q.width / 2, q.top - box.top + q.height / 2]; };
   const ties = [...tiesOf(webAt).map(n => n[0]), ...usersOf(webAt)].filter(of), [x, y] = mid(from);
+  const there = id => { const n = tiesOf(webAt).find(n => n[0] === id); return n ? need([id, n[1] || 1]).ok : livesHere(id) || S.web[id] > 0; };
   map.querySelectorAll('[data-web]').forEach(e => e.classList.toggle('tied', ties.includes(e.dataset.web)));
   svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
-  svg.innerHTML = ties.map(id => { const [u, v] = mid(of(id)), m = (y + v) / 2; return `<path d="M${x},${y}C${x},${m} ${u},${m} ${u},${v}"${of(id).classList.contains('on') && (from.classList.contains('on') || from.classList.contains('part') || !usersOf(id).includes(webAt)) ? '' : ' class="off"'}/>`; }).join('');
+  svg.innerHTML = ties.map(id => { const [u, v] = mid(of(id)), m = (y + v) / 2; return `<path d="M${x},${y}C${x},${m} ${u},${m} ${u},${v}"${there(id) ? '' : ' class="off"'}/>`; }).join('');
 }
 $('webMap').addEventListener('click', e => { const b = e.target.closest('[data-web]'); if (!b) return; webAt = b.dataset.web; renderWeb(); });
 $('webOne').addEventListener('click', e => {
