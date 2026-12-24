@@ -1467,12 +1467,13 @@ function renderHabits() {
 const habitOf = b => habits[b.dataset.h] || allHabits().find(h => h[2] === b.dataset.h);
 $('lateBtn').onclick = () => { late = !late; renderHabits(); };
 $('editBtn').onclick = () => { editing = !editing; renderHabits(); };
+const undoPins = was => ({label:'Undo', run:e => { S.pins = was; save(); renderHabits(); e.target.closest('.toast').remove(); }});
 $('moreBtn').onclick = () => {
   const often = usual(), was = S.pins;
   if (!often.length) { showAll = !showAll; return renderHabits(); }
   S.pins = often; showAll = false; save(); renderHabits();
   $('hH').scrollIntoView({block:'start', behavior: reduced ? 'auto' : 'smooth'});
-  toast('These are your favorites now. Edit list changes them.', false, {label:'Undo', run:e => { S.pins = was; save(); renderHabits(); e.target.closest('.toast').remove(); }});
+  toast('These are your favorites now. Edit list changes them.', false, undoPins(was));
 };
 // Adding or changing one of your own habits
 let ownId = null;
@@ -1661,8 +1662,9 @@ $('fiAgain').onclick = () => { startFind(); $('fiAsk').focus({preventScroll:true
 $('findBtn').onclick = () => { startFind(); open('dFind'); };
 $('fiUse').onclick = () => {
   if (!goalNow() && $('fiGoal').checked) S.goal = {h:fiFound[0], n:3, from:S.goal ? S.goal.from : dayStr(), off:false, paid:!!S.goal && S.goal.paid};
+  const was = S.pins;
   S.pins = [...fiFound]; showAll = editing = false;
-  $('dFind').close(); save(); render(); toast('Your three are first on the list now');
+  $('dFind').close(); save(); render(); toast(was.length ? 'These three replace your favorites' : 'Your three are first on the list now', false, was.length ? undoPins(was) : null);
 };
 
 /* ---------- pages ---------- */
