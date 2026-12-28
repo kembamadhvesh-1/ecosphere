@@ -41,7 +41,7 @@
 --bad-soft:#fdeceb;
 --warn-soft:#fff4d6;
 --ok-soft:#dcf1dc;
---quiz:#0f5488;
+--quiz:#0f5488;--day1:#c9e7c4;--day2:#8ccf86;
 /* one color per kind of habit: solid tile, pale tile, icon on the pale tile */
 --water:#1877b8;--water-t:#dceffa;--water-i:#12628f;
 --power:#ffc93c;--power-t:#fff0c2;--power-i:#805300;
@@ -69,7 +69,7 @@
 --bad-soft:#3a1715;
 --warn-soft:#3a2e0e;
 --ok-soft:#173a22;
---quiz:#12405f;
+--quiz:#12405f;--day1:#1f4a2c;--day2:#2f6f3b;
 --water-t:#12344a;--water-i:#7cc6f2;
 --power-t:#3d3110;--power-i:#ffd566;
 --reuse-t:#2d2350;--reuse-i:#bda6f5;
@@ -82,6 +82,7 @@
 /* Browsers too old to run the app get a message instead of a half-working page */
 .too-old{display:none;max-width:560px;margin:64px auto;padding:0 24px}
 .too-old h1{font:600 24px/32px system-ui,sans-serif;letter-spacing:0}.too-old p{margin:12px 0 0}
+.wait .side{visibility:hidden}
 .no-run .too-old{display:block}.no-run .top,.no-run .skip,.no-run main,.no-run footer,.no-run dialog,.no-run .toasts{display:none!important}.no-run body{padding:0!important}
 html{scroll-padding-top:120px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/24px 'Figtree',system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:hidden;overflow-x:clip}
@@ -102,7 +103,8 @@ main:focus{outline:none}
 .coin{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--sun);box-shadow:inset 0 -2px 0 #d99a00;vertical-align:-2px;margin:0 4px 0 2px}
 
 /* Everything you can press has a thick lower edge, and sinks onto it when pressed */
-.btn{--edge:var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;box-shadow:0 3px 0 var(--edge);transition:background-color .15s var(--ease),transform .1s var(--ease),box-shadow .1s var(--ease)}
+.btn{--edge:var(--line);display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:44px;padding:8px 18px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;box-shadow:0 3px 0 var(--edge);transition:background-color .15s var(--ease),transform .1s var(--ease),box-shadow .1s var(--ease)}
+a.btn{color:inherit;text-decoration:none}
 .btn:hover:not(:disabled){background:var(--soft)}
 .btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--edge)}
 .btn.go,.btn.gold{border-color:transparent;background-clip:border-box}
@@ -186,6 +188,7 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .head>div:first-child{flex:1 1 160px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .head p{color:var(--muted);margin-top:8px;max-width:60ch}
+.roomy>div:first-child{flex-basis:260px} /* the buttons go below before the text gets squeezed */
 .card,.panel-card{border:2px solid var(--line);border-radius:20px;background:var(--card);padding:20px}
 .panel-card{display:grid;gap:16px;align-content:start}
 .label{font-size:14px;line-height:20px;color:var(--muted)}
@@ -196,6 +199,10 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 
 /* weekly goal */
 .goal{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 16px;border:2px dashed var(--line);border-radius:18px;background:none;text-align:left;transition:background-color .15s var(--ease)}
+.goal.eco{border:2px solid var(--sun);background:var(--card)}
+.goal.eco a{font-size:13px;padding:12px 0;font-weight:600;color:var(--ink);white-space:nowrap}
+#also .pay{font-size:13px}
+.goals{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 .goal:hover{background:var(--soft)}
 .goal .ic{width:24px;height:24px;color:var(--leaf)}
 .goal>span:not(.dots){flex:1}
@@ -223,6 +230,26 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .habit.did .tile{background:var(--c);color:#fff}
 .habit[aria-disabled=true]{background:none;box-shadow:none;cursor:default}
 .habit[aria-disabled=true]:active{transform:none}
+.habit .mark{display:none;color:var(--muted)}
+.habit.pin b::after{content:"";display:inline-block;width:14px;height:14px;margin-left:6px;vertical-align:-1px;background:var(--sun);clip-path:polygon(50% 2%,63% 36%,98% 38%,70% 60%,80% 95%,50% 75%,20% 95%,30% 60%,2% 38%,37% 36%)}
+.habit.add{border-style:dashed;background:none;box-shadow:none}
+.habit.add:hover{background:var(--soft);border-color:var(--line)}
+.habit.add .tile{background:var(--soft);color:var(--muted)}
+.editing .habit .end,.editing .habit.pin b::after{display:none}
+.editing .habit .mark{display:block}
+.editing .habit.pin{border-color:var(--leaf)}
+.editing .habit.pin .mark{color:var(--leaf)}.editing .habit.pin .mark .ic{fill:var(--sun);stroke:var(--sun-ink)}
+.own{display:flex;flex-direction:column;min-height:0}
+.err{color:var(--bad);font-size:14px;font-weight:600}.err:empty{display:none}
+.kinds{margin:0;padding:0;border:0}
+.kinds legend{padding:0 0 8px;font-weight:500;font-size:14px}
+.kinds>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.kinds label{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 10px 6px 6px;border:2px solid var(--line);border-radius:14px;font-size:15px;font-weight:600;line-height:18px;cursor:pointer}
+.kinds input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.kinds .tile,.found .tile{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;background:var(--t);color:var(--i)}
+.kinds label:has(:checked){border-color:var(--c);background:var(--soft)}
+.kinds input:checked+.tile{background:var(--c);color:#fff}.k-power input:checked+.tile{color:var(--sun-ink)}
+.kinds input:focus-visible+.tile{outline:3px solid var(--ink);outline-offset:3px}
 .k-water{--c:var(--water);--t:var(--water-t);--i:var(--water-i)}
 .k-power{--c:var(--power);--t:var(--power-t);--i:var(--power-i)}
 .k-reuse{--c:var(--reuse);--t:var(--reuse-t);--i:var(--reuse-i)}
@@ -248,6 +275,8 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .today .btn:hover:not(:disabled){background:#eaf4ea}
 .today .btn.go,.today .btn.go:hover:not(:disabled){background:var(--sun);color:var(--sun-ink);--edge:#a87300}
 .today .btn:disabled{opacity:.75}
+.task .two{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.task .two .btn{grid-column:auto;margin-top:0;padding-inline:8px}
 .today :focus-visible{outline-color:#fff}
 .today .card.photo{display:flex;flex-direction:column}.today .card.photo .task{flex:1;height:auto}
 .proof{display:none;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:2px solid rgba(255,255,255,.2)}
@@ -281,6 +310,28 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .got .disc{background:var(--sun);color:var(--sun-ink);box-shadow:inset 0 -6px 0 #e0a100}
 .badges b{display:block;line-height:20px}
 .badges small{display:block;font-size:13px;line-height:16px;color:var(--muted);margin-top:4px}
+/* a month of days, greener with more points, and the open day next to it */
+.cal{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 32px}
+.cal-month{display:grid;gap:8px;align-content:start}
+.cal-top{display:flex;align-items:center;gap:4px}.cal-top h2{flex:1}.cal-top .x{margin:0}.x:disabled{opacity:.3}
+.notice{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--soft)}
+.notice h3{font-size:16px;line-height:20px}
+.notice ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px;font-size:14px;line-height:20px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+@media (max-width:599px){.cal-grid{column-gap:3px}}
+.cal-names{font-size:13px;line-height:20px;color:var(--muted);text-align:center}
+.cal-grid button{position:relative;min-height:46px;padding:0;border:2px solid transparent;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px;transition:border-color .15s var(--ease)}
+.cal-grid button:hover:not(:disabled){border-color:var(--leaf)}
+.cal-grid .s1{background:var(--day1)}.cal-grid .s2{background:var(--day2)}.cal-grid .s3{background:var(--leaf);color:var(--on-leaf)}
+.cal-grid button:disabled{background:none;color:var(--muted);font-weight:400}
+.cal-grid .now{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+.cal-grid .eco{border-color:var(--sun)}
+#calEco a,#pjFrom a{color:inherit;font-weight:600}
+.cal-grid button[aria-pressed=true]{border-color:var(--ink)}
+.cal-grid .noted::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 1.5px var(--sun-ink)}
+.cal-day{display:grid;gap:16px;align-content:start}
+.cal-day .pay{line-height:24px}
+textarea{font:inherit;color:inherit;resize:vertical}
 .backup{display:grid;gap:8px;padding-top:16px;border-top:2px solid var(--line)}
 .age{display:grid;gap:8px}.age .err{color:var(--bad)}.age .err:empty{display:none}
 .backup h3{font-size:18px}.backup p{font-size:14px;line-height:20px;color:var(--muted)}
@@ -313,23 +364,84 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .scene .trees,.scene .pets{position:absolute;inset:0;isolation:isolate}
 .scene .pets{pointer-events:none}
 .scene .trees div{position:absolute;width:clamp(84px,12vw,150px);aspect-ratio:1;transform-origin:bottom}
+.scene .trees .extra{aspect-ratio:auto}
+.blades{transform-box:view-box;transform-origin:32px 22px;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media screen and (prefers-color-scheme:dark){.glow{opacity:1}}
 .scene .trees .new svg{transform-origin:50% 92%;animation:grow .6s var(--ease)}
 .scene .pets div{position:absolute;width:44px;height:44px;transform:translateX(-50%)}
 .scene svg{width:100%;height:100%;display:block}
-.scene .empty{position:absolute;inset:80px 24px auto;text-align:center;font-weight:500;color:var(--ink);z-index:2}
+.scene .empty{position:absolute;inset:104px 24px auto;text-align:center;font-weight:500;color:var(--ink);z-index:2}
 .wild-line{font-size:15px}
 /* who lives here: animals still to come are shadows */
 .wild-row{display:flex;flex-wrap:wrap;gap:8px}
-.wild-row i{width:56px;height:56px;padding:10px;border-radius:16px;background:var(--card);border:2px solid var(--line)}
+.wild-row button{width:56px;height:56px;padding:10px;border-radius:16px;background:var(--card);border:2px solid var(--line)}
+.wild-row button:hover,.gd-grid button:hover{border-color:var(--leaf)}
 .wild-row svg{display:block;width:100%;height:100%}
-.wild-row i:not(.on){border-style:dashed;background:none}
-.wild-row i:not(.on) svg{filter:brightness(0);opacity:.22}
-@media screen and (prefers-color-scheme:dark){.wild-row i:not(.on) svg{filter:brightness(0) invert(1)}}
-.forest-foot{display:flex;justify-content:space-between;gap:4px 24px;flex-wrap:wrap;color:var(--muted);font-size:14px;font-weight:500}
+.wild-row button:not(.on),.gd-grid button:not(.on){border-style:dashed;background:none}
+.wild-row button:not(.on) svg,.gd-grid button:not(.on) svg,.gd-one:not(.on) svg{filter:brightness(0);opacity:.22}
+@media screen and (prefers-color-scheme:dark){.wild-row button:not(.on) svg,.gd-grid button:not(.on) svg,.gd-one:not(.on) svg{filter:brightness(0) invert(1)}}
+@media (max-width:599px){.head .btns .btn{flex:1 1 auto}}
+.scene [data-sp]{cursor:pointer}
+.scene .pets [data-sp]{pointer-events:auto}
+/* shower timer */
+.mins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.mins button{min-height:48px;border:2px solid var(--line);border-radius:14px;background:var(--card);font:700 18px/24px var(--display)}
+.mins button[aria-pressed=true]{border-color:var(--water);background:var(--water-t);color:#10281d}
+.drop-clock{position:relative;display:grid;place-items:center;justify-self:center;width:min(230px,60vw)}
+.drop-clock svg{display:block;width:100%;height:auto}
+.drop-clock .shell{fill:var(--soft)}
+#shFill{fill:#7cc4ee;transition:transform 1s linear}
+.drop-clock b{position:absolute;top:56%;font:800 54px/60px var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.drop-clock.full b{color:#10281d}
+.drop-clock.over .shell{fill:var(--bad-soft)}.drop-clock.over b{color:var(--bad)}
+#shSays{text-align:center;min-height:48px}
+
+/* class code and class board */
+.code{display:block;padding:16px;border:2px dashed var(--line);border-radius:16px;background:var(--soft);font:600 18px/28px ui-monospace,Menlo,Consolas,monospace;text-align:center;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.code:empty{display:none}
+.cl-out{display:grid;gap:20px}
+.cl-tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.cl-tot div{display:flex;flex-direction:column-reverse;padding:12px;border-radius:16px;background:var(--soft)}
+.cl-tot dt{color:var(--muted);font-size:14px;line-height:18px}
+.cl-tot dd{margin:0;font:800 24px/30px var(--display)}
+.cl-goal{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;align-items:end}
+.cl-goal>div{display:grid;gap:8px;padding-bottom:4px}
+.cl-goal .learned{height:16px;border-radius:8px}.cl-goal .learned i{border-radius:8px;background:var(--sun)}
+.cl-tab{width:100%;border-collapse:collapse;font-size:15px}
+.cl-tab th{padding:4px 8px;text-align:right;font-size:14px;font-weight:500;color:var(--muted)}
+.cl-tab td{padding:0 8px;height:48px;text-align:right;border-top:2px solid var(--line);font-variant-numeric:tabular-nums}
+.cl-tab th:first-child,.cl-tab td:first-child{padding-left:0;text-align:left;font-weight:600;overflow-wrap:break-word}
+.cl-tab small{display:block;font-weight:400;color:var(--muted);font-size:13px;line-height:16px}
+.cl-tab .old td{color:var(--muted)}
+.cl-tab th:last-child,.cl-tab td:last-child{padding:0;width:44px}
+@media (max-width:480px){.cl-tot{grid-template-columns:repeat(2,minmax(0,1fr))}.cl-goal{grid-template-columns:minmax(0,1fr);gap:12px}.cl-tab th,.cl-tab td{padding-inline:4px}.cl-tab{font-size:14px}}
+@media (max-width:360px){.cl-tab th:nth-child(4),.cl-tab td:nth-child(4){display:none}}
+
+/* field guide */
+.gd-list{display:grid;gap:24px}
+.gd-list h4{margin:0 0 10px;font-size:17px}
+.gd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.gd-grid button{display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 4px 10px;border:2px solid var(--line);border-radius:16px;background:var(--card);font-size:14px;line-height:17px;font-weight:600}
+.gd-grid button:not(.on){color:var(--muted)}
+.gd-grid i{display:block;width:52px;height:52px}
+.gd-grid svg,.gd-one svg{display:block;width:100%;height:100%}
+.gd-one{display:grid;justify-items:center;gap:16px}
+.gd-one i{display:grid;place-items:center;width:100%;padding:16px;border-radius:20px;background:#d8f0fa}
+.gd-one i svg{width:160px;height:160px}
+@media screen and (prefers-color-scheme:dark){.gd-one i{background:#1c3a57}}
+.gd-one div{width:100%;display:grid;gap:8px}
+.gd-one h4{margin:0;font:800 24px/28px var(--display);outline:none}
+.gd-one a{color:inherit;text-underline-offset:2px}
+.forest-foot{display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;color:var(--muted);font-size:14px;font-weight:500}
+#forestCount{flex:1 1 180px}
+#forestSpecies{order:1;flex:1 0 100%}
+#forestSpecies:empty{display:none}
 
 /* games + standings */
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-@media (min-width:768px){.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+@media (min-width:768px){.games{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}.game{grid-column:span 2}.game:nth-child(-n+2){grid-column:span 3}}
+@media (min-width:768px) and (max-width:1023px){.game:nth-child(n+3){grid-template-columns:minmax(0,1fr)}.game:nth-child(n+3)>span{padding-inline:18px;text-align:left}}
 .game{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-content:start;align-items:start;padding:0 0 18px;border:2px solid var(--line);border-radius:22px;background:var(--card);text-align:left;overflow:hidden;box-shadow:0 4px 0 var(--line);transition:border-color .15s var(--ease),transform .1s var(--ease),box-shadow .1s var(--ease)}
 .game:hover{border-color:var(--leaf)}
 .game:active{transform:translateY(4px);box-shadow:none}
@@ -359,7 +471,6 @@ body>.toasts{bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 footer{display:flex;gap:4px 24px;flex-wrap:wrap;align-items:baseline;padding-block:8px 24px;color:var(--muted);font-size:14px}
 footer b{color:var(--ink)}
 footer button{border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:10px 0}
-footer .id{font-size:13px}
 
 /* dialogs */
 dialog{color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:24px;background:var(--card);box-shadow:0 8px 32px rgba(0,0,0,.16)}
@@ -368,16 +479,16 @@ dialog::backdrop{background:rgba(10,25,15,.55)}
 dialog[open]{display:flex;flex-direction:column;animation:rise .3s var(--ease)}
 @keyframes rise{from{transform:translateY(8px);opacity:0}}
 .dh{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:20px 20px 16px;border-bottom:2px solid var(--line)}
-.dh h3,#mT{outline:none}
+.dh h3,#mT,#fiSays,#fiAsk,#pcAsk{outline:none}
 .dh p{color:var(--muted);font-size:15px;margin-top:4px}
 .x{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-8px -8px 0 0;border:0;border-radius:12px;background:none;color:var(--muted)}
 .x:hover{background:var(--soft);color:var(--ink)}
-.db{padding:20px;overflow-y:auto;display:grid;gap:16px;align-content:start}
+.db{padding:20px;overflow-y:auto;display:grid;grid-auto-rows:max-content;gap:16px;align-content:start}
 .df{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;padding:12px 20px 20px;border-top:2px solid var(--line)}
 .df .btn{flex:1 1 140px}
 label.f{display:grid;gap:4px;font-weight:500;font-size:14px}
-label.f input,label.f select{min-height:44px;font-size:16px;font-weight:400;padding:8px 12px;border:2px solid rgba(21,41,28,.5);border-radius:14px;background:var(--card)}
-@media screen and (prefers-color-scheme:dark){label.f input,label.f select{border:2px solid rgba(228,239,230,.4)}}
+label.f input,label.f select,label.f textarea{min-height:44px;width:100%;font-size:16px;font-weight:400;padding:8px 12px;border:2px solid rgba(21,41,28,.5);border-radius:14px;background:var(--card)}
+@media screen and (prefers-color-scheme:dark){label.f input,label.f select,label.f textarea{border:2px solid rgba(228,239,230,.4)}}
 label.check{display:flex;gap:12px;align-items:start;min-height:44px;font-weight:500;font-size:14px}
 label.check input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--leaf)}
 label.check small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
@@ -398,6 +509,7 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .item .btn{width:100%;margin-top:auto}
 .item .btn+.btn{margin-top:8px}
 .item small:last-of-type{margin-bottom:8px}
+@media (max-width:479px){.shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.item{padding:12px 8px 10px}.item .btn{padding-inline:6px}}
 .facts{display:grid;gap:20px;padding:20px;border-radius:12px;background:var(--soft)}
 .facts h3{font-size:16px}
 .facts ul{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
@@ -414,6 +526,12 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .q button.right{border-color:var(--leaf);background:var(--ok-soft)}
 .q button.wrong{border-color:var(--bad);background:var(--bad-soft);text-decoration:line-through}
 .q button:disabled{cursor:default;color:inherit}
+.why{padding:12px 16px;border-radius:12px;background:var(--soft);font-size:15px;line-height:22px}
+.q .why{font-weight:400}
+.why a{color:inherit;text-underline-offset:2px}
+.why b{display:block}
+.learned{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.learned i{display:block;height:100%;border-radius:5px;background:var(--leaf);transform-origin:left;transition:transform .3s var(--ease)}
 .banner{padding:12px 16px;border-radius:12px;font-size:15px}
 .banner.ok{background:var(--ok-soft)}.banner.bad{background:var(--bad-soft)}.banner.warn{background:var(--warn-soft)}.banner.plain{background:var(--soft)}
 .banner b{display:block}
@@ -426,9 +544,24 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .drop .spot{position:absolute;border:2px solid #fff;outline:2px solid var(--leaf);border-radius:12px;pointer-events:none}
 .drop .tag{position:absolute;left:8px;top:8px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;line-height:20px;padding:4px 8px;border-radius:4px}
 .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.link{border:0;background:none;padding:12px;margin:-12px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.projs{display:grid;gap:10px}
+.steps{display:grid;gap:4px;margin-bottom:12px}
+.steps label.check{font-size:15px;line-height:22px;padding:8px 0}
+.steps input:checked+span{color:var(--muted)}
+#pjOne .f{margin-top:16px}#pjSays:not(:empty){margin-top:8px}
+.found{list-style:none;margin:16px 0;padding:0;display:grid;gap:8px}
+.found li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid var(--line);border-radius:14px}
+.found li>span:nth-child(2){flex:1}
+.found b,.found small{display:block}
+.found small{font-size:13px;line-height:18px;color:var(--muted)}
+.found .pts{font-weight:700}
 
 /* for screen readers only */
+.nw{white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media (max-width:360px){#streak .long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 
 /* games */
 .game-panel{display:grid;gap:12px}
@@ -439,9 +572,26 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .card-item.bad{border-color:var(--bad);background:var(--bad-soft)}
 .bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bins .btn{flex-direction:column;gap:8px;min-height:72px}
+#rrBins{grid-template-columns:repeat(4,minmax(0,1fr))}
+#rrBins p{grid-column:1/-1;margin:4px 0 0;color:var(--muted);font-size:15px;text-align:center}
+@media (max-width:479px){#rrBins{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #spCtl .btn{min-height:48px}
 #spSky{cursor:pointer;touch-action:manipulation}
 .game-fact a{color:inherit}
+.ask{font-weight:600}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.duel button{display:grid;justify-items:center;align-content:start;gap:4px;padding:20px 12px 12px;border:2px solid var(--line);border-radius:16px;background:var(--soft);color:var(--ink);box-shadow:0 4px 0 var(--line);text-align:center}
+.duel button:not(:disabled):active{transform:translateY(4px);box-shadow:none}
+.duel button:disabled{cursor:default}
+.duel .ic{width:56px;height:56px;stroke-width:1.5;margin-bottom:8px}
+.duel b{font-size:18px;line-height:22px}
+.duel small{color:var(--muted);font-size:14px;line-height:18px}
+.duel .amt{justify-self:stretch;margin-top:8px;font-weight:600;font-size:15px;line-height:20px;min-height:40px}
+.duel .amt i{display:block;height:12px;margin-bottom:8px;border-radius:6px;background:var(--leaf);transform-origin:left;animation:fill .5s var(--ease) backwards}
+.duel .amt.ask i{background:var(--line);animation:none}.duel .amt.ask{color:var(--muted)}
+.duel .more .amt i{background:var(--waste)}
+.duel .right{border-color:var(--leaf);background:var(--ok-soft)}.duel .wrong{border-color:var(--bad);background:var(--bad-soft)}
+@keyframes fill{from{transform:scaleX(0)}}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cell{height:clamp(68px,16vw,84px);border:2px solid var(--line);border-radius:16px;background:var(--soft);display:grid;place-items:center;align-content:center;gap:4px;font-size:13px;line-height:16px;font-weight:500;color:var(--muted);position:relative}
 .cell .ic{width:24px;height:24px}
@@ -467,6 +617,27 @@ label.f small{font-weight:400;font-size:13px;color:var(--muted)}
 .panel.hit{background:var(--sun)}
 .pole{width:4px;height:16px;background:#374151}
 .sky p{align-self:center;justify-self:center;font-size:14px;line-height:20px;font-weight:500;text-align:center}
+/* On short screens a game has to fit without scrolling, because some of them are timed */
+@media (max-height:640px){
+  #dGames .dh{align-items:center;padding:8px 16px}#dGames .dh p{display:none}#dGames .x{margin:0 -8px 0 0}
+  #dGames .db{padding:12px 16px 16px;gap:12px}#dGames .game-panel{gap:8px}
+  #dGames .cell{height:52px;gap:0}#dGames .cell .ic{width:20px;height:20px}
+  #dGames .cell .pipe svg{width:40px;height:40px}
+  #dGames .sky{height:160px}
+  #dGames .duel button{padding:8px 8px 4px}#dGames .duel .ic{width:32px;height:32px;margin:0}#dGames .duel .amt{margin-top:4px}
+  #dGames .card-item{padding:12px}
+}
+@media (max-height:480px) and (min-width:600px){
+  #dGames{width:min(760px,calc(100vw - 24px))}
+  #dGames [data-panel]:not([data-panel=face]){grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);column-gap:16px}
+  #dGames .meta{grid-column:1/-1}
+  #dGames [data-panel] .row{align-content:start}
+  #dGames #rrBins,#dGames #spCtl{grid-template-columns:repeat(2,minmax(0,1fr))}#dGames #spCatch{order:-1;grid-column:1/-1}
+  #dGames .banner{grid-column:1/-1}
+  #dGames .grid4{gap:6px}#dGames .grid4 .cell{height:44px}#dGames .grid4 .pipe svg{width:36px;height:36px}
+  #dGames [data-panel=face] .row{order:1;min-height:44px}#dGames .duel{order:2}
+  #dGames .duel .amt{min-height:32px}#dGames .duel .amt i{height:8px;margin-bottom:4px}
+}
 
 /* The tutorial: dims the page, lights up one part of it and explains that part in a card */
 #dTour{inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;background:none;box-shadow:none;overflow:hidden;animation:none}
@@ -555,6 +726,15 @@ dialog .toasts{top:16px;bottom:auto}
  #report th:last-child,#report td:last-child{text-align:right;padding-right:0}
  #report .line{border-bottom:1px solid #999;height:26pt}
 }
+/* High contrast mode drops background colors, so what only a color shows needs help */
+@media (forced-colors:active){
+  .coin,.xp span,.xp i,.follow i,.follow i b,.dots i,.pips i,.week i,.learned,.learned i,.disc,.drop-clock,.duel i,.scene,.tile{forced-color-adjust:none}
+  .xp span,.learned{outline:1px solid CanvasText}
+  .week i{opacity:1}
+  .cal-grid .s1,.cal-grid .s2,.cal-grid .s3{border-color:CanvasText}
+  .cal-grid button[aria-pressed=true],.tabs button[aria-selected=true],.nav a[aria-current],button[aria-pressed=true]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:Highlight}
+  .week button[aria-pressed=true]{background:none!important;color:CanvasText!important;outline:2px solid Highlight}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -607,7 +787,43 @@ dialog .toasts{top:16px;bottom:auto}
 <symbol id="i-gamepad-2" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></symbol>
 <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></symbol>
 <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
 <symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="i-beef" viewBox="0 0 24 24"><path d="M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3"/><path d="m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5"/><circle cx="12.5" cy="8.5" r="2.5"/></symbol>
+<symbol id="i-ham" viewBox="0 0 24 24"><path d="M13.144 21.144A7.274 10.445 45 1 0 2.856 10.856"/><path d="M13.144 21.144A7.274 4.365 45 0 0 2.856 10.856a7.274 4.365 45 0 0 10.288 10.288"/><path d="M16.565 10.435 18.6 8.4a2.501 2.501 0 1 0 1.65-4.65 2.5 2.5 0 1 0-4.66 1.66l-2.024 2.025"/><path d="m8.5 16.5-1-1"/></symbol>
+<symbol id="i-drumstick" viewBox="0 0 24 24"><path d="M15.4 15.63a7.875 6 135 1 1 6.23-6.23 4.5 3.43 135 0 0-6.23 6.23"/><path d="m8.29 12.71-2.6 2.6a2.5 2.5 0 1 0-1.65 4.65A2.5 2.5 0 1 0 8.7 18.3l2.59-2.59"/></symbol>
+<symbol id="i-fish" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6s6.06 2.54 7 6c-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/><path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/><path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/></symbol>
+<symbol id="i-shrimp" viewBox="0 0 24 24"><path d="M10 2a3.28 3.28 0 0 0 3.227 1.798l6.17-.561A1 1 0 1 1 19.614 8H8.5a6.44 6.44 0 0 0-5.63 9.75A6.5 6.5 0 0 0 8.5 21c1.38 0 2-.5 2.5-1"/><path d="M10 8a8.5 8.5 0 0 0 0 8"/><path d="M11 22c-.5-.5-1.12-1-2.5-1a1 1 0 0 1 0-5H12a7 7 0 0 0 7-7V8"/><path d="M13 12h.01"/><path d="M8 16c-2 0-4.5-4-4-6"/></symbol>
+<symbol id="i-cheese" viewBox="0 0 24 24"><path d="M14 11a3 3 0 0 1-6 0 5 5 0 0 1 6 0"/><path d="M14.292 2.436a1.55 1.55 0 0 1 1.463-.088l.278.13A10.33 10.33 0 0 1 22 11v8a2 2 0 0 1-2 2h-1.75a.28.28 0 0 1-.265-.25 2 2 0 0 0-3.97 0 .28.28 0 0 1-.265.25H4a2 2 0 0 1-2-2v-.75a.28.28 0 0 1 .25-.265 2 2 0 0 0-.046-3.975.21.21 0 0 1-.204-.214v-2.678a2 2 0 0 1 .952-1.703l6.062-3.732a.3.3 0 0 1 .27-.002A2.5 2.5 0 0 0 13 3.5l-.002-.104a.3.3 0 0 1 .122-.24z"/><path d="M22 11h-8"/><path d="M8 11H2"/></symbol>
+<symbol id="i-soup" viewBox="0 0 24 24"><path d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62"/><path d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62"/><path d="M19.5 12 22 6"/><path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z"/><path d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62"/><path d="M7 21h10"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24">  <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol>
+<symbol id="i-battery" viewBox="0 0 24 24">  <path d="M22 14v-4"/><rect x="2" y="6" width="16" height="12" rx="2"/></symbol>
+<symbol id="i-bone" viewBox="0 0 24 24">  <path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></symbol>
+<symbol id="i-laptop" viewBox="0 0 24 24">  <path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24">  <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-wheat" viewBox="0 0 24 24"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/></symbol>
+<symbol id="i-grape" viewBox="0 0 24 24"><path d="M22 5V2l-5.89 5.89"/><circle cx="16.6" cy="15.89" r="3"/><circle cx="8.11" cy="7.4" r="3"/><circle cx="12.35" cy="11.65" r="3"/><circle cx="13.91" cy="5.85" r="3"/><circle cx="18.15" cy="10.09" r="3"/><circle cx="6.56" cy="13.2" r="3"/><circle cx="10.8" cy="17.44" r="3"/><circle cx="5" cy="19" r="3"/></symbol>
+<symbol id="i-citrus" viewBox="0 0 24 24"><path d="M21.66 17.67a1.08 1.08 0 0 1-.04 1.6A12 12 0 0 1 4.73 2.38a1.1 1.1 0 0 1 1.61-.04z"/><path d="M19.65 15.66A8 8 0 0 1 8.35 4.34"/><path d="m14 10-5.5 5.5"/><path d="M14 17.85V10H6.15"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+<symbol id="i-car-zap" viewBox="0 0 24 24"><path d="m13 2-3 5h4l-3 5"/><path d="M19 17h2a1 1 0 0 0 1-1v-3a2 2 0 0 0-1.5-1.9 97 97 0 0 0-3.739-.927"/><path d="M6 7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4a1 1 0 0 0 1 1h2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/><circle cx="7" cy="17" r="2"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></symbol>
+<symbol id="i-bus-front" viewBox="0 0 24 24"><path d="M4 6 2 7"/><path d="M10 6h4"/><path d="m22 7-2-1"/><rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M8 15h.01"/><path d="M16 15h.01"/><path d="M6 19v2"/><path d="M18 21v-2"/></symbol>
+<symbol id="i-motorbike" viewBox="0 0 24 24"><path d="m18 14-1-3"/><path d="m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81"/><path d="M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5"/><circle cx="19" cy="17" r="3"/><circle cx="5" cy="17" r="3"/></symbol>
+<symbol id="i-train-front" viewBox="0 0 24 24"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></symbol>
+<symbol id="i-tram-front" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><path d="M8 15h.01"/><path d="M16 15h.01"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294"/><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.465"/><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.465"/><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/></symbol>
+<symbol id="i-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+<symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
 </svg>
 
@@ -663,12 +879,20 @@ dialog .toasts{top:16px;bottom:auto}
     </section>
 
     <div class="side">
-      <div class="head"><div>
-        <h2 id="hH">What did you do today?</h2>
-        <p>Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.</p>
-      </div></div>
-      <button class="goal" id="goalBtn" type="button"></button>
+      <div class="head roomy"><div>
+        <h2 id="hH" tabindex="-1">What did you do today?</h2>
+        <p id="hSub">Tap up to 3 times each. One a day keeps your streak, and every 7th day adds 50 points and 5 coins.</p>
+      </div><div class="btns"><button class="btn small" type="button" id="lateBtn" hidden>Log yesterday</button><button class="btn small" type="button" id="editBtn" hidden>Edit list</button></div></div>
+      <div class="btns" id="also" role="group" aria-label="Also today"><button class="btn small" type="button" id="alsoQuiz"></button><button class="btn small" type="button" id="alsoPhoto"></button></div>
+      <div class="goal eco" id="ecoDay" hidden></div>
+      <div class="banner plain" id="keep" role="group" aria-labelledby="keepT" hidden><b id="keepT">Keep your forest safe</b><span id="keepD"></span><div class="btns"><button class="btn small" type="button" id="keepGo">Download backup</button><button class="btn small" type="button" id="keepNo">Not now</button></div></div>
+      <div class="goals"><button class="goal" id="goalBtn" type="button"></button>
+      <button class="goal" id="findBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><span><b>Find habits that fit you</b><small>7 quick questions, then 3 habits to start with</small></span></button></div>
       <div class="habits" id="habits" role="group" aria-labelledby="hH"></div>
+      <button class="btn" type="button" id="moreBtn" aria-controls="habits" hidden></button>
+      <div class="goals"><button class="habit k-water" type="button" id="showerBtn"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg></span><span><b>Shower timer</b><small>Beat your goal, then log a shorter shower</small></span><span class="end"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></button>
+      <button class="habit k-grow" type="button" id="projBtn"><span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-clipboard-list"/></svg></span><span><b>Home projects</b><small id="projSays"></small></span><span class="end"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></button></div>
+
       <div class="today">
         <div class="card photo" id="challenge">
           <div class="task">
@@ -694,7 +918,7 @@ dialog .toasts{top:16px;bottom:auto}
               <p>A few facts to read, then 5 questions about them</p>
             </div>
             <span class="pay" id="quizBadge">+1 coin</span>
-            <button class="btn" id="quizBtn" type="button">Open facts and quiz</button>
+            <div class="two"><button class="btn" id="quizBtn" type="button">Facts and quiz</button><button class="btn" id="pracBtn" type="button">Practice</button></div>
           </div>
         </div>
       </div>
@@ -702,15 +926,14 @@ dialog .toasts{top:16px;bottom:auto}
   </div>
 
   <section class="page" data-page="forest" aria-labelledby="fH" hidden>
-    <div class="head">
+    <div class="head roomy">
       <div>
         <h1 id="fH">Your forest</h1>
         <p>Each full tree is planted here. More trees, and more kinds of them, bring in wild animals.<span id="biomeTip"> New biomes open at levels 10, 15 and 20.</span></p>
       </div>
-      <button class="btn gold" id="shopBtn" type="button">Open shop</button>
+      <div class="btns"><button class="btn" id="guideBtn" type="button">Field guide</button><button class="btn gold" id="shopBtn" type="button">Open shop</button></div>
     </div>
     <div class="forest-tools"><div class="tabs" id="biomeTabs" role="tablist" aria-label="Biomes"></div>
-      <button class="btn small" id="nativeBtn" type="button" aria-pressed="false">Native only</button>
       <button class="btn small" id="previewBtn" type="button" aria-pressed="false">Preview all</button>
     </div>
       <div class="scene" id="scene" data-b="meadow" role="img">
@@ -723,8 +946,8 @@ dialog .toasts{top:16px;bottom:auto}
         <div class="pets" id="forestPets"></div><div class="pets" id="forestWild"></div>
         <div class="empty" id="forestEmpty"><span>Reach 100 points to plant your first tree</span></div>
       </div>
-    <div class="forest-foot"><span id="forestCount">0 trees · 0 pets</span><span id="forestSpecies"></span></div>
-    <div class="wild-row" id="wildRow" aria-hidden="true"></div>
+    <div class="forest-foot"><span id="forestCount">0 trees · 0 pets</span><span id="forestSpecies"></span><div class="btns"><button class="btn small" id="nativeBtn" type="button" aria-pressed="false">Native only</button><button class="btn small" id="picBtn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Save picture</button></div></div>
+    <div class="wild-row" id="wildRow"></div>
     <p class="wild-line" id="wildLine"></p>
   </section>
 
@@ -754,20 +977,41 @@ dialog .toasts{top:16px;bottom:auto}
 <g stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 9"><path d="M196,60L150,74"/><path d="M200,74L160,94"/></g>
 <rect x="95" y="100" width="8" height="42" fill="#35433c"/><g transform="rotate(-22 100 88)"><rect x="42" y="62" width="116" height="52" rx="6" fill="#fff"/><rect x="47" y="67" width="106" height="42" rx="3" fill="#1c4f9c"/><path d="M73,67v42M100,67v42M126,67v42M47,88h106" stroke="#8fb8ee" stroke-width="2.5"/></g></svg>
           <span><b>Solar align</b><small>Catch 5 sun rays, always pays a coin</small></span><span class="pay">15 pts</span></button>
+        <button class="game" type="button" data-game="face"><svg class="art" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="160" fill="#fbd9cb"/><path d="M0,136Q160,120 320,136V160H0Z" fill="#c9500f"/>
+<path d="M160,40V134M132,136h56" stroke="#4a2a18" stroke-width="8" stroke-linecap="round"/><path d="M84,62L236,30" stroke="#4a2a18" stroke-width="7" stroke-linecap="round"/><circle cx="160" cy="45" r="9" fill="#ffc93c"/>
+<g fill="none" stroke="#7a4a2c" stroke-width="3"><path d="M84,62L56,104M84,62L112,104M236,30L208,72M236,30L264,72"/></g><path d="M46,104h76q-6,18 -38,18t-38,-18zM198,72h76q-6,18 -38,18t-38,-18z" fill="#4a2a18"/>
+<path d="M58,102c-6,-20 12,-30 28,-27c16,-1 30,8 26,22c-1,5 -6,6 -12,6z" fill="#b3261e"/><path d="M65,98c-3,-12 9,-18 20,-16c12,-1 22,5 20,14c-1,3 -4,3 -8,3z" fill="#e8776e"/><circle cx="77" cy="90" r="5" fill="#fff"/>
+<path d="M212,66l34,-13q9,-2 9,6q0,7 -8,8z" fill="#f58a1f"/><path d="M252,56q4,-14 16,-13q-1,10 -13,14q13,-1 17,8q-12,4 -18,-6" fill="#2b8a3e"/><path d="M222,63l4,4M231,59l4,5" stroke="#c9500f" stroke-width="2.5"/></svg>
+          <span><b>Footprint <span class="nw">face-off</span></b><small>Which makes more greenhouse gas? Coin for 7 of 8</small></span><span class="pay">2 pts each</span></button>
     </div>
   </section>
 
   <div class="page" data-page="progress" hidden>
-    <div class="head"><div><h1>Your progress</h1></div><button class="btn" type="button" id="tourBtn">Replay tutorial</button></div>
+    <div class="head"><div><h1>Your progress</h1></div><div class="btns"><button class="btn" type="button" id="remBtn"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Daily reminder</button><button class="btn" type="button" id="tourBtn">Replay tutorial</button></div></div>
     <div class="cols">
       <section class="panel-card" aria-labelledby="weekT">
-        <div class="head"><div><h2 id="weekT">Your week</h2><p id="weekSum">Points from the last 7 days</p></div><div class="btns"><button class="btn small" type="button" id="spanBtn" hidden>Last 8 weeks</button><button class="btn small" type="button" id="printBtn">Print report</button></div></div>
+        <div class="head roomy"><div><h2 id="weekT">Your week</h2><p id="weekSum">Points from the last 7 days</p></div><div class="btns"><button class="btn small" type="button" id="spanBtn" hidden>Last 8 weeks</button><button class="btn small" type="button" id="codeBtn">Class code</button><button class="btn small" type="button" id="printBtn">Print report</button></div></div>
         <div class="week" id="week" role="group" aria-label="Points each day, last 7 days"></div>
         <p class="week-day" id="weekDay" aria-live="polite"></p>
+        <div class="notice" id="notice" hidden><h3>What your log shows</h3><ul id="noticeList"></ul></div>
         <p class="pledge" id="pledge"></p>
       </section>
       <section class="panel-card impact" id="impact" aria-labelledby="iH" hidden><h2 id="iH">Your impact so far</h2><dl id="impactList"></dl><p>Estimates from the habits you logged, counting 1 mile for each walk or ride and 1 minute for each shorter shower.</p></section>
     </div>
+    <section class="panel-card cal" aria-labelledby="calT">
+      <div class="cal-month">
+        <div class="cal-top"><h2 id="calT" aria-live="polite">This month</h2><button class="x" type="button" id="calPrev" aria-label="Month before"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button class="x" type="button" id="calNext" aria-label="Next month"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
+        <div class="cal-grid cal-names" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div class="cal-grid" id="calDays" role="group" aria-labelledby="calT"></div>
+        <p class="note" id="calSum"></p>
+        <p class="note" id="calEco"></p>
+        <div class="btns"><button class="btn small" type="button" id="calPic"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>Save this month as a picture</button><button class="btn small" type="button" id="calYear"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span id="calYearN"></span></button></div>
+      </div>
+      <div class="cal-day">
+        <div aria-live="polite"><h3 id="dayT">Today</h3><p class="pay" id="dayPts"></p><p id="dayDid"></p></div>
+        <label class="f">Note for this day <small>It's saved here and goes on your weekly report</small><textarea id="dayNote" maxlength="140" rows="3" placeholder="What was easy? What was hard?"></textarea></label>
+      </div>
+    </section>
     <section class="panel-card" aria-labelledby="bH">
       <div class="head"><div><h2 id="bH">Badges</h2><p id="badgeSum">Each one pays 5 coins</p></div><button class="btn small" id="allBadgesBtn" type="button" aria-expanded="false" aria-controls="badges">Show all</button></div>
       <ul class="badges" id="badges"></ul>
@@ -792,7 +1036,7 @@ dialog .toasts{top:16px;bottom:auto}
   <span>Saved <b id="coins2">0</b> coins</span>
   <span>Trees planted <b id="treesN">0</b></span>
   <button type="button" id="aboutBtn">About and for teachers</button>
-  <span class="id" id="pid">Profile ID</span>
+  <span id="unsaved" hidden>Not saving in this browser</span>
 </footer>
 
 <section id="report" hidden></section>
@@ -825,6 +1069,7 @@ dialog .toasts{top:16px;bottom:auto}
     <label class="f">Personal eco pledge <small>Shown under your week</small><input id="pBio" maxlength="50" placeholder="Plant 10 trees this month"></label>
     <label class="f">School or class league<select id="pLeague"></select></label>
     <label class="f" id="pCustomWrap" hidden>League name<input id="pCustom" maxlength="32" placeholder="Your school or class"></label>
+    <label class="check"><input id="pSound" type="checkbox"><span>Play sounds<small>Short notes when you log a habit, grow a tree or answer in a game</small></span></label>
     <div class="backup" id="pShareWrap" hidden>
       <h3>Shared leaderboard</h3>
       <div id="pShareOk"><label class="check"><input id="pShare" type="checkbox"><span>Join the shared leaderboard as <b id="pNick"></b></span></label>
@@ -842,8 +1087,9 @@ dialog .toasts{top:16px;bottom:auto}
     </div>
     <div class="backup">
       <h3>Back up or move progress</h3>
-      <p>Progress lives in this browser only. Safari can clear it after a week without a visit, so keep a backup.</p>
+      <p>Progress lives in this browser only. Safari can clear it after a week without a visit, so keep a backup. An app on the Home Screen isn't cleared like that, but it starts empty, so restore your backup there.</p>
       <div class="row"><button class="btn small" type="button" id="bkSave">Download backup</button><button class="btn small" type="button" id="bkLoad">Restore backup</button></div>
+      <div class="row" id="bkUndoRow" hidden><button class="btn small" type="button" id="bkUndo"></button></div>
       <input id="bkFile" type="file" accept="application/json,.json" hidden>
       <div class="banner warn" id="bkAsk" hidden><b id="bkAskT"></b><span id="bkAskD"></span><div class="row"><button class="btn small" type="button" id="bkYes">Replace my progress</button><button class="btn small" type="button" id="bkNo">Keep what I have</button></div></div>
     </div>
@@ -853,17 +1099,28 @@ dialog .toasts{top:16px;bottom:auto}
 
 <!-- Shop -->
 <dialog id="dShop" aria-labelledby="sT">
-  <div class="dh"><div><h3 id="sT" tabindex="-1" autofocus>Shop</h3><p>Buying a tree plants it now and makes it the tree you grow next. Pricier trees and pets raise the coins each full tree pays.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="dh"><div><h3 id="sT" tabindex="-1" autofocus>Shop</h3><p>A tree you buy is planted now and grows next. Pricier trees and pets raise what each full tree pays. Extras are just for looks.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="db">
     <div class="row" style="justify-content:space-between">
       <div class="tabs" style="flex:1 1 240px" role="tablist" aria-label="Shop sections">
         <button type="button" role="tab" data-shop="trees" aria-selected="true">Trees (12)</button>
         <button type="button" role="tab" data-shop="pets" aria-selected="false">Pets (8)</button>
+        <button type="button" role="tab" data-shop="extras" aria-selected="false">Extras (8)</button>
       </div>
       <span><span class="coin"></span><span id="shopCoins">0</span><span class="sr"> coins</span></span>
     </div>
     <div class="shop" id="shopGrid"></div>
   </div>
+</dialog>
+
+<!-- Field guide -->
+<dialog id="dGuide" aria-labelledby="gdT">
+  <div class="dh"><div><h3 id="gdT" tabindex="-1" autofocus>Field guide</h3><p id="gdCount">0 of 26 found</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <div class="gd-list" id="gdList"></div>
+    <div class="gd-one" id="gdOne" hidden></div>
+  </div>
+  <div class="df" hidden><button class="btn" type="button" id="gdBack">All species</button></div>
 </dialog>
 
 <!-- Standings -->
@@ -888,7 +1145,7 @@ dialog .toasts{top:16px;bottom:auto}
     <div class="facts" id="quizFacts"></div>
     <div class="banner" id="quizLock" hidden></div>
     <div id="quizQs" class="quizq"></div>
-    <details class="all-facts" id="allFacts"><summary>All 30 facts</summary><div class="facts" id="factList"></div></details>
+    <details class="all-facts" id="allFacts"><summary>All 35 facts</summary><div class="facts" id="factList"></div></details>
   </div>
   <div class="df"><button class="btn go" type="button" id="quizDone">Submit answers</button></div>
 </dialog>
@@ -918,13 +1175,73 @@ dialog .toasts{top:16px;bottom:auto}
     <div><h4>Using it with a class</h4><ol>
       <li>Give each student their own device or browser, because one browser keeps one forest.</li>
       <li>Ask students to use a nickname. No account or email is needed.</li>
-      <li>On the first day, each student sets a goal for the week. Then they log habits and take the 5-question quiz each day.</li>
-      <li>At the end of the week, <b>Print report</b> under Your week makes a page to hand in or save as a PDF.</li>
+      <li>On the first day, each student logs a habit and sets a goal for the week. After that, they log habits and take the 5-question quiz each day.</li>
+      <li>For homework, give a <b>home project</b>, such as the leak hunt or the trash count. What the student found out goes on the report.</li>
+      <li>At the end of the week, <b>Print report</b> under Your week makes a page to hand in or save as a PDF. For the whole class at once, <b>Class code</b> gives each student a short code to send you, and the class board adds them up.</li>
       <li>Talk about it: which habit was easiest to keep, and which one saved the most?</li></ol></div>
     <div><h4>What's saved</h4><p id="abSaved"></p></div>
     <div><h4>Good to know</h4><p>Habits are logged on trust, and each one counts 3 times a day at most. Savings are estimates. The quiz facts link to their sources.</p></div>
     <p><a href="?example">See a grown forest</a></p>
   </div>
+  <div class="df"><button class="btn" type="button" id="classBtn">Open class board</button></div>
+</dialog>
+
+<!-- Shower timer -->
+<dialog id="dShower" aria-labelledby="shT">
+  <div class="dh"><div><h3 id="shT" tabindex="-1" autofocus>Shower timer</h3><p>Press Start when you turn the water on, and leave the screen somewhere dry where you can see it.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <div id="shSet"><p class="label" id="shSetT">My goal in minutes</p><div class="mins" id="shMins" role="group" aria-labelledby="shSetT"></div></div>
+    <div class="drop-clock" id="shClock"><svg viewBox="0 0 100 124" aria-hidden="true"><defs><clipPath id="shClip"><path d="M50,4C62,28 92,52 92,80A42,42 0 0 1 8,80C8,52 38,28 50,4Z"/></clipPath></defs><path class="shell" d="M50,4C62,28 92,52 92,80A42,42 0 0 1 8,80C8,52 38,28 50,4Z"/><g clip-path="url(#shClip)"><rect id="shFill" width="100" height="124"/></g></svg><b id="shTime" role="timer">5:00</b></div>
+    <p id="shSays" role="status"></p>
+  </div>
+  <div class="df"><button class="btn" type="button" id="shAgain" hidden>Start over</button><button class="btn go" type="button" id="shGo">Start</button></div>
+</dialog>
+
+<!-- Class code, for a student -->
+<dialog id="dCode" aria-labelledby="cdT">
+  <div class="dh"><div><h3 id="cdT" tabindex="-1" autofocus>Class code</h3><p>Send it to your teacher, who can add it to the class board. It makes a new one as you log more.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <label class="f">Name or initials your teacher will know<input id="cdName" maxlength="16" autocomplete="off"></label>
+    <output class="code" id="cdCode" for="cdName"></output>
+    <p class="note" id="cdSays"></p>
+  </div>
+  <div class="df"><button class="btn go" type="button" id="cdCopy">Copy code</button></div>
+</dialog>
+
+<!-- Class board, for a teacher -->
+<dialog id="dClass" class="wide" aria-labelledby="clT">
+  <div class="dh"><div><h3 id="clT" tabindex="-1" autofocus>Class board</h3><p>Paste your students' class codes to see the week together. The board stays in this browser, and nothing is sent anywhere.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <label class="f">Class codes <small>One or many at once. A newer code replaces that student's old one.</small><textarea id="clIn" rows="3" spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="ECO-1A2B-3C4D-5E6F-7G8H Maya"></textarea></label>
+    <div class="row"><p class="grow note" id="clMsg" role="status"></p><button class="btn go" type="button" id="clAdd">Add codes</button></div>
+    <div id="clOut" class="cl-out" hidden>
+      <dl class="cl-tot" id="clTot"></dl>
+      <div class="cl-goal"><label class="f">Class goal, in habits a week<input id="clGoal" type="number" inputmode="numeric" min="1" max="9999" placeholder="200"></label><div><div class="learned" aria-hidden="true"><i id="clBar"></i></div><p id="clSays"></p></div></div>
+      <div class="cl-wrap"><table class="cl-tab"><thead><tr><th scope="col">Student</th><th scope="col">Habits</th><th scope="col">Points</th><th scope="col">Streak</th><th scope="col">Trees</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="clRows"></tbody></table></div>
+      <p class="note">Habits and points are from the 7 days before each code was made. Codes rely on trust: the board catches typos, not made-up numbers.</p>
+    </div>
+  </div>
+  <div class="df" id="clFoot" hidden><button class="btn" type="button" id="clClear">Remove everyone</button><button class="btn" type="button" id="clPrint">Print board</button></div>
+</dialog>
+
+<!-- Reminder -->
+<dialog id="dRem" aria-labelledby="remT">
+  <div class="dh"><div><h3 id="remT" tabindex="-1" autofocus>Daily reminder</h3><p>Your calendar app can remind you to log your habits. To stop it, delete the event there.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db"><label class="f">What time?<input id="remTime" type="time" value="16:00"></label></div>
+  <div class="df"><a class="btn" id="remGoogle" target="_blank" rel="noopener">Google Calendar</a><button class="btn go" type="button" id="remFile">Apple or Outlook</button></div>
+</dialog>
+
+<!-- Your own habit -->
+<dialog id="dOwn" aria-labelledby="oT">
+  <div class="dh"><div><h3 id="oT" tabindex="-1">Add your own habit</h3><p>Worth 5 points, up to 3 times a day. You can have 4 at once.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <form class="own" id="oForm" novalidate>
+    <div class="db">
+      <label class="f">What do you do?<input id="oName" maxlength="24" autocomplete="off" placeholder="Fed the birds" aria-describedby="oErr"></label>
+      <p class="err" id="oErr" role="alert"></p>
+      <fieldset class="kinds"><legend>What kind of habit is it?</legend><div id="oKinds"></div></fieldset>
+    </div>
+    <div class="df"><button class="btn" type="button" id="oOff" hidden>Remove</button><button class="btn go" type="submit" id="oSave">Add habit</button></div>
+  </form>
 </dialog>
 
 <!-- Milestone -->
@@ -936,6 +1253,33 @@ dialog .toasts{top:16px;bottom:auto}
   </div>
   <div class="df"><button class="btn" type="button" id="gOff">No goal</button><button class="btn go" type="button" id="gSave">Set goal</button></div>
 </dialog>
+<dialog id="dProj" aria-labelledby="pjT">
+  <div class="dh"><div><h3 id="pjT" tabindex="-1" autofocus>Home projects</h3><p id="pjSub"></p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <div class="projs" id="pjList"></div>
+    <div id="pjOne" hidden>
+      <div id="pjSteps" class="steps"></div>
+      <p class="note" id="pjFrom"></p>
+      <label class="f">What did you find out? <small>It's saved here and goes on your weekly report</small><textarea id="pjNote" maxlength="200" rows="3"></textarea></label>
+      <p class="note" id="pjSays" role="status"></p>
+    </div>
+  </div>
+  <div class="df" id="pjFoot" hidden><button class="btn" type="button" id="pjBack">All projects</button><button class="btn go" type="button" id="pjDone">Finish project</button></div>
+</dialog>
+<dialog id="dFind" aria-labelledby="fiT">
+  <div class="dh"><div><h3 id="fiT" tabindex="-1" autofocus>Find habits that fit you</h3><p>Answer for a normal week. Your answers aren't saved.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <div class="meta" id="fiMeta"><span id="fiNum"></span><button type="button" class="link" id="fiBack">Back</button></div>
+    <div class="learned" id="fiBar" aria-hidden="true"><i></i></div>
+    <div class="q" id="fiQ"></div>
+    <div id="fiEnd" hidden>
+      <p id="fiSays" tabindex="-1"></p>
+      <ul class="found" id="fiList"></ul>
+      <label class="check" id="fiGoalL"><input type="checkbox" id="fiGoal" checked><span id="fiGoalT"></span></label>
+    </div>
+  </div>
+  <div class="df" id="fiFoot" hidden><button class="btn" type="button" id="fiAgain">Start over</button><button class="btn go" type="button" id="fiUse">Use these 3</button></div>
+</dialog>
 <dialog id="dMile" aria-labelledby="mT" style="text-align:center">
   <div class="db" style="padding-top:24px">
     <div class="medal" id="mArt"></div>
@@ -943,6 +1287,19 @@ dialog .toasts{top:16px;bottom:auto}
     <p id="mSub" style="color:var(--muted)">It's now on your profile.</p>
   </div>
   <div class="df"><button class="btn go" type="button" data-close>Keep going</button></div>
+</dialog>
+
+<!-- Quiz practice -->
+<dialog id="dPrac" aria-labelledby="prT2">
+  <div class="dh"><div><h3 id="prT2" tabindex="-1" autofocus>Quiz practice</h3><p>Questions you miss come back sooner. Get one right on two different days and it's learned.</p></div><button class="x" type="button" data-close aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <div class="meta"><span id="pcNum"></span><span id="pcKnown"></span></div>
+    <div class="learned" aria-hidden="true"><i id="pcBar"></i></div>
+    <div class="q" id="pcQ"></div>
+    <div class="why" id="pcWhy" role="status"></div>
+    <div class="banner ok" id="pcEnd" tabindex="-1" hidden><b id="pcEndT"></b><span id="pcEndD"></span></div>
+  </div>
+  <div class="df"><button class="btn go" type="button" id="pcNext">Next question</button></div>
 </dialog>
 
 <!-- Arcade -->
@@ -954,6 +1311,7 @@ dialog .toasts{top:16px;bottom:auto}
       <button type="button" role="tab" data-tab="vampire">Vampire</button>
       <button type="button" role="tab" data-tab="pipe">Pipes</button>
       <button type="button" role="tab" data-tab="solar">Solar</button>
+      <button type="button" role="tab" data-tab="face">Face-off</button>
     </div>
 
     <div class="game-panel" data-panel="recycle">
@@ -963,6 +1321,8 @@ dialog .toasts{top:16px;bottom:auto}
         <button class="btn" type="button" data-bin="recycle"><svg class="ic" aria-hidden="true"><use href="#i-recycle"/></svg>Recycle</button>
         <button class="btn" type="button" data-bin="compost"><svg class="ic" aria-hidden="true"><use href="#i-sprout"/></svg>Compost</button>
         <button class="btn" type="button" data-bin="trash"><svg class="ic" aria-hidden="true"><use href="#i-trash-2"/></svg>Trash</button>
+        <button class="btn" type="button" data-bin="drop"><svg class="ic" aria-hidden="true"><use href="#i-map-pin"/></svg>Drop-off</button>
+        <p>Drop-off means a store or a town site that collects it.</p>
       </div>
       <div class="banner ok" id="rrEnd" hidden><b id="rrEndT">Round done</b><span id="rrEndD"></span><button class="btn go small" type="button" id="rrAgain" aria-describedby="rrEndT rrEndD">Play again</button></div>
     </div>
@@ -993,6 +1353,14 @@ dialog .toasts{top:16px;bottom:auto}
         <button class="btn" type="button" id="spR">Tilt right</button>
       </div>
       <div class="banner ok" id="spEnd" hidden><b>Battery full</b><span id="spEndD"></span><button class="btn go small" type="button" id="spAgain" aria-describedby="spEndD">Charge another</button></div>
+    </div>
+
+    <div class="game-panel" data-panel="face" hidden>
+      <div class="meta"><span id="ffNum">Round 1 of 8</span><span id="ffScore">Score 0</span></div>
+      <p id="ffAsk" class="ask"></p>
+      <div class="duel" id="ffDuel"></div>
+      <div class="row"><p class="grow" id="ffFb" role="status" style="font-size:15px"></p><button class="btn go small" type="button" id="ffNext" hidden>Next</button></div>
+      <div class="banner ok" id="ffEnd" hidden><b id="ffEndT">Round done</b><span id="ffEndD"></span><button class="btn go small" type="button" id="ffAgain" aria-describedby="ffEndT ffEndD">Play again</button></div>
     </div>
     <p class="note game-fact" id="gameFact"></p>
   </div>

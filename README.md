@@ -5,17 +5,31 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 ## Features
 
 - A 4-step tutorial on the first visit, with a Skip button. **Replay tutorial** on the Progress page opens it again.
-- Four pages: Today (your tree and habits), Forest, Games and Progress. Each has its own address, such as `#forest`.
-- 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks (from 7 days on, one missed day a week is forgiven)
+- Four pages: Today (your tree and habits), Forest, Games and Progress. Each has its own address, such as `#forest`. Buttons with nothing to act on yet stay hidden until the first habit is logged.
+- 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks (from 7 days on, one missed day a week is forgiven). A line above the habits says what's next, such as the streak bonus or an eco day tomorrow
+- Up to 4 habits of your own (5 points each), favorites that come first (later on, the app offers to pick the ones you log most), and **Log yesterday** for a day you forgot, which also repairs the streak
 - A weekly goal: one habit on 2 to 7 days, for 5 coins
-- A points chart for the last 7 days or 8 weeks, 21 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
+- A points chart for the last 7 days or 8 weeks, 24 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
+- A short summary of what the log shows, such as what went up and which weekday is busiest
+- A calendar of the past 400 days with a note for each day, which also goes on the weekly report
+- A daily reminder through Google, Apple or Outlook Calendar
+- **Save picture** makes an image of the forest to share, without a name on it
 - 12 rotating daily photo challenges, checked on the device by an image model (the photo is never uploaded)
-- 30 eco facts with sources and a daily quiz: 5 of 40 questions, no repeats within 8 days
-- 4 mini-games: Recycle rush, Vampire power, Leaky pipes, Solar align. The first 3 rounds of each pay every day.
-- Shop with 12 trees and 8 pets, 4 biomes and profile titles
+- 35 eco facts with sources and a daily quiz: 5 of 45 questions, no repeats within 9 days
+- Quiz practice with spaced repetition: missed questions come back sooner, and one counts as learned once it's been right on two different days
+- 5 mini-games: Recycle rush (32 items, 4 bins), Vampire power, Leaky pipes, Solar align, Footprint face-off. The first 3 rounds of each pay every day.
+- 16 eco days (World Water Day, Earth Day, Arbor Day and more) on the calendar, with 3 extra coins for a matching habit
+- 6 home projects, such as a leak hunt and an energy check: 5 steps each, a note on what you found, 30 points and 10 coins
+- Habit finder: 7 questions that pick 3 habits with the most room to change
+- A picture of any month or a whole year to save or share (notes are left out)
+- A shower timer that chimes with a minute left and can log the habit when you beat your goal
+- Sounds, off until they're turned on in the profile
+- Shop with 12 trees, 8 pets and 8 extras for looks (pond, bench, wind turbine and more), 4 biomes and profile titles
 - 6 wild animals that move in as the forest gets bigger and more mixed
+- A field guide to all 26 trees, pets and wild animals: each one found opens a real fact with its source
 - Personal bests in every game, and a sourced fact for each
 - A weekly report to print or save as a PDF, and a page for teachers (**About and for teachers** in the footer)
+- A class code with a week's totals, which a student can send to a teacher, and a class board (under **About and for teachers**) that adds the codes up. No accounts, and the board stays in the teacher's browser. Codes catch typos but not made-up numbers.
 - `?example` at the end of the address opens an example forest after 60 days. It never touches the real save.
 - Works offline, can be added to the Home Screen, and progress can be backed up to a file
 - Shared student and school-league standings (needs Firebase, see below)
@@ -24,9 +38,11 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 
 There's no build step. Put the folder on any web host, or run `python3 -m http.server` in it and open http://localhost:8000. Opening `index.html` directly also works, but without the image model and offline mode.
 
-Works in Chrome 88 (January 2021) and newer. On iPads it should work from iPadOS 15.4, but that hasn't been tried on a real one. Older browsers show a message instead of a broken page.
+Works in Chrome 88 (January 2021) and newer. On iPads it should work from iPadOS 15.4, but that hasn't been tried on a real one. Older browsers show a message instead of a broken page. High contrast mode in Windows works too.
 
 Progress is saved in the browser's localStorage, so it stays on one device. To move it, open your profile and use **Download backup** and **Restore backup**. On an iPad, a Home Screen app keeps its own progress, separate from Safari, so restore a backup there after you add it.
+
+Safari can delete a site's saved data after 7 days of use without a visit to that site, though not a Home Screen app's. So after 5 active days the app asks once a month for a backup. It also keeps a spare copy from the last time it opened, for when the save is damaged, and restoring a backup can be undone from the profile for 30 days.
 
 ## Try it on an iPad
 
@@ -36,7 +52,9 @@ These are the things only a real iPad can show:
 2. Open **Add photo proof**. It should offer the camera and the photo library.
 3. Turn on Airplane Mode and open the app again. It should still load.
 4. Play Solar align and Vampire power with your fingers, and turn the iPad during a round.
-5. Try dark mode, and **Print report** on the Progress page.
+5. Open **Shower timer**, set 3 minutes and let it run out. You should hear both chimes, and the screen should stay on.
+6. On the Forest page, **Save picture** should open the share sheet. On Progress, **Daily reminder > Apple or Outlook** should offer to add an event.
+7. Try dark mode, and **Print report** on the Progress page.
 
 ## Files
 

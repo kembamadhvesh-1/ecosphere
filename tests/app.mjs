@@ -109,9 +109,16 @@ async function born(p, months, now = Date.now()) {
   await p.selectOption('#pMonth', String(d.getMonth() + 1));
   await p.selectOption('#pYear', String(d.getFullYear()));
 }
+// Makes class codes with the app's own code
+function classCode() {
+  const make = new Function(fs.readFileSync(code, 'utf8').match(/const B32[\s\S]*?(?=function readCode)/)[0] + 'return makeCode')();
+  const now = Math.round((new Date(day() + 'T00:00') - new Date(2026, 0, 1)) / 864e5);
+  return (x) => make({ day: now, pts: 100, habits: 10, trees: 3, streak: 2, id: 7, ...x });
+}
 async function pg(state, o = {}) {
   const c = await b.newContext({ viewport: { width: 1180, height: 820 }, serviceWorkers: o.sw ? 'allow' : 'block', acceptDownloads: true, ...o.ctx });
   const p = await c.newPage();
+  p.setDefaultTimeout(20000);
   p.on('pageerror', (e) => {
     bad++;
     console.log('FAIL pageerror', e.message);
@@ -154,6 +161,126 @@ const T = {
     ok((await p.tx('#weekDay')).includes('Walked or biked ×3'), 'week line');
     ok((await p.tx('#weekSum')).startsWith('45 points'), 'week sum');
   },
+  async own() {
+    const p = await pg({ lifetime: 100, coins: 0, badges: ['first'], log: { [day(2)]: { pts: 10, h: { recycle: 1 } } } });
+    const add = async (name, kind) => {
+      await p.click('.habit.add');
+      await p.fill('#oName', name);
+      await p.click(`.kinds label.k-${kind}`);
+      await p.keyboard.press('Enter');
+    };
+    await p.click('.habit.add');
+    await p.click('#oSave');
+    ok(/Give your habit a name/.test(await p.tx('#oErr')), 'an own habit needs a name');
+    await p.fill('#oName', 'recycled');
+    await p.click('#oSave');
+    ok(/already on your list/.test(await p.tx('#oErr')), 'and one that is not listed yet');
+    await p.click('#dOwn [data-close]');
+    await add('<b>Fed birds</b>', 'grow');
+    ok((await p.tx('.habit >> nth=0')).includes('<b>Fed birds</b>') && (await p.locator('.habit.k-grow >> nth=0').count()), 'it goes first, as plain text');
+    await p.click('.habit >> nth=0');
+    let s = await p.S();
+    const { id } = s.own[0];
+    ok(s.points === 5 && s.log[day()].h[id] === 1 && s.stats.habits[id] === 1, 'logging it pays 5 points');
+    ok((await p.locator('#weekDay').textContent()).includes('<b>Fed birds</b>'), 'the week names it');
+    await p.click('#goalBtn');
+    await p.selectOption('#gHabit', id);
+    await p.click('#gSave');
+    ok((await p.tx('#goalBtn')).includes('<b>fed birds</b>') && !(await p.locator('#goalBtn b b').count()), 'it can be the weekly goal');
+    for (const n of ['Two', 'Three', 'Four']) await add(n, 'water');
+    ok(!(await p.locator('.habit.add').count()), '4 at most');
+    await p.reload();
+    await p.click('#editBtn');
+    await p.click(`[data-h="${id}"]`);
+    await p.click('#oOff');
+    s = await p.S();
+    ok(s.own[0].off && s.goal.off && !(await p.locator(`[data-h="${id}"]`).count()), 'removing it also ends its goal');
+    ok((await p.locator('#weekDay').textContent()).includes('Fed birds'), 'and keeps the day it was logged');
+    await p.click('#editBtn');
+    await add('<B>fed birds</B>', 'move');
+    s = await p.S();
+    ok(s.own.length === 4 && s.own[0].id === id && !s.own[0].off, 'adding it again picks up its history');
+  },
+  async ownmany() {
+    // Only 24 are remembered, and one still in use is never the one that goes
+    const own = Array.from({ length: 24 }, (_, i) => ({ id: 'own-x' + i, name: 'Habit ' + i, kind: 'waste', off: i > 0 }));
+    const p = await pg({ lifetime: 100, badges: ['first'], own, goal: { h: 'own-x0', n: 3, from: day() }, stats: { habits: Object.fromEntries(own.map((o) => [o.id, 1])) } });
+    await p.click('.habit.add');
+    await p.fill('#oName', 'Fed birds');
+    await p.click('#oSave');
+    const s = await p.S();
+    ok(s.own.length <= 24 && s.own.some((o) => o.id === 'own-x0') && !s.own.some((o) => o.id === 'own-x1') && s.own.at(-1).name === 'Fed birds', 'the oldest removed one makes room');
+    ok(/habit 0 on 3 days/.test(await p.tx('#goalBtn')), 'and the goal still works');
+  },
+  async favorites() {
+    const p = await pg({ lifetime: 100, badges: ['first'], log: { [day(2)]: { pts: 10, h: { recycle: 1 } } } });
+    const shown = () => p.locator('#habits .habit:visible').count();
+    ok((await shown()) === 16 && !(await p.isVisible('#moreBtn')), 'all habits show at first');
+    await p.click('#editBtn');
+    for (const k of [14, 12, 3]) await p.click(`[data-h="${k}"]`);
+    ok((await p.getAttribute('[data-h="14"]', 'aria-pressed')) === 'true' && (await p.S()).points === 0, 'tapping while editing picks a favorite and logs nothing');
+    ok((await p.getAttribute('.habit >> nth=0', 'data-h')) === '0', 'nothing moves while editing');
+    await p.click('#editBtn');
+    ok((await shown()) === 3 && (await p.tx('.habit >> nth=0')).includes('Reusable bag'), '3 favorites, the rest folded away');
+    await p.click('#moreBtn');
+    ok((await shown()) === 16, 'the button shows the rest');
+    await p.click('[data-h="0"]');
+    await p.click('#moreBtn');
+    ok((await shown()) === 4, 'one logged today stays in view');
+    await p.reload();
+    ok((await shown()) === 4 && (await p.S()).pins.length === 3, 'favorites are saved');
+    // Someone who never picked favorites gets an offer once there's a habit to go on
+    const log = Object.fromEntries([1, 2, 3].map((n) => [day(n), { pts: 60, h: { bike: 1, recycle: 1, droplet: 1, unplug: n === 1 ? 1 : 0, gone: 3 } }]));
+    const q = await pg({ lifetime: 600, level: 7, badges: ['first', 'level'], log });
+    ok(/Show just the 3 I log most/.test(await q.tx('#moreBtn')), await q.tx('#moreBtn'));
+    await q.click('#moreBtn');
+    ok((await q.locator('#habits .habit:visible').count()) === 3 && (await q.S()).pins.length === 3 && /Show the other 12/.test(await q.tx('#moreBtn')), 'the usual ones become favorites');
+    await q.click('.toast button');
+    ok((await q.locator('#habits .habit:visible').count()) === 16 && !(await q.S()).pins.length, 'undo brings the list back');
+  },
+  async late() {
+    const at = { time: new Date('2026-07-11T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } };
+    const q = await pg(null, at);
+    await q.click('[data-h="0"]');
+    ok(!(await q.isVisible('#lateBtn')), 'nothing to add to yesterday on the first day');
+    // 5 days, then nothing on the 10th
+    const st = { lifetime: 500, coins: 0, streak: 5, lastAction: '2026-07-09', badges: ['first'], log: { '2026-07-09': { pts: 10, h: { recycle: 1 } } } };
+    let p = await pg(st, at);
+    await p.click('#lateBtn');
+    ok(/yesterday/.test(await p.tx('#hH')) && /Friday/.test(await p.tx('#hSub')), 'says which day it is');
+    await p.click('[data-h="1"]');
+    let s = await p.S();
+    ok(s.streak === 6 && s.lastAction === '2026-07-10' && s.log['2026-07-10'].h.bike === 1 && !s.log['2026-07-11'], 'yesterday counts, and keeps the streak');
+    await p.click('#lateBtn');
+    await p.click('[data-h="0"]');
+    s = await p.S();
+    ok(s.streak === 7 && s.lifetime === 500 + 15 + 10 + 50 && s.log['2026-07-11'].h.recycle === 1, 'then today makes 7, with the bonus');
+    // today first, which starts over at 1, then yesterday
+    p = await pg(st, at);
+    await p.click('[data-h="0"]');
+    ok((await p.S()).streak === 1, 'a missed day starts over');
+    await p.click('#lateBtn');
+    await p.click('[data-h="1"]');
+    s = await p.S();
+    ok(s.streak === 7 && s.lifetime === 500 + 10 + 15 + 50, 'adding yesterday afterwards repairs it, with the bonus');
+    await p.click('[data-h="2"]');
+    ok((await p.S()).streak === 7 && (await p.S()).lifetime === 500 + 10 + 15 + 50 + 10, 'and only once');
+    await p.click('.toast button');
+    await p.waitForTimeout(50);
+    ok((await p.S()).log['2026-07-10'].h.droplet === undefined, 'undo works for yesterday too');
+    await p.go('games');
+    await p.go('today');
+    ok(/today/.test(await p.tx('#hH')), 'leaving the page goes back to today');
+    // a forgiven day is given back when it turns out it wasn't missed
+    p = await pg({ ...st, streak: 20 }, at);
+    await p.click('[data-h="0"]');
+    ok((await p.S()).streak === 21 && (await p.S()).rest === '2026-07-10', 'from 7 days on a missed day is forgiven');
+    const paid = (await p.S()).lifetime;
+    await p.click('#lateBtn');
+    await p.click('[data-h="0"]');
+    s = await p.S();
+    ok(s.streak === 22 && s.rest === null && s.lifetime === paid + 10, 'logging it later counts it, frees the rest day and pays the same bonus only once');
+  },
   async level() {
     const p = await pg({
       points: 95,
@@ -182,6 +309,24 @@ const T = {
     await p.reload();
     s = await p.S();
     ok(s.level === 5 && s.points === 10, 'survives reload');
+  },
+  async backout() {
+    const p = await pg({ lifetime: 10, badges: ['first'] });
+    await p.go('forest');
+    await p.click('#shopBtn');
+    await p.goBack();
+    await p.waitForTimeout(150);
+    ok((await p.isHidden('#dShop')) && (await p.isVisible('#habits')), 'the back button closes an open window');
+  },
+  async title() {
+    const p = await pg({ lifetime: 390, level: 4, points: 95, trees: ['oak', 'oak', 'oak'], badges: ['first'] });
+    await p.click('[data-h="0"]');
+    await p.click('#shopBtn');
+    await p.waitForTimeout(3300);
+    ok(await p.isHidden('#dMile'), 'a new title waits while the shop is open');
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('#dMile[open]', { timeout: 3000 });
+    ok(/New title/.test(await p.tx('#mT')), 'and shows after it');
   },
   async old() {
     const p = await pg({
@@ -224,7 +369,7 @@ const T = {
     await p.locator('[data-h="0"]').click();
     ok((await p.tx('#streak')) === '5-day streak', 'streak 5');
     await p.click('#quizBtn');
-    ok((await p.locator('.q').count()) === 5, '5 questions');
+    ok((await p.locator('#quizQs .q').count()) === 5, '5 questions');
   },
   async goal() {
     const bike = { pts: 15, h: { bike: 1 }, g: {}, x: [] };
@@ -301,7 +446,7 @@ const T = {
           [...document.querySelectorAll('.top button, .top a, main button')]
             .filter((e) => e.getClientRects().length && e.closest('.week') === null)
             .map((e) => [e.textContent.trim().slice(0, 20), e.getBoundingClientRect()])
-            .filter(([, r]) => r.width < 43.9 || r.height < 43.9)
+            .filter(([t, r]) => r.height < 43.9 || r.width < (/^\d+$/.test(t) ? 30 : 43.9)) // seven days have to fit across a phone
             .map(([t]) => t),
         );
         ok(!small.length, `${w}: ${name} buttons are at least 44 px ${small}`);
@@ -408,7 +553,7 @@ const T = {
   async quizwin() {
     const src = fs.readFileSync(code, 'utf8');
     const pool = eval(src.match(/const quizPool = (\[[\s\S]*?\n\]);/)[1]);
-    ok(pool.length === 40 && pool.every((x) => x.o.length === 3 && new Set(x.o).size === 3), '40 questions');
+    ok(pool.length === 45 && pool.every((x) => x.o.length === 3 && new Set(x.o).size === 3), '45 questions');
     const p = await pg();
     await p.click('#quizBtn');
     for (let i = 0; i < 5; i++) {
@@ -433,15 +578,15 @@ const T = {
     )();
     let g = true,
       pos = [0, 0, 0];
-    for (let n = 20000; n < 20400; n += 8) {
-      const a = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((k) => fn(n + k));
-      if (new Set(a.map((x) => x.q)).size !== 40) g = false;
+    for (let n = 19998; n < 20403; n += 9) {
+      const a = [0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap((k) => fn(n + k));
+      if (new Set(a.map((x) => x.q)).size !== 45) g = false;
       a.forEach((x) => {
         pos[x.a]++;
         if (pool.find((y) => y.q === x.q).o[0] !== x.o[x.a]) g = false;
       });
     }
-    ok(g, 'no repeats in 8 days, answers right');
+    ok(g, 'no repeats in 9 days, answers right');
     console.log('     answer spread', pos.join('/'));
   },
   async focus() {
@@ -571,6 +716,107 @@ const T = {
     await q.click('#pSave');
     ok((await q.tx('#pledge')).includes('Bike <i>daily</i>'), 'pledge shown, escaped');
   },
+  // Ways to lose saved progress, and what stops them
+  async keepsafe() {
+    const at = { time: new Date(2026, 6, 20, 16) },
+      log = Object.fromEntries([15, 16, 17, 18, 19, 20].map((d) => [`2026-07-${d}`, { pts: 20, h: { recycle: 2 }, g: {}, x: [] }])),
+      st = { lifetime: 640, level: 7, points: 40, coins: 9, streak: 6, lastAction: '2026-07-20', log, badges: ['first'], stats: { habits: { recycle: 30 }, best: 6 } };
+    const p = await pg(st, at),
+      raw = () => p.evaluate(() => localStorage['ecosphere.v1']);
+    // A second tab saves while this one is paused and hears nothing about it
+    const newer = JSON.stringify({ ...(await p.S()), lifetime: 700, points: 0, level: 8 });
+    await p.evaluate((x) => (localStorage['ecosphere.v1'] = x), newer);
+    await Promise.all([p.waitForEvent('load'), p.click('[data-h="0"]')]);
+    ok((await p.S()).lifetime === 700, "an old tab doesn't save over a newer one");
+    await p.click('[data-h="1"]');
+    ok((await p.S()).lifetime === 715, 'and carries on from it');
+    await p.evaluate((x) => (localStorage['ecosphere.v1'] = x), newer);
+    await Promise.all([p.waitForEvent('load'), p.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })))]);
+    ok((await p.tx('#life')) === '700', 'coming back to an old tab catches it up');
+    // A damaged save falls back to the copy from the last time the app was opened
+    for (const broken of ['{"lifetime":7', '[]', '7']) {
+      await p.evaluate((x) => (localStorage['ecosphere.v1'] = x), broken);
+      await p.reload();
+      ok((await p.S()).lifetime === 700 && /was damaged/.test(await p.tx('#toasts')), 'a damaged save comes back: ' + broken);
+    }
+    // Full storage: the spare copies go before the save does
+    await p.evaluate(() => {
+      const real = Storage.prototype.setItem;
+      window.room = 1;
+      Storage.prototype.setItem = function (k, v) {
+        if (Object.keys(localStorage).filter((x) => /copy|damaged|before/.test(x)).length > window.room) throw new DOMException('full', 'QuotaExceededError');
+        real.call(this, k, v);
+      };
+    });
+    await p.click('[data-h="2"]');
+    ok((await p.S()).lifetime === 710 && (await p.evaluate(() => !localStorage['ecosphere.v1.damaged'] && !!localStorage['ecosphere.v1.copy'])), 'full storage drops a spare copy first');
+    await p.evaluate(() => (window.room = -1));
+    await p.click('[data-h="2"]');
+    ok(/Download a backup/.test(await p.tx('#toasts')) && (await p.isVisible('#unsaved')) && (await p.S()).lifetime === 710, 'when nothing helps it says so, and the last save stays');
+    // The reminder: once a month, only when there's something to lose
+    await p.reload();
+    ok(await p.isVisible('#keep'), 'offers a backup after 5 days');
+    await p.click('#keepNo');
+    await p.reload();
+    ok(await p.isHidden('#keep'), '"Not now" is remembered');
+    await p.clock.setSystemTime(new Date(2026, 7, 18, 16));
+    await p.reload();
+    ok(await p.isHidden('#keep'), 'quiet for a month');
+    await p.clock.setSystemTime(new Date(2026, 7, 20, 16));
+    await p.reload();
+    const [d] = await Promise.all([p.waitForEvent('download'), p.click('#keepGo')]);
+    ok((await p.isHidden('#keep')) && JSON.parse(fs.readFileSync(await d.path(), 'utf8')).data.lifetime === 710, 'then once more, and it downloads the backup');
+    const q = await pg({ ...st, log: { '2026-07-20': log['2026-07-20'] } }, at);
+    ok(await q.isHidden('#keep'), 'not in the first days');
+    // The wrong backup
+    await q.click('#meBtn');
+    ok(await q.isHidden('#bkUndo'), 'nothing to undo yet');
+    fs.writeFileSync(tmp + '/old.json', JSON.stringify({ app: 'ecosphere', saved: '2026-06-01T12:00:00Z', data: { lifetime: 50, points: 50, name: 'Old' } }));
+    await q.setInputFiles('#bkFile', tmp + '/old.json');
+    await q.waitForSelector('#bkAsk:not([hidden])');
+    ok(/^You have more points now than in this backup\. Backup from June 1, 2026: level 1/.test(await q.tx('#bkAskD')), await q.tx('#bkAskD'));
+    await q.click('#bkYes');
+    ok((await q.S()).lifetime === 50, 'restored anyway');
+    await q.reload();
+    await q.click('#meBtn');
+    ok((await q.tx('#bkUndo')) === 'Undo the restore: back to level 7, 640 pts', await q.tx('#bkUndo'));
+    await q.click('#bkUndo');
+    ok((await q.S()).lifetime === 640 && (await q.S()).streak === 6, 'the wrong backup can be undone, even later');
+    await q.clock.setSystemTime(new Date(2026, 7, 20, 16));
+    await q.reload();
+    await q.click('#meBtn');
+    ok(await q.isHidden('#bkUndo'), 'for a month');
+    // Nothing to fall back on
+    await q.evaluate(() => (localStorage.removeItem('ecosphere.v1.copy'), (localStorage['ecosphere.v1'] = '{"lifeti')));
+    await q.reload();
+    ok(/couldn't be read/.test(await q.tx('#toasts')) && (await q.evaluate(() => localStorage['ecosphere.v1.damaged'] === '{"lifeti')), 'a damaged save without a copy says so, and is kept');
+  },
+  async whatsnext() {
+    const at = (n) => ({ time: new Date(2026, 9, n, 16) }),
+      day = (d) => `2026-10-${d}`,
+      log = Object.fromEntries([14, 15, 16, 17, 18, 19].map((d) => [day(d), { pts: 20, h: { recycle: 2 }, g: {}, x: [] }])),
+      st = { lifetime: 640, level: 7, points: 10, streak: 6, lastAction: day(19), log, badges: ['first'], stats: { best: 6 } };
+    const line = (p) => p.tx('#hSub'),
+      top = (p) => p.evaluate(() => document.getElementById('habits').getBoundingClientRect().top + scrollY);
+    const p = await pg(st, at(20)),
+      y = await top(p);
+    ok((await line(p)) === 'One habit brings your streak to day 7 and pays 50 points and 5 coins.', await line(p));
+    await p.click('[data-h="0"]');
+    ok((await line(p)) === 'Your streak is at day 7. Day 14 pays 50 points and 5 coins.' && (await top(p)) === y, 'after a habit it looks ahead, and nothing moves');
+    await p.click('.toast button');
+    ok(/^One habit brings your streak to day 7/.test(await line(p)), 'undo takes it back');
+    const q = await pg({ ...st, streak: 5 }, at(20));
+    await q.click('[data-h="0"]');
+    ok((await line(q)) === 'Your streak is at day 6. Tomorrow pays 50 points and 5 coins.', await line(q));
+    const e = await pg({ ...st, streak: 2, lastAction: '2026-12-03' }, { time: new Date(2026, 11, 4, 16) }); // December 5 is World Soil Day
+    await e.click('[data-h="0"]');
+    ok((await line(e)) === 'Your streak is at day 3. Tomorrow is an eco day: 3 extra coins.', await line(e));
+    const r = await pg({ ...st, streak: 2, lastAction: day(19) }, at(28));
+    ok((await line(r)) === 'One habit starts a new streak. Day 7 pays 50 points and 5 coins.', await line(r));
+    const n = await pg();
+    await n.click('[data-h="0"]');
+    ok(/^Tap up to 3 times each\. One a day keeps your streak/.test(await line(n)), 'the first day explains the basics');
+  },
   async pipes() {
     const p = await pg();
     await p.click('[data-game="pipe"]');
@@ -626,9 +872,442 @@ const T = {
     await p.keyboard.press('Escape');
     ok((await p.locator('[data-game="pipe"] .pay').innerText()) === 'Practice only', 'card says practice');
   },
+  async ecodays() {
+    const at = (m, d, save = {}, y = 2027) => pg({ lifetime: 40, coins: 10, badges: ['first'], ...save }, { time: new Date(y, m - 1, d, 12) });
+    let p = await at(3, 22);
+    ok(/Today is World Water Day/.test(await p.tx('#ecoDay')) && /Saved water or Shorter shower/.test(await p.tx('#ecoDay')), 'named on the day');
+    await p.click('[data-h="0"]');
+    ok((await p.S()).coins === 10, 'another habit pays nothing extra');
+    await p.click('[data-h="2"]');
+    let s = await p.S();
+    ok(s.coins === 13 && s.eco === '2027-03-22' && /You did your part/.test(await p.tx('#ecoDay')), '3 coins for a matching habit');
+    await p.click('[data-h="2"]');
+    ok((await p.S()).coins === 13, 'only once');
+    await p.go('progress');
+    ok((await p.locator('#calDays .eco').count()) === 4 && /Zero Waste, March 30/.test(await p.tx('#calEco')), 'marked on the calendar');
+    p = await at(3, 22);
+    await p.click('[data-h="2"]');
+    await p.click('.toast button');
+    s = await p.S();
+    ok(s.coins === 10 && !s.eco, 'undo takes the coins back');
+    p = await at(4, 30);
+    ok(/Arbor Day/.test(await p.tx('#ecoDay')), 'last Friday in April 2027');
+    p = await at(4, 24, {}, 2026);
+    ok(/Arbor Day/.test(await p.tx('#ecoDay')), 'last Friday in April 2026');
+    p = await at(4, 22);
+    await p.click('[data-h="12"]');
+    ok((await p.S()).coins === 13, 'any habit counts on Earth Day');
+    p = await at(3, 23, { log: { '2027-03-20': { pts: 10, h: { recycle: 1 }, g: {}, x: [] } } });
+    ok(await p.isHidden('#ecoDay'), 'gone the day after');
+    await p.click('#lateBtn');
+    await p.click('[data-h="2"]');
+    ok((await p.S()).coins === 10, 'logging yesterday pays no eco day coins');
+    p = await at(12, 31);
+    await p.go('progress');
+    ok(/Clean Energy, January 26/.test(await p.tx('#calEco')), 'next one is in the new year');
+  },
+  async calm() {
+    const p = await pg({}, { time: new Date(2026, 6, 10, 16) });
+    ok((await p.isHidden('#goalBtn')) && (await p.isVisible('#findBtn')) && (await p.isHidden('#also')), 'one suggestion on the first visit');
+    await p.go('progress');
+    ok((await p.isHidden('#codeBtn')) && (await p.isHidden('#printBtn')), 'nothing to share yet');
+    await p.go('forest');
+    ok(await p.isHidden('#nativeBtn'), 'no filter for an empty forest');
+    await p.go('today');
+    const top = () => p.evaluate(() => document.querySelector('[data-h="0"]').getBoundingClientRect().top + scrollY);
+    const was = await top();
+    await p.click('[data-h="0"]');
+    ok((await p.isVisible('#goalBtn')) && (await p.isHidden('#findBtn')) && (await top()) === was, 'the list stays put after the first tap');
+    await p.go('games');
+    await p.go('today');
+    ok(/Daily quiz\s.*\+1 coin.*Photo\s.*\+\d+ pts/s.test(await p.tx('#also')), 'the rest shows up after one habit');
+    await p.click('#alsoPhoto');
+    ok(await p.evaluate(() => document.activeElement.id === 'chBtn'), 'the photo shortcut goes to its card');
+    await p.click('#alsoQuiz');
+    ok(await p.isVisible('#dQuiz'), 'the quiz shortcut opens the quiz');
+    const q = await pg({ lifetime: 600, points: 0, level: 7, quizDate: '2026-07-10', quizScore: 5 }, { time: new Date(2026, 6, 10, 16) });
+    ok(/Quiz done/.test(await q.tx('#also')), 'a finished one is checked off');
+    const r = await pg({ lifetime: 600, level: 7, quizDate: '2026-07-10', quizScore: 5, challengeDate: '2026-07-10' }, { time: new Date(2026, 6, 10, 16) });
+    ok(await r.isHidden('#also'), 'gone when both are done');
+  },
+  async notice() {
+    const at = { time: new Date(2026, 6, 15, 16) }; // a Wednesday
+    const log = {};
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(2026, 6, 15 - i);
+      log[day(i, new Date(2026, 6, 15))] = { pts: 20, h: { recycle: 1, ...(i && i < 8 ? { bike: 1 } : {}), ...(i > 16 ? { sprout: 1 } : {}), ...(d.getDay() === 6 ? { droplet: 3 } : {}) }, g: {}, x: [] };
+    }
+    const st = { lifetime: 600, streak: 30, lastAction: '2026-07-15', log, badges: ['first'], stats: { habits: { recycle: 30, bike: 7, sprout: 13, droplet: 12 }, best: 30 } };
+    let p = await pg(st, at);
+    await p.go('progress');
+    const said = await p.locator('#noticeList li').allTextContents();
+    ok(said.join('|') === '7 habits more than the week before.|Walked or biked went up the most: 7 times, from 0.|Saturday is your busiest day.', said.join(' | '));
+    for (const k in log) log[k].h = { recycle: 1, ...(k < '2026-06-29' ? { sprout: 1 } : {}) };
+    p = await pg(st, at);
+    await p.go('progress');
+    ok(/The same number.*You used to log "Composted" often/s.test(await p.tx('#noticeList')), await p.tx('#noticeList'));
+    p = await pg({ ...st, log: Object.fromEntries(Object.entries(log).slice(0, 9)) }, at);
+    await p.go('progress');
+    ok(await p.isHidden('#notice'), 'nothing to say before two weeks');
+  },
+  async homeprojects() {
+    const p = await pg({ lifetime: 40, points: 40, coins: 0, badges: ['first'], projects: { leaks: { s: [0, 0, 9, 'x', 1], n: 5, d: '2999-01-01' }, nope: { s: [] } } }, { time: new Date(2026, 6, 10, 16) });
+    ok(/Leak hunt: 2 of 5/.test(await p.tx('#projBtn')), 'picks up where it was, without the broken parts');
+    await p.click('#projBtn');
+    await p.click('[data-proj=trash]');
+    await p.click('#pjDone');
+    ok((await p.S()).coins === 0, 'needs every step');
+    for (let i = 0; i < 5; i++) await p.check(`[data-step="${i}"]`);
+    ok(/write what you found/.test(await p.tx('#pjSays')), 'then asks what turned up');
+    await p.click('#pjDone');
+    ok((await p.S()).coins === 0 && (await p.evaluate(() => document.activeElement.id)) === 'pjNote', 'and needs an answer');
+    await p.fill('#pjNote', '<b>Snack</b> bags');
+    await p.uncheck('[data-step="4"]');
+    await p.check('[data-step="4"]');
+    await p.click('#pjDone');
+    let s = await p.S();
+    ok(s.coins === 10 && s.points === 70 && s.projects.trash.d === '2026-07-10', '30 points and 10 coins');
+    ok((await p.isHidden('#pjDone')) && (await p.isDisabled('[data-step="0"]')), 'pays once');
+    await p.click('#pjBack');
+    ok(/Finished July 10/.test(await p.tx('[data-proj=trash]')), 'shows as finished');
+    await p.reload();
+    await p.evaluate(() => (window.print = () => {}));
+    await p.click('#printBtn');
+    const r = await p.evaluate(() => document.getElementById('report').innerHTML);
+    ok(r.includes('Trash count') && r.includes('&lt;b&gt;Snack&lt;/b&gt; bags') && r.includes('home project'), 'goes on the report as plain text');
+    ok(!('nope' in (await p.S()).projects), 'unknown projects are dropped');
+  },
+  async finder() {
+    const p = await pg({}, { time: new Date(2026, 6, 10, 16) });
+    const answer = async list => {
+      for (const a of list) await p.click(`#fiQ [data-a="${a}"]`);
+    };
+    const picks = () => p.locator('#fiList b').allTextContents();
+    await p.click('#findBtn');
+    await answer([2, 1]);
+    await p.click('#fiBack');
+    ok((await p.locator('#fiQ [aria-pressed=true]').textContent()) === 'At some meals', 'back shows the last answer');
+    await answer([2, 0, 2, 1, 2, 0]);
+    ok((await picks()).join() === 'Shorter shower,Lights off,Composted', 'most room first: ' + (await picks()));
+    await p.click('#fiAgain');
+    await answer([2, 2, 2, 2, 2, 2, 2]);
+    ok(/already do all seven/.test(await p.tx('#fiSays')) && (await picks()).join() === 'Planted flowers,Picked up litter,Reused packaging', 'something new to try');
+    await p.click('#fiAgain');
+    await answer([0, 2, 0, 2, 2, 2, 2]);
+    ok(/already do most/.test(await p.tx('#fiSays')) && (await picks()).join() === 'Walked or biked,Shorter shower,Planted flowers', 'fills up to 3');
+    await p.click('#fiUse');
+    let s = await p.S();
+    ok(s.pins.join() === 'bike,shower-head,flower-2' && s.goal.h === 'bike' && s.goal.n === 3 && s.goal.from === '2026-07-10', 'sets favorites and a goal');
+    ok((await p.locator('#habits [data-h]:visible').count()) === 3 && (await p.isHidden('#findBtn')), 'the rest fold away');
+    await p.click('[data-h="1"]');
+    await p.click('#editBtn');
+    await p.click('#findBtn');
+    await answer([0, 0, 0, 0, 0, 0, 0]);
+    ok(await p.isHidden('#fiGoalL'), 'keeps the goal that is running');
+    await p.click('#fiUse');
+    s = await p.S();
+    ok(s.goal.h === 'bike' && s.pins.join() === 'bike,carrot,shower-head', 'new favorites only');
+  },
+  async month() {
+    const d = (day, h, pts, n) => [`2026-0${day}`, { pts, h, g: {}, x: [], ...(n ? { n } : {}) }];
+    const log = Object.fromEntries([d('6-03', { bike: 2 }, 30), d('7-01', { recycle: 1 }, 10), d('7-08', { bike: 1, droplet: 2 }, 95, 'secret note')]);
+    const p = await pg({ lifetime: 135, log, badges: ['first'] }, { time: new Date(2026, 6, 10, 16) });
+    await p.evaluate(() => {
+      window.said = [];
+      const real = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (t, ...a) {
+        window.said.push(String(t));
+        return real.call(this, t, ...a);
+      };
+    });
+    const get = async (btn = '#calPic') => {
+      await p.evaluate(() => { window.said = []; });
+      const [file] = await Promise.all([p.waitForEvent('download'), p.click(btn)]);
+      return [file.suggestedFilename(), await p.evaluate(() => window.said)];
+    };
+    let [name, said] = await get();
+    ok(name === 'my-month-2026-07.png' && said[0] === 'July 2026', name);
+    ok(said.includes('2') && said.includes('4') && said.includes('105'), 'totals');
+    ok(said.some(t => t.startsWith('Saved water ×2')) && said.some(t => /^8 gal water saved  ·  0\.9 lbs CO₂ avoided$/.test(t)), said.slice(-6).join(' | '));
+    ok(!said.some(t => /secret/.test(t)), 'notes stay out');
+    await p.click('#calPrev');
+    [name, said] = await get();
+    ok(name === 'my-month-2026-06.png' && said[0] === 'June 2026' && said.includes('Walked or biked ×2'), 'the month before');
+    [name, said] = await get('#calYear');
+    ok(name === 'my-year-2026.png' && said[0] === 'My 2026' && said.includes('December') && said.includes('135') && said.includes('July, 105 points') && said.includes('3'), 'the whole year ' + said.slice(-9).join(' | '));
+    ok(!said.some(t => /secret/.test(t)), 'notes stay out of the year too');
+    const q = await pg({}, { time: new Date(2026, 6, 10, 16) });
+    await q.go('progress');
+    ok(await q.isHidden('#calPic') && (await q.isHidden('#calYear')), 'no picture of an empty month or year');
+  },
+  async shower() {
+    const p = await pg({ lifetime: 10, badges: ['first'], shower: 4 }, { time: new Date(2026, 6, 10, 16) });
+    await p.evaluate(() => {
+      window.notes = 0;
+      const real = AudioContext.prototype.createOscillator;
+      AudioContext.prototype.createOscillator = function () {
+        window.notes++;
+        return real.call(this);
+      };
+    });
+    const notes = () => p.evaluate(() => window.notes);
+    await p.click('#showerBtn');
+    ok((await p.tx('#shTime')) === '4:00' && /about 10 gallons/.test(await p.tx('#shSays')), 'starts from the saved goal');
+    await p.click('[data-min="3"]');
+    ok((await p.S()).shower === 3 && (await p.tx('#shTime')) === '3:00' && /7\.5 gallons/.test(await p.tx('#shSays')), 'a new goal is saved');
+    await p.click('#shGo');
+    const n0 = await notes();
+    await p.clock.runFor(125000);
+    ok(/One minute left/.test(await p.tx('#shSays')) && (await notes()) > n0, 'chimes with a minute left');
+    await p.clock.runFor(25000);
+    await p.click('#shGo');
+    ok(/^2:3\d and about 6(\.5)? gallons\. That's 0:[23]\d under your goal/.test(await p.tx('#shSays')), await p.tx('#shSays'));
+    await p.click('#shGo');
+    let s = await p.S();
+    ok(s.points === 10 && s.stats.habits['shower-head'] === 1 && (await p.isHidden('#dShower')), 'logs the habit');
+    await p.click('.toast button');
+    ok((await p.S()).points === 0, 'which can be undone');
+    await p.click('#showerBtn');
+    await p.click('#shGo');
+    const n1 = await notes();
+    await p.clock.runFor(200000);
+    ok((await p.tx('#shTime')) === '+0:20' && /turn the water off/.test(await p.tx('#shSays')) && (await notes()) > n1, 'counts past the goal');
+    await p.click('#shGo');
+    ok(/over your goal/.test(await p.tx('#shSays')) && (await p.tx('#shGo')) === 'Close', 'over the goal has nothing to log');
+    await p.click('#shAgain');
+    await p.click('#shGo');
+    await p.clock.runFor(5000);
+    await p.click('#shGo');
+    ok(/under a minute/.test(await p.tx('#shSays')) && (await p.tx('#shGo')) === 'Close', '5 seconds is not a shower');
+    await p.click('#shAgain');
+    await p.click('#shGo');
+    await p.keyboard.press('Escape');
+    const n2 = await notes();
+    await p.clock.runFor(300000);
+    ok((await notes()) === n2, 'closing stops the timer');
+  },
+  async extras() {
+    const p = await pg({ lifetime: 400, level: 4, coins: 50, trees: ['oak', 'birch', 'oak', 'oak'], badges: ['first'], extras: { pond: 'yes', nothing: true, bench: false } });
+    await p.click('#shopBtn');
+    await p.click('[data-shop=extras]');
+    ok((await p.locator('#shopGrid .item').count()) === 8 && (await p.isDisabled('[data-buy=windmill]')), '8 extras');
+    await p.click('[data-buy=pond]');
+    let s = await p.S();
+    ok(s.coins === 5 && s.extras.pond === true && s.extras.bench === false && !('nothing' in s.extras) && s.trees.length === 4, 'bought ' + JSON.stringify(s.extras));
+    ok((await p.tx('#rate')) === '5' && (await p.locator('.extra').count()) === 1, 'shows in the forest and pay stays the same');
+    await p.click('[data-show=pond]');
+    ok((await p.locator('.extra').count()) === 0 && (await p.S()).coins === 5, 'put away');
+    await p.click('[data-show=bench]');
+    ok((await p.locator('.extra').getAttribute('title')) === 'Park bench', 'put back');
+    await p.reload();
+    ok((await p.locator('.extra').count()) === 1, 'kept');
+  },
+  async sounds() {
+    const p = await pg({ lifetime: 10, badges: ['first'] });
+    await p.evaluate(() => {
+      window.notes = 0;
+      const real = AudioContext.prototype.createOscillator;
+      AudioContext.prototype.createOscillator = function () {
+        window.notes++;
+        return real.call(this);
+      };
+    });
+    await p.click('[data-h="0"]');
+    ok((await p.evaluate(() => window.notes)) === 0, 'silent until turned on');
+    await p.click('#meBtn');
+    await p.check('#pSound');
+    await p.click('#pSave');
+    const n = await p.evaluate(() => window.notes);
+    await p.click('[data-h="0"]');
+    ok(n > 0 && (await p.evaluate(() => window.notes)) > n && (await p.S()).sound === true, 'then habits play a sound');
+  },
+  async classes() {
+    const p = await pg({ lifetime: 400, level: 4, trees: ['oak', 'birch', 'oak'], streak: 3, lastAction: day(), badges: ['first'], log: { [day()]: { pts: 25, h: { recycle: 1, bike: 1 }, n: 'secret note' }, [day(6)]: { pts: 10, h: { recycle: 1 } }, [day(7)]: { pts: 90, h: { bike: 3 } } } });
+    await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await p.click('#codeBtn');
+    ok((await p.isDisabled('#cdCopy')) && (await p.tx('#cdCode')) === '', 'no code without a name');
+    await p.fill('#cdName', '<b>Zoë</b> K');
+    const mine = await p.tx('#cdCode');
+    ok(/^ECO(-[0-9A-HJKMNP-TV-Z]{4}){4} bZoëb K$/.test(mine), 'code ' + mine);
+    ok(/3 habits and 35 points in the last 7 days, a 3-day streak and 3 trees/.test(await p.tx('#cdSays')), 'says what is in it');
+    await p.click('#cdCopy');
+    ok((await p.evaluate(() => navigator.clipboard.readText())) === mine, 'copied');
+    await p.keyboard.press('Escape');
+    const mk = classCode();
+    await p.click('#aboutBtn');
+    await p.click('#classBtn');
+    await p.click('#clAdd');
+    ok(/starts with ECO/.test(await p.tx('#clMsg')), 'nothing pasted');
+    const ana = mk({ id: 1, habits: 12, pts: 140, trees: 4 });
+    const typo = ana.replace(/.$/, (c) => (c === '7' ? '8' : '7'));
+    // as they might arrive: lower case, curly dashes, spaces, O for 0, two on one line, a typo
+    await p.fill('#clIn', `Hi! ${mine}\n${ana.toLowerCase().replace(/-/g, '–')} Ana\n${mk({ id: 2 }).replace(/0/g, 'O')}  Ben ${mk({ id: 3, habits: 1, pts: 5, trees: 0 })} Ben\n${mk({ id: 9, day: 1, habits: 500 })} Old\n${typo} Cy`);
+    await p.click('#clAdd');
+    const msg = await p.tx('#clMsg');
+    ok(/^Added 5\./.test(msg) && msg.includes('typo') && msg.includes('Cy'), msg);
+    ok((await p.inputValue('#clIn')).includes(typo), 'the one with a typo stays in the box');
+    ok((await p.tx('#clTot')).replace(/\s+/g, ' ') === 'students 4 habits this week 26 points this week 280 trees in all 10', 'totals: ' + (await p.tx('#clTot')).replace(/\s+/g, ' '));
+    ok((await p.locator('#clRows tr').count()) === 5 && /not counted/.test(await p.tx('#clRows .old')), 'two Bens are two students, last winter is not counted');
+    // a name that starts like a code, a whole message around one, and only a message
+    await p.fill('#clIn', `Dear teacher,\nhere is my code\n${mk({ id: 7, habits: 0, pts: 0, trees: 0 })} Eco-Ana\nThanks!`);
+    await p.click('#clAdd');
+    ok((await p.tx('#clMsg')) === 'Added 1.' && (await p.inputValue('#clIn')) === '' && /Eco-Ana/.test(await p.tx('#clRows')), 'finds the code in a message: ' + (await p.tx('#clMsg')));
+    await p.click('#clRows [aria-label="Remove Eco-Ana"]');
+    await p.fill('#clGoal', '52');
+    ok((await p.tx('#clSays')) === '26 of 52 habits. 26 to go.', 'goal');
+    await p.fill('#clIn', `${mk({ id: 1, habits: 40, pts: 400, trees: 5 })} Ana`);
+    await p.click('#clAdd');
+    ok(/Updated 1/.test(await p.tx('#clMsg')) && (await p.tx('#clSays')) === 'Goal reached: 54 of 52 habits.', 'a new code replaces the old one');
+    await p.click('#clRows [aria-label="Remove Old"]');
+    ok((await p.locator('#clRows tr').count()) === 4, 'removed one');
+    await p.evaluate(() => (window.print = () => (window.printed = document.querySelector('#report').innerText)));
+    await p.click('#clPrint');
+    ok(/4 students, 54 habits/.test(await p.evaluate(() => window.printed)), 'prints');
+    await p.reload();
+    await p.click('#aboutBtn');
+    await p.click('#classBtn');
+    ok((await p.locator('#clRows tr').count()) === 4 && (await p.inputValue('#clGoal')) === '52', 'the board is kept');
+    ok(!/secret|recycle/i.test(await p.evaluate(() => localStorage.getItem('ecosphere.class'))), 'no notes or habits on the board');
+    await p.click('#clClear');
+    ok((await p.locator('#clRows tr').count()) === 4 && (await p.tx('#clClear')) === 'Remove all 4?', 'asks first');
+    await p.click('#clClear');
+    ok(await p.isHidden('#clOut'), 'empty again');
+    // whatever is in there, the board opens
+    await p.keyboard.press('Escape');
+    for (const odd of ['zz', '5', '{"list":[null,{"name":"<img src=x onerror=alert(1)>","pts":"9e99","day":-4}],"goal":"x"}', '{"list":{"a":1}}']) {
+      await p.evaluate((v) => localStorage.setItem('ecosphere.class', v), odd);
+      await p.click('#aboutBtn');
+      await p.click('#classBtn');
+      ok((await p.isVisible('#clT')) && !(await p.locator('#dClass img').count()), 'opens with ' + odd.slice(0, 20));
+      await p.keyboard.press('Escape');
+    }
+    // every number comes back out of a code as it went in
+    const src = fs.readFileSync(code, 'utf8'), read = new Function(src.match(/const B32[\s\S]*?(?=const codeDay)/)[0] + 'return readCode')();
+    let same = true, caught = 0;
+    for (let i = 0; i < 3000; i++) {
+      const x = { day: (i * 37) % 4096, pts: (i * 101) % 8192, habits: (i * 13) % 1024, trees: (i * 7) % 1024, streak: i % 512, id: (i * 911) % 65536 },
+        c = mk(x).slice(4).replace(/-/g, ''), k = i % 16;
+      if (JSON.stringify(Object.entries(read(c)).sort()) !== JSON.stringify(Object.entries(x).sort())) same = false;
+      if (!read(c.slice(0, k) + (c[k] === 'Z' ? 'Y' : 'Z') + c.slice(k + 1))) caught++;
+    }
+    ok(same, '3,000 codes read back the same');
+    ok(caught > 2980, `catches ${caught} of 3,000 single typos`);
+  },
+  async guide() {
+    const src = fs.readFileSync(code, 'utf8'),
+      guide = eval('(' + src.match(/const guide = (\{[\s\S]*?\n\});/)[1] + ')');
+    const p = await pg({ lifetime: 400, level: 4, coins: 60, trees: ['oak', 'birch'], pets: ['bee'], badges: ['first'] });
+    await p.go('forest');
+    ok((await p.tx('#guideBtn')) === 'Field guide 4/26', 'two trees, a bee and the butterfly: ' + (await p.tx('#guideBtn')));
+    await p.click('#guideBtn');
+    const ids = await p.locator('#gdList [data-sp]').evaluateAll((l) => l.map((b) => b.dataset.sp));
+    ok(ids.length === 26 && ids.every((id) => guide[id]) && Object.keys(guide).length === 26, 'every species has an entry');
+    ok(Object.values(guide).every(([f, u, n]) => f.endsWith('.') && u.startsWith('https://') && n), 'every entry has a source');
+    for (const id of ids) {
+      await p.click(`#gdList [data-sp="${id}"]`);
+      const t = await p.tx('#gdOne'),
+        found = ['oak', 'birch', 'bee', 'butterfly'].includes(id);
+      if (found !== t.includes(guide[id][0].slice(0, -1)) || found === /Not in your forest yet/.test(t)) ok(false, id + ': ' + t);
+      await p.click('#gdBack');
+    }
+    ok((await p.evaluate(() => document.activeElement.dataset.sp)) === ids[25], 'going back keeps your place');
+    await p.keyboard.press('Escape');
+    await p.click('#wildRow [data-sp=owl]');
+    ok(/Owl\s+Not in your forest yet\. Moves in at 20 trees\. You have 2\./.test(await p.tx('#gdOne')), 'an animal still to come says how to get it');
+    await p.keyboard.press('Escape');
+    await p.click('#forestPets [data-sp=bee]');
+    ok(/4,000 native kinds/.test(await p.tx('#gdOne')), 'tapping a pet in the forest opens its page');
+    await p.keyboard.press('Escape');
+    await p.click('#shopBtn');
+    await p.click('[data-shop=trees]');
+    await p.click('[data-buy=spruce]');
+    await p.keyboard.press('Escape');
+    ok((await p.tx('#guideBtn')) === 'Field guide 5/26', 'planting a new kind adds it');
+  },
+  // Questions come back after 1, 3, 7... days, misses right away
+  async practice() {
+    const at = (n) => new Date(2026, 6, 10 + n, 16);
+    const p = await pg({ lifetime: 10, badges: ['first'], cards: { 'led.1': [0, '2026-07-10'], 'tree.1': [1, '2026-07-09'], 'food.1': [1, '2026-07-10'], 'zzz.1': [3, '2026-07-01'], 'pizza.1': 'x', 'cans.1': [99, '2999-01-01'] } }, { time: at(0) });
+    ok((await p.tx('#pracBtn')) === 'Practice (2 due)', 'practice button ' + (await p.tx('#pracBtn')));
+    await p.click('#pracBtn');
+    ok((await p.tx('#pcKnown')) === '0 of 45 learned' && (await p.tx('#pcNum')) === 'Question 1 of 10', 'starts at question 1 of 10');
+    ok(/LED/.test(await p.tx('#pcAsk')), 'a missed question comes first');
+    await p.click('#pcQ [data-a="1"]');
+    ok(/^Not quite\. It's up to/i.test(await p.tx('#pcWhy')) && (await p.locator('#pcWhy a').count()) > 0, 'a miss shows the fact and its source');
+    await p.click('#pcNext');
+    ok(/mature tree/.test(await p.tx('#pcAsk')), 'then one that is due');
+    for (let i = 0; i < 9; i++) {
+      await p.click('#pcQ [data-a="0"]');
+      await p.click('#pcNext');
+    }
+    ok((await p.tx('#pcNum')) === 'One you missed' && /LED/.test(await p.tx('#pcAsk')), 'the miss comes back at the end');
+    await p.click('#pcQ [data-a="0"]');
+    await p.click('#pcNext');
+    ok(/^9 of 10 right the first time/.test(await p.tx('#pcEnd')) && (await p.tx('#pcNext')) === 'Practice more', 'end of a round');
+    let s = await p.S();
+    ok(s.cards['led.1'].join() === '1,2026-07-10' && s.cards['tree.1'].join() === '2,2026-07-10' && s.cards['food.1'].join() === '1,2026-07-10', 'boxes ' + JSON.stringify(s.cards));
+    ok(!s.cards['zzz.1'] && Object.values(s.cards).every((c) => Array.isArray(c) && c[0] <= 2 && c[1] === '2026-07-10') && s.points === 0, 'odd cards are dropped, practice pays no points');
+    for (let i = 0; i < 150 && (await p.tx('#pcNext')) !== 'Close'; i++) {
+      if (await p.locator('#pcQ [data-a="0"]:enabled').isVisible()) await p.click('#pcQ [data-a="0"]');
+      else await p.click('#pcNext');
+    }
+    await p.clock.runFor(1000);
+    ok(/comes back tomorrow/.test(await p.tx('#pcEnd')), 'says when the next one is due: ' + (await p.tx('#pcEnd')));
+    await p.click('#pcNext');
+    ok((await p.tx('#pracBtn')) === 'Practice' && (await p.isHidden('#dPrac')), 'nothing due');
+    await p.clock.setFixedTime(at(1));
+    await p.reload();
+    ok((await p.tx('#pracBtn')) === 'Practice (44 due)', 'due again the next day: ' + (await p.tx('#pracBtn')));
+    await p.click('#pracBtn');
+    for (let i = 0; i < 99 && Object.values((s = await p.S()).cards).filter((c) => c[0] > 1).length < 20; i++) {
+      if (await p.locator('#pcQ [data-a="0"]:enabled').isVisible()) await p.click('#pcQ [data-a="0"]');
+      else await p.click('#pcNext');
+    }
+    ok(s.badges.includes('learn') && !s.badges.includes('learnall'), 'badge for 20 learned');
+    // the daily quiz counts too
+    await p.keyboard.press('Escape');
+    const before = JSON.stringify(s.cards);
+    await p.click('#quizBtn');
+    for (let i = 0; i < 5; i++) await p.locator('#quizQs .q').nth(i).locator('button').first().click();
+    await p.click('#quizDone');
+    s = await p.S();
+    ok(JSON.stringify(s.cards) !== before, 'the daily quiz moves questions too');
+    ok((await p.locator('#quizQs .why').count()) === 5 - s.quizScore, 'missed quiz questions show why');
+  },
+  async face() {
+    const src = fs.readFileSync(code, 'utf8');
+    const val = Object.fromEntries([...eval(src.match(/const eats = (\[[\s\S]*?\]\])/)[1]), ...eval(src.match(/const rides = (\[[\s\S]*?\]\])/)[1])].map((x) => [x[1], x[2]]));
+    const p = await pg();
+    await p.click('[data-game="face"]');
+    const play = async (right) => {
+      const gaps = [],
+        pairs = [];
+      for (let i = 0; i < 8; i++) {
+        const names = await p.locator('#ffDuel b').allInnerTexts(),
+          [a, b] = names.map((n) => val[n]);
+        gaps.push(Math.max(a, b) / Math.min(a, b));
+        pairs.push([...names].sort().join('/'));
+        await p.click(`[data-ff="${a > b === right(i) ? 0 : 1}"]`);
+        ok((await p.tx('#ffFb')).startsWith(right(i) ? 'Right.' : 'Not quite') && !/undefined|NaN/.test(await p.tx('.game-panel[data-panel=face]')), `${names.join(' or ')}: ${await p.tx('#ffFb')}`);
+        ok((await p.evaluate(() => document.activeElement.id)) === 'ffNext', 'focus moves to Next');
+        await p.click('#ffNext');
+      }
+      return { gaps, pairs };
+    };
+    const { gaps, pairs } = await play((i) => i !== 7);
+    ok(gaps.slice(0, 3).every((g) => g >= 5) && gaps.slice(6).every((g) => g < 2) && new Set(pairs).size === 8, 'gets harder, no pair twice ' + gaps.map((g) => g.toFixed(1)));
+    const end = await p.tx('#ffEnd');
+    ok(/You got 7 of 8\. New best: 7 of 8\. \+14 pts and 1 coin/.test(end), 'face-off ' + end);
+    await p.click('#ffAgain');
+    await play(() => false);
+    ok(/You got 0 of 8\. Your best is 7 of 8\. No points this time/.test(await p.tx('#ffEnd')), 'a miss of everything ' + (await p.tx('#ffEnd')));
+    const s = await p.S();
+    ok(s.stats.tops.face === 7 && s.stats.games.face === 1 && s.points === 14, 'saved');
+  },
   async recycle() {
     const items = eval(fs.readFileSync(code, 'utf8').match(/const sortItems = (\[[\s\S]*?\n\]);/)[1]);
     ok(items.every((x) => x[3]) && items.filter((x) => x[4]).length >= 4, 'every item says why');
+    ok(['recycle', 'compost', 'trash', 'drop'].every((b) => items.filter((x) => x[2] === b).length >= 4), 'enough items for each bin');
     const p = await pg();
     await p.click('[data-game="recycle"]');
     const play = async (right) => {
@@ -670,6 +1349,7 @@ const T = {
     await p.waitForTimeout(300);
     ok(/\+25 pts and 1 coin/.test(await p.tx('#vpMsg')), await p.tx('#vpMsg'));
     ok(!(await p.locator('#vpGrid .vamp').count()), 'nothing left to tap');
+    await p.evaluate(() => { Math.random = () => 0.3; }); // always one green, so the test doesn't wait on luck
     await p.click('#vpStart');
     await p.locator('#vpGrid .keep').first().click({ timeout: 9000 });
     ok(/has to stay on/.test(await p.tx('#vpMsg')), await p.tx('#vpMsg'));
@@ -942,6 +1622,7 @@ const T = {
       s.points < 100 && s.level < 20 && s.trees.length < 12 && s.activeTree === 'oak' && s.coins < 200,
       'tampered backup is cleaned: level ' + s.level,
     );
+    await r.click('#dMile[open] [data-close]'); // the points in it reach a new title
     await r.click('#allRanksBtn');
     await r.click('#dRanks [data-lb="leagues"]');
     await r.keyboard.press('Escape');
@@ -1018,6 +1699,50 @@ const T = {
     is(await go('America/New_York', '2026-11-01T12:00:00Z', '2026-10-31'), '5-day streak > 6', 'clock change keeps the streak');
     is(await go('America/New_York', '2026-12-22T23:00:00Z', '2026-12-20'), '0-day streak > 1', 'a missed day ends it');
   },
+  // A device clock that's wrong for a while must not cost any saved days, the streak or the goal
+  async wrongclock() {
+    const at = (n) => new Date(2026, 6, 20 + n, 16),
+      log = {};
+    for (let i = 0; i < 12; i++) log[day(i, at(0))] = { pts: 15, h: { recycle: 1 }, g: {}, x: [], ...(i === 3 ? { n: 'Rain' } : {}) };
+    const st = { lifetime: 2000, level: 21, points: 0, coins: 9, streak: 12, lastAction: '2026-07-20', log, badges: ['first', 'week', 'start'], stats: { habits: { recycle: 30 }, best: 12 }, goal: { h: 'recycle', n: 3, from: '2026-07-18', paid: true }, cards: { 'led.1': [3, '2026-07-20'] } };
+    const p = await pg(st, { time: at(0) });
+    const go = async (when) => {
+      await p.clock.setSystemTime(when);
+      await p.reload();
+      return p.S();
+    };
+    for (const [when, what] of [
+      [new Date(2001, 0, 1, 8), 'a clock that lost its date'],
+      [at(-6), 'a clock a week behind'],
+      [at(900), 'a clock years ahead'],
+    ]) {
+      const wrong = await go(when);
+      ok(Object.keys(wrong.log).length === 12 && wrong.log['2026-07-17'].n === 'Rain', what + ' keeps every day');
+      const s = await go(at(0));
+      ok((await p.tx('#streak')) === '12-day streak' && s.coins === 9 && s.stats.best === 12 && s.lastAction === '2026-07-20', 'and the streak is back: ' + (await p.tx('#streak')));
+      ok(s.goal.from === '2026-07-18' && s.goal.paid && /Goal reached/.test(await p.tx('#goalBtn')) && s.cards['led.1'][0] === 3, 'and so is the goal, already paid');
+    }
+    await go(at(40));
+    await p.click('[data-h="1"]');
+    ok((await p.tx('#streak')) === '1-day streak', 'logging with the clock ahead starts over');
+    await go(at(1));
+    await p.click('[data-h="1"]');
+    const s = await p.S();
+    ok(s.streak === 13 && s.lastAction === '2026-07-21', 'the right date picks the streak up again: ' + s.streak);
+    ok((await p.tx('#goalBtn')).includes('Goal reached') && s.coins < 25, 'without paying the goal twice');
+    // The clock is fixed while the app is open
+    await go(at(-3));
+    await p.clock.setSystemTime(at(2));
+    await p.clock.runFor(31000);
+    ok((await p.tx('#streak')) === '13-day streak', 'a clock fixed while the app is open: ' + (await p.tx('#streak')));
+    // Midnight passes while logging for yesterday
+    await p.clock.setSystemTime(new Date(2026, 6, 22, 23, 59, 58));
+    await p.click('#lateBtn');
+    await p.clock.setSystemTime(new Date(2026, 6, 23, 0, 0, 3));
+    const was = JSON.stringify((await p.S()).log);
+    await p.click('[data-h="1"]');
+    ok(JSON.stringify((await p.S()).log) === was, 'a tap for "yesterday" just after midnight is not put on another day');
+  },
   async rapid() {
     const p = await pg();
     await p.evaluate(() => {
@@ -1025,6 +1750,7 @@ const T = {
     });
     let s = await p.S();
     ok(s.lifetime === 435 && Object.values(s.stats.habits).every((n) => n === 3), '450 taps at once: 3 of each');
+    await p.click('#dMile[open] [data-close]'); // that many points reach a new title
     await p.click('[data-game="recycle"]');
     await p.evaluate(() => {
       for (let k = 0; k < 60; k++) document.querySelector('[data-bin="trash"]').click();
@@ -1053,8 +1779,13 @@ const T = {
       /First seed/.test(await p.tx('.badges li >> nth=0')) && /Good start|Grove/.test(await p.tx('.badges li >> nth=1')),
       'earned first, then the closest',
     );
+    const q = await pg({});
+    await q.go('progress');
+    ok((await q.tx('.badges li >> nth=0')).startsWith('First seed'), 'the first badge to aim for is the easiest');
+    await q.go('forest');
+    ok(await q.isHidden('#picBtn'), 'no picture of an empty forest');
     await p.click('#allBadgesBtn');
-    ok((await p.locator('.badges li').count()) === 21 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 18');
+    ok((await p.locator('.badges li').count()) === 24 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 24');
   },
   async blocked() {
     const c = await b.newContext({ serviceWorkers: 'block' });
@@ -1107,6 +1838,64 @@ const T = {
     ok(!(await p.isVisible('main')) && !(await p.locator('#report img').count()), 'only the report prints, with the name as plain text');
     await p.emulateMedia({ media: 'screen' });
     ok(!(await p.isVisible('#report')), 'report stays hidden on screen');
+  },
+  async calendar() {
+    const p = await pg(
+      {
+        lifetime: 900,
+        badges: ['first'],
+        log: {
+          '2026-07-11': { pts: 90, h: { recycle: 3 } },
+          '2026-07-10': { pts: 15, h: { bike: 1 }, n: '<b>Rode to school</b>' },
+          '2026-01-30': { pts: 45, h: { bike: 3 } },
+          '2001-01-01': { pts: 45, h: { bike: 3 } },
+        },
+      },
+      { time: new Date('2026-07-11T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } },
+    );
+    await p.go('progress');
+    ok((await p.tx('#calT')) === 'July 2026' && (await p.locator('#calDays button').count()) === 31 && (await p.locator('#calDays > *').count()) === 34, 'July starts on a Wednesday');
+    ok((await p.locator('#calDays .s3').count()) === 1 && (await p.locator('#calDays .s1.noted').count()) === 1 && /2 active days/.test(await p.tx('#calSum')), 'more points, stronger green');
+    ok(await p.isDisabled('[data-day="2026-07-12"]'), 'days to come are off');
+    await p.click('[data-day="2026-07-10"]');
+    ok(/Friday, Jul 10/.test(await p.tx('#dayT')) && (await p.tx('#dayPts')) === '15 points' && (await p.inputValue('#dayNote')) === '<b>Rode to school</b>', 'a tap shows the day and its note');
+    await p.click('[data-day="2026-07-09"]');
+    await p.fill('#dayNote', '  Rained all day  ');
+    await p.click('[data-day="2026-07-11"]');
+    let s = await p.S();
+    ok(s.log['2026-07-09'].n === 'Rained all day' && s.lifetime === 900 && (await p.inputValue('#dayNote')) === '', 'a note saves on leaving the box, on the right day');
+    await p.click('[data-day="2026-07-09"]');
+    await p.fill('#dayNote', '');
+    await p.locator('#dayNote').blur();
+    ok(!('n' in (await p.S()).log['2026-07-09']), 'an empty note is removed');
+    await p.evaluate(() => (window.print = () => {}));
+    await p.click('#printBtn');
+    ok((await p.locator('#report').textContent()).includes('<b>Rode to school</b>'), 'notes go on the weekly report, as plain text');
+    ok(await p.isDisabled('#calNext'), 'no next month yet');
+    for (let i = 0; i < 6; i++) await p.click('#calPrev');
+    ok((await p.tx('#calT')) === 'January 2026' && (await p.isDisabled('#calPrev')), 'goes back to the first day logged');
+    ok(!(await p.S()).log['2001-01-01'], 'a day from before the app is dropped');
+  },
+  async reminder() {
+    const p = await pg(null, { time: new Date('2026-07-11T17:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } });
+    await p.click('#remBtn');
+    ok((await p.getAttribute('#remGoogle', 'href')).includes('20260712T160000'), '4 PM has passed, so it starts tomorrow');
+    await p.fill('#remTime', '19:58');
+    ok(/20260711T195800%2F20260711T195900&recur=RRULE%3AFREQ%3DDAILY/.test(await p.getAttribute('#remGoogle', 'href')), 'Google Calendar gets the time');
+    const [d] = await Promise.all([p.waitForEvent('download'), p.click('#remFile')]),
+      ics = fs.readFileSync(await d.path(), 'utf8');
+    ok(d.suggestedFilename() === 'ecosphere-reminder.ics' && /DTSTART:20260711T195800\r\n/.test(ics) && /RRULE:FREQ=DAILY/.test(ics) && /BEGIN:VALARM/.test(ics), 'the file repeats daily with an alert');
+  },
+  async picture() {
+    for (const [name, st] of [
+      ['full', { lifetime: 900, level: 20, trees: Array.from({ length: 40 }, (_, i) => ['oak', 'birch', 'sakura', 'mangrove'][i % 4]), pets: ['bee', 'frog'] }],
+      ['small', { lifetime: 100, level: 2, trees: ['oak'], badges: ['first'] }],
+    ]) {
+      const p = await pg(st);
+      const [d] = await Promise.all([p.waitForEvent('download'), p.click('#picBtn')]);
+      const head = fs.readFileSync(await d.path());
+      ok(head.subarray(1, 4).toString() === 'PNG' && head.readUInt32BE(16) === 1600 && head.length > 20000, `${name} forest: a ${head.readUInt32BE(16)} px picture, ${Math.round(head.length / 1000)} KB`);
+    }
   },
   async impact() {
     const p = await pg({
@@ -1268,7 +2057,7 @@ const T = {
     await q.click('#bkYes');
     await q.evaluate(() => (window.print = () => 0));
     for (const n of ['forest', 'games', 'progress', 'today']) await q.go(n);
-    await q.click('#printBtn');
+    await q.evaluate(() => document.querySelector('#printBtn').click()); // hidden, because the odd lifetime total became 0
     await q.click('#quizBtn');
     const s = await q.S();
     ok(!(await q.locator('img[src="x"]').count()) && !(await q.evaluate(() => window.HACKED)), 'a booby-trapped backup is shown as plain text');
@@ -1314,22 +2103,58 @@ const T = {
         for (const s of [
           '#meBtn',
           '#goalBtn',
+          '.habit.add',
+          '#remBtn',
+          '#codeBtn',
+          '#showerBtn',
+          '#findBtn',
+          '#projBtn',
           '#aboutBtn',
           '#tourBtn',
           '#shopBtn',
+          '#guideBtn',
           '#allRanksBtn',
           '#quizBtn',
+          '#pracBtn',
           '#chBtn',
           '[data-game=recycle]',
           '[data-game=vampire]',
           '[data-game=pipe]',
           '[data-game=solar]',
+          '[data-game=face]',
         ]) {
+          if (s === '#findBtn') await p.click('#editBtn');
           await p.click(s);
           await p.waitForTimeout(50);
           await run(s);
           await p.keyboard.press('Escape');
+          if (s === '#findBtn') await p.click('#editBtn');
         }
+        await p.click('#pracBtn');
+        await p.locator('#pcQ button').first().click();
+        await run('practice answer');
+        await p.keyboard.press('Escape');
+        await p.click('[data-game=face]');
+        await p.locator('#ffDuel button').first().click();
+        await run('face-off answer');
+        await p.keyboard.press('Escape');
+        await p.click('#aboutBtn');
+        await p.click('#classBtn');
+        await run('empty class board');
+        const mk = classCode();
+        await p.fill('#clIn', [mk({ id: 1 }) + ' Ana', mk({ id: 2, day: 5 }) + ' Ben'].join('\n'));
+        await p.click('#clAdd');
+        await run('class board');
+        await p.keyboard.press('Escape');
+        await p.click('#shopBtn');
+        await p.click('[data-shop=extras]');
+        await run('extras in the shop');
+        await p.keyboard.press('Escape');
+        await p.click('#wildRow [data-sp=deer]');
+        await run('field guide page');
+        await p.keyboard.press('Escape');
+        await p.click('#editBtn');
+        await run('editing favorites');
       }),
     );
   },
