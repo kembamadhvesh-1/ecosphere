@@ -15,174 +15,6 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, glide = 
 const num = n => n.toLocaleString('en-US'), nOf = (word, n) => `${n} ${word}${n === 1 ? '' : 's'}`; // 1,234 and "3 habits"
 const inWords = (day, parts) => day.toLocaleDateString('en-US', parts);
 
-// Shared reusable SVG defs & elements to match the illustration
-        const soilMound = `
-            <g>
-                <path d="M26,92 Q32,84 40,86 Q48,79 56,85 Q64,82 70,88 Q75,90 76,92 Z" fill="#6e4720"/>
-                <path d="M30,92 Q38,86 45,88 Q52,82 60,87 Q66,85 72,92 Z" fill="#8a5a2b"/>
-                <ellipse cx="42" cy="89" rx="4" ry="2" fill="#543415"/>
-                <ellipse cx="58" cy="89" rx="5" ry="2.2" fill="#543415"/>
-                <ellipse cx="50" cy="86" rx="3.5" ry="1.8" fill="#a06b35"/>
-                <path d="M22,92 L78,92" stroke="#472b10" stroke-width="1.5" stroke-linecap="round"/>
-            </g>
-        `;
-
-        const leafDefs = `
-            <defs>
-                <g id="leaf">
-                    <path d="M0,0 C-3,-4 -3,-9 0,-12 C3,-9 3,-4 0,0 Z" fill="#7cb342"/>
-                    <path d="M0,0 C0,-4 0,-9 0,-12 C3,-9 3,-4 0,0 Z" fill="#558b2f"/>
-                </g>
-                <g id="leaf-sm">
-                    <path d="M0,0 C-2,-3 -2,-6.5 0,-8.5 C2,-6.5 2,-3 0,0 Z" fill="#8bc34a"/>
-                    <path d="M0,0 C0,-3 0,-6.5 0,-8.5 C2,-6.5 2,-3 0,0 Z" fill="#689f38"/>
-                </g>
-            </defs>
-        `;
-
-        // Stage 1: Orange watering can pouring water droplets & seeds onto soil mound
-        const svg1 = `
-        <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible">
-            <!-- Soil Mound shifted slightly right -->
-            <g transform="translate(8, 0)">${soilMound}</g>
-            
-            <!-- Falling Seeds -->
-            <ellipse cx="52" cy="78" rx="2.2" ry="1.3" transform="rotate(25 52 78)" fill="#d7a15c" stroke="#8d5524" stroke-width="0.5"/>
-            <ellipse cx="58" cy="83" rx="2.2" ry="1.3" transform="rotate(-15 58 83)" fill="#d7a15c" stroke="#8d5524" stroke-width="0.5"/>
-            
-            <!-- Water Droplets -->
-            <g fill="#29b6f6">
-                <path d="M44,58 C43,58 42,61 43.5,62 C45,61 45,58 44,58 Z"/>
-                <path d="M49,64 C48,64 47,67 48.5,68 C50,67 50,64 49,64 Z"/>
-                <path d="M42,68 C41,68 40,71 41.5,72 C43,71 43,68 42,68 Z"/>
-                <path d="M54,60 C53,60 52,63 53.5,64 C55,63 55,60 54,60 Z"/>
-                <path d="M47,73 C46,73 45,76 46.5,77 C48,76 48,73 47,73 Z"/>
-                <path d="M53,70 C52,70 51,73 52.5,74 C54,73 54,70 53,70 Z"/>
-            </g>
-
-            <!-- Tilted Orange Watering Can -->
-            <g transform="translate(22, 44) rotate(28)">
-                <!-- Handle -->
-                <path d="M-8,-6 C-18,-12 -18,12 -8,8" fill="none" stroke="#e67e22" stroke-width="3" stroke-linecap="round"/>
-                <!-- Spout -->
-                <path d="M12,2 L26,-6 L27,-3 L12,7 Z" fill="#f39c12"/>
-                <!-- Rose / Sprinkler head -->
-                <ellipse cx="27" cy="-4.5" rx="2" ry="4.5" transform="rotate(20 27 -4.5)" fill="#d35400"/>
-                <!-- Can Body -->
-                <path d="M-9,-8 L12,-8 L14,10 L-11,10 Z" rx="2" fill="#f39c12"/>
-                <path d="M-9,-8 L12,-8 L6,10 L-11,10 Z" fill="#fb8c00"/>
-                <!-- Top opening rim -->
-                <ellipse cx="1.5" cy="-8" rx="10.5" ry="2.5" fill="#d35400"/>
-                <ellipse cx="4" cy="-8" rx="6" ry="1.5" fill="#873600"/>
-            </g>
-        </svg>`;
-
-        // Stage 2: Small green sprout with 4 leaves emerging from the soil
-        const svg2 = `
-        <svg viewBox="0 0 100 100" class="w-full h-full">
-            ${leafDefs}
-            <!-- Stem -->
-            <path d="M50,86 Q49,73 51,62" fill="none" stroke="#689f38" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- Leaves -->
-            <use href="#leaf" transform="translate(50,77) rotate(55)" />
-            <use href="#leaf" transform="translate(50,73) rotate(-50)" />
-            <use href="#leaf" transform="translate(51,64) rotate(35) scale(0.85)" />
-            <use href="#leaf" transform="translate(51,62) rotate(-25) scale(0.9)" />
-            ${soilMound}
-        </svg>`;
-
-        // Stage 3: Young woody sapling with branching twigs and vibrant leaves
-        const svg3 = `
-        <svg viewBox="0 0 100 100" class="w-full h-full">
-            ${leafDefs}
-            <!-- Woody Trunk & Branches -->
-            <path d="M48.5,87 L49.5,42 L50.5,42 L51.5,87 Z" fill="#8d5b32"/>
-            <path d="M50,72 Q58,66 64,59" fill="none" stroke="#8d5b32" stroke-width="2" stroke-linecap="round"/>
-            <path d="M50,64 Q41,57 36,49" fill="none" stroke="#8d5b32" stroke-width="2" stroke-linecap="round"/>
-            <path d="M50,53 Q57,47 61,41" fill="none" stroke="#8d5b32" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M50,47 Q45,41 42,36" fill="none" stroke="#8d5b32" stroke-width="1.5" stroke-linecap="round"/>
-            
-            <!-- Leaves along branches -->
-            <use href="#leaf" transform="translate(50,39) rotate(5)" />
-            <use href="#leaf-sm" transform="translate(49,43) rotate(-35)" />
-            <use href="#leaf-sm" transform="translate(51,43) rotate(40)" />
-
-            <use href="#leaf" transform="translate(64,59) rotate(65) scale(0.9)" />
-            <use href="#leaf-sm" transform="translate(58,65) rotate(25)" />
-            <use href="#leaf-sm" transform="translate(60,63) rotate(85)" />
-
-            <use href="#leaf" transform="translate(36,49) rotate(-55) scale(0.9)" />
-            <use href="#leaf-sm" transform="translate(42,56) rotate(-20)" />
-            <use href="#leaf-sm" transform="translate(40,54) rotate(-80)" />
-
-            <use href="#leaf" transform="translate(61,41) rotate(50) scale(0.85)" />
-            <use href="#leaf-sm" transform="translate(56,47) rotate(15)" />
-
-            <use href="#leaf" transform="translate(42,36) rotate(-45) scale(0.85)" />
-            ${soilMound}
-        </svg>`;
-
-        // Stage 4: Taller young tree with an airy branching canopy of individual leaves
-        const svg4 = `
-        <svg viewBox="0 0 100 100" class="w-full h-full">
-            ${leafDefs}
-            <!-- Trunk -->
-            <path d="M47,87 Q48.5,60 49.5,24 L51,24 Q51.5,60 53,87 Z" fill="#8d5b32"/>
-            <path d="M49,87 Q49.5,60 50,24 L51,24 Q51.5,60 52,87 Z" fill="#a06b3b"/>
-            
-            <!-- Main & Secondary Branches -->
-            <g fill="none" stroke="#8d5b32" stroke-linecap="round">
-                <path d="M50,68 Q63,59 73,49" stroke-width="2.6"/>
-                <path d="M62,59 Q68,58 75,56" stroke-width="1.6"/>
-                <path d="M58,62 Q61,53 64,46" stroke-width="1.5"/>
-
-                <path d="M50,61 Q36,51 27,40" stroke-width="2.6"/>
-                <path d="M38,51 Q31,50 25,48" stroke-width="1.6"/>
-                <path d="M42,54 Q39,44 37,37" stroke-width="1.5"/>
-
-                <path d="M50,48 Q61,38 68,28" stroke-width="2.2"/>
-                <path d="M59,39 Q65,37 70,35" stroke-width="1.4"/>
-
-                <path d="M50,42 Q39,32 33,22" stroke-width="2"/>
-                <path d="M42,34 Q36,31 31,29" stroke-width="1.4"/>
-
-                <path d="M50,30 Q55,22 58,16" stroke-width="1.6"/>
-                <path d="M50,28 Q45,20 43,15" stroke-width="1.6"/>
-            </g>
-
-            <!-- Abundant Individual Leaves -->
-            <use href="#leaf-sm" transform="translate(50,21) rotate(0)" />
-            <use href="#leaf-sm" transform="translate(58,16) rotate(35)" />
-            <use href="#leaf-sm" transform="translate(54,22) rotate(-15)" />
-            <use href="#leaf-sm" transform="translate(43,15) rotate(-35)" />
-            <use href="#leaf-sm" transform="translate(46,21) rotate(20)" />
-
-            <use href="#leaf-sm" transform="translate(33,22) rotate(-45)" />
-            <use href="#leaf-sm" transform="translate(37,27) rotate(-10)" />
-            <use href="#leaf-sm" transform="translate(31,29) rotate(-75)" />
-            <use href="#leaf-sm" transform="translate(44,35) rotate(-25)" />
-
-            <use href="#leaf-sm" transform="translate(68,28) rotate(45)" />
-            <use href="#leaf-sm" transform="translate(63,33) rotate(10)" />
-            <use href="#leaf-sm" transform="translate(70,35) rotate(75)" />
-            <use href="#leaf-sm" transform="translate(56,41) rotate(25)" />
-
-            <use href="#leaf-sm" transform="translate(27,40) rotate(-55)" />
-            <use href="#leaf-sm" transform="translate(32,45) rotate(-20)" />
-            <use href="#leaf-sm" transform="translate(25,48) rotate(-80)" />
-            <use href="#leaf-sm" transform="translate(37,37) rotate(-15)" />
-            <use href="#leaf-sm" transform="translate(40,46) rotate(25)" />
-            <use href="#leaf-sm" transform="translate(45,56) rotate(-35)" />
-
-            <use href="#leaf-sm" transform="translate(73,49) rotate(55)" />
-            <use href="#leaf-sm" transform="translate(67,54) rotate(20)" />
-            <use href="#leaf-sm" transform="translate(75,56) rotate(85)" />
-            <use href="#leaf-sm" transform="translate(64,46) rotate(15)" />
-            <use href="#leaf-sm" transform="translate(60,54) rotate(-20)" />
-            <use href="#leaf-sm" transform="translate(55,63) rotate(40)" />
-            ${soilMound}
-        </svg>`;
-
         // Stage 5: Full Mature Tree with lush layered green canopy, visible inner branches, and grassy base
         const svg5 = `
         <svg viewBox="0 0 100 100" class="w-full h-full">
@@ -696,10 +528,70 @@ const titles = [
   {title:'Ocean Defender',level:15},{title:'Forest Guardian',level:20},{title:'Planet Protector',level:30},
   {title:'Climate Champion',level:45},{title:'Earth Legend',level:60}
 ];
+// Pip at each stage. `next` ends the line "15 more points and ..."
 const stages = [
-  {at:0,name:'Watering seeds',svg:svg1},{at:25,name:'Tiny sprout',svg:svg2},
-  {at:50,name:'Young sapling',svg:svg3},{at:75,name:'Growing tree',svg:svg4},{at:100,name:'Full tree',svg:svg5}
+  {at:0,name:'Little seed',next:"my leaves come out"},{at:25,name:'Tiny sprout',next:"I'm a sapling"},
+  {at:50,name:'Young sapling',next:"I get a leafy crown"},{at:75,name:'Growing tree',next:"I'm a full tree"},{at:100,name:'Full tree'}
 ];
+/* ---------- Pip ---------- */
+// EcoSphere's character: a golden seed that grows into the tree you're growing. The two leaves on top work like ears, so they show the mood first.
+// Each mood is [eyes, mouth, arms, how far the leaves hang in degrees, extras].
+const moods = {
+  hello:['open','smile','wave',0], hope:['open','smile','down',4], happy:['joy','smile','down',-4], proud:['joy','grin','hips',-10],
+  cheer:['joy','grin','up',-16], party:['joy','grin','up',-20], wink:['wink','smile','hips',0], oops:['wide','o','face',18],
+  worried:['wide','wobble','face',42,'sweat'], sad:['sad','frown','down',62,'tear'], asleep:['shut','snore','down',74,'zzz']
+};
+const crowns = { // light, middle and dark leaves, then blossoms
+  oak:['#8bc34a','#5cab45','#2f7d36'], spruce:['#4f9a72','#2f7a57','#1d5a40'], birch:['#b5d957','#8cc03f','#5f9130'], jungle:['#6cc24a','#38a03c','#1c7030'],
+  acacia:['#a9bf4a','#839c33','#5d7424'], dark_oak:['#5c9a45','#3a7534','#234f27'], sakura:['#ffc4d8','#f796b8','#d0668f'], mangrove:['#6fbf73','#3f9560','#24694a'],
+  pale_oak:['#dfe6dc','#b5c2b6','#869789'], azalea:['#8bc34a','#5cab45','#2f7d36','#f06fae'], mega_spruce:['#3f8f79','#22695a','#124a40'], ancient_oak:['#ffdf70','#f0b429','#b97a12']
+};
+const leaf = 'M0,0C-15,-5 -24,-20 -17,-36C-3,-31 4,-15 0,0Z', vein = 'M-1,-3C-6,-12 -11,-20 -14,-28';
+function pip(mood = 'hope', stage = 1, kind = 'oak') {
+  const [eyes, mouth, arms, hang, more] = moods[mood], ink = '#0f3d2a', limb = '#eba51c';
+  const [hi, mid, low, dots] = crowns[stage > 2 ? kind : 'oak'];
+  const line = (d, w = 5, c = ink) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // Leaves, from the front pair at the top down the stem
+  const pair = (x, y, s, h = hang) => [[1, hi], [-1, mid]].map(([side, c]) => `<g transform="translate(${x} ${y}) scale(${side * s} ${s})"><g transform="rotate(${-24 - h})"><path d="${leaf}" fill="${c}"/><path d="${vein}" fill="none" stroke="${low}" stroke-width="2.5" stroke-linecap="round"/></g></g>`).join('');
+  const puff = list => list.map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+  const sink = hang > 30 ? 6 : 0; // a crown sags a little when the leaves hang
+  const top = [
+    () => line('M100,92Q99,84 100,78', 6, low) + pair(100, 80, .68),
+    () => line('M100,92Q98,78 100,66', 6, low) + pair(100, 68, 1.12),
+    () => line('M100,92Q97,64 100,42', 6, low) + pair(99, 70, .8, hang * .6) + pair(100, 44, 1.05),
+    () => `<g transform="translate(0 ${sink})">${puff([[68, 72, 22, low], [132, 72, 22, low], [100, 58, 32, mid], [76, 62, 20, mid], [126, 62, 19, mid], [92, 50, 18, hi]])}</g>` + pair(100, 34 + sink, .8),
+    () => `<g transform="translate(0 ${sink})">${puff([[46, 78, 24, low], [154, 78, 24, low], [60, 52, 30, mid], [140, 52, 30, mid], [100, 40, 36, mid], [100, 70, 34, mid], [78, 38, 22, hi], [122, 32, 14, hi], [52, 48, 13, hi]])}${(dots ? [[62, 66], [92, 26], [128, 48], [146, 70], [40, 74], [108, 58], [76, 46]] : []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6.5" fill="${dots}"/><circle cx="${x}" cy="${y}" r="2.4" fill="#ffe28a"/>`).join('')}</g>` + pair(100, 14 + sink, .72)
+  ][stage]();
+  const eye = (x, side) => ({
+    open:`<ellipse cx="${x}" cy="138" rx="9.5" ry="12.5" fill="${ink}"/><circle cx="${x + 3}" cy="133" r="4" fill="#fff"/><circle cx="${x - 3}" cy="143" r="2" fill="#fff"/>`,
+    joy:line(`M${x - 10},142Q${x},126 ${x + 10},142`, 6),
+    wink:side > 0 ? line(`M${x - 10},139Q${x},132 ${x + 10},139`, 6) : `<ellipse cx="${x}" cy="138" rx="9.5" ry="12.5" fill="${ink}"/><circle cx="${x + 3}" cy="133" r="4" fill="#fff"/>`,
+    wide:`<circle cx="${x}" cy="137" r="15.5" fill="#fff"/><circle cx="${x - side}" cy="137" r="6" fill="${ink}"/>` + line(`M${x - side * 9},115Q${x},113 ${x + side * 11},120`, 5),
+    sad:`<ellipse cx="${x}" cy="141" rx="9.5" ry="11" fill="${ink}"/><circle cx="${x + 3}" cy="137" r="4.5" fill="#fff"/><circle cx="${x - 3}" cy="146" r="2.5" fill="#fff"/>` + line(`M${x - side * 9},121Q${x},122 ${x + side * 11},129`, 5),
+    shut:line(`M${x - 10},138Q${x},147 ${x + 10},138`, 5)
+  })[eyes];
+  const lips = {
+    smile:line('M90,156Q100,167 110,156'), grin:`<path d="M84,153Q100,157 116,153Q115,175 100,175Q85,175 84,153Z" fill="#7a2a1e"/><path d="M90,168Q100,161 110,168Q106,175 100,175Q94,175 90,168Z" fill="#ff8f7a"/>`,
+    o:`<ellipse cx="100" cy="164" rx="6.5" ry="8" fill="#7a2a1e"/>`, wobble:line('M85,165Q90,158 95,164T105,164T115,163'), frown:line('M90,167Q100,157 110,167'), snore:`<ellipse cx="100" cy="161" rx="5" ry="6" fill="#7a2a1e"/>`
+  }[mouth];
+  const arm = {
+    down:['M50,158Q36,166 36,180', 'M150,158Q164,166 164,180'], up:['M50,150Q30,138 24,114', 'M150,150Q170,138 176,114'], wave:['M50,158Q36,166 36,180', 'M150,150Q172,140 174,114'],
+    hips:['M50,152Q28,158 34,170Q40,178 52,174', 'M150,152Q172,158 166,170Q160,178 148,174'], face:['M46,172Q36,164 56,158', 'M154,172Q164,164 144,158']
+  }[arms];
+  const extras = {
+    sweat:'<path class="drip" d="M154,106q9,12 0,16q-9,-4 0,-16z" fill="#5bb8ee"/><path class="drip b" d="M45,112q7,10 0,13q-7,-3 0,-13z" fill="#5bb8ee"/>',
+    tear:'<path class="drip" d="M129,152q8,12 0,16q-8,-4 0,-16z" fill="#5bb8ee"/>',
+    zzz:`<g class="zzz" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M150,92h12l-12,14h12" stroke-width="5"/><path d="M170,62h16l-16,19h16" stroke-width="6"/></g>`
+  }[more] || '';
+  const hug = arms === 'face';
+  return `<svg class="pip" data-mood="${mood}" viewBox="${PIP_BOX}" aria-hidden="true"><ellipse cx="100" cy="200" rx="52" ry="6" fill="#10281d" opacity=".18"/><g class="hop"><g fill="#5e3413"><ellipse cx="80" cy="197" rx="14" ry="7.5"/><ellipse cx="120" cy="197" rx="14" ry="7.5"/></g><g class="breath">`
+    + (hug ? '' : line(arm[0], 14, limb) + `<g class="hand">${line(arm[1], 14, limb)}</g>`)
+    + `<path d="M100,72C112,86 156,104 156,146C156,178 134,194 100,194C66,194 44,178 44,146C44,104 88,86 100,72Z" fill="#ffc93c"/><path d="M100,72C112,86 156,104 156,146C156,178 134,194 100,194C92,194 85,193 79,191C118,186 138,164 134,132C131,106 108,92 100,72Z" fill="${limb}" opacity=".45"/>`
+    + `<path d="M44,150C44,178 66,195 100,195C134,195 156,178 156,150Q152,166 142,172Q134,164 128,177Q119,186 112,180Q106,174 100,183Q94,190 87,181Q80,174 72,179Q64,180 60,170Q48,166 44,150Z" fill="#8a4b1f"/><path d="M50,170C60,187 78,195 100,195C122,195 140,187 150,170C140,182 122,188 100,188C78,188 60,182 50,170Z" fill="#5e3413"/>`
+    + `<g fill="#ff9166" opacity=".8"><ellipse cx="61" cy="155" rx="9" ry="6"/><ellipse cx="139" cy="155" rx="9" ry="6"/></g><g transform="translate(0 -4)"><g class="eyes">${eye(79, -1)}${eye(121, 1)}</g><g transform="translate(0 -3)">${lips}</g></g>`
+    + (hug ? line(arm[0], 14, limb) + line(arm[1], 14, limb) : '') + `<g class="top">${top}</g></g></g>${extras}</svg>`;
+}
+const PIP_BOX = '0 -24 200 232', FACE_BOX = '36 66 128 128'; // all of Pip, or just the face for small spots
 // Where the impact numbers come from:
 // Recycled: 1.16 lbs per person per day (EPA Facts and Figures, 2018 data)
 // Walked or biked: about 400 g CO₂ per mile (EPA, typical passenger vehicle)
@@ -1190,7 +1082,7 @@ function write() {
   if (!warned) toast("This browser isn't saving. Download a backup from your profile before you leave.");
   canSave = false; warned = true;
 }
-let preview = false, lbMode = 'people', shopTab = 'trees', shownStage = -1;
+let preview = false, lbMode = 'people', shopTab = 'trees';
 let party = null; // {tree, level, timer} while a finished tree is on show; the saved state has already moved on
 const pickChallenge = () => challenges[dayNum() % challenges.length];
 let challenge = pickChallenge(), quiz = dailyQuiz();
@@ -1240,6 +1132,21 @@ function boom() {
     }
     if (age < 2400) requestAnimationFrame(step); else c.remove();
   });
+}
+// A big moment: Pip leaps across the screen with a few words. The message at the bottom has the details, so screen readers skip this. A tap ends it.
+const yays = [];
+let endYay = null;
+function celebrate(words, stage = 1, kind = 'oak') { yays.push([words, stage, kind]); if (!endYay) nextYay(); }
+function nextYay() {
+  if (!yays.length) return;
+  const [words, stage, kind] = yays.shift(), box = document.createElement('div');
+  box.className = 'yay'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = `<div>${pip('party', stage, kind)}<b></b></div>`;
+  box.querySelector('b').textContent = words;
+  layer().append(box); boom();
+  const done = () => { endYay(); nextYay(); }, timer = setTimeout(done, 2600);
+  endYay = () => { endYay = null; clearTimeout(timer); removeEventListener('pointerdown', done, true); box.remove(); };
+  addEventListener('pointerdown', done, true);
 }
 // Redraws a list without losing the keyboard's place in it
 function redraw(box, html) {
@@ -1307,7 +1214,7 @@ function countDay(t, paid = false) {
   if (S.streak % 7 || paid) return 0;
   S.coins += 5;
   const n = S.streak;
-  setTimeout(() => { if (S.streak < n) return; toast(`${n}-day streak: +50 pts and 5 coins`, true); boom(); }, 800);
+  setTimeout(() => { if (S.streak < n) return; toast(`${n}-day streak: +50 pts and 5 coins`, true); celebrate(`${n}-day streak!`); }, 800);
   return 50;
 }
 function gain(pts, label, before = null, day = dayStr()) {
@@ -1345,7 +1252,7 @@ function checkGoal() {
   const g = goalNow();
   if (!g || S.goal.paid || g.done < g.n) return;
   S.goal.paid = true; S.coins += 5; S.stats.goals++;
-  toast(`Goal reached: ${g.name.toLowerCase()} on ${g.n} days (+5 coins)`, true); boom();
+  toast(`Goal reached: ${g.name.toLowerCase()} on ${g.n} days (+5 coins)`, true); celebrate('Goal reached!');
 }
 function renderGoal() {
   const g = goalNow(), b = $('goalBtn');
@@ -1375,8 +1282,9 @@ function takeBack() {
   if (!undo) return;
   const {before} = undo;
   if (party) { clearTimeout(party.timer); party = null; }
+  yays.length = 0; endYay?.();
   Object.assign(S, clean(JSON.parse(before)), {listed:S.listed}); // an entry that was just posted still has to come down
-  save(); render(); $('toasts').replaceChildren(); toast('Taken back');
+  save(); render(); $('toasts').replaceChildren(); toast('Taken back'); react('oops', 'Oops! Taken back, no harm done.');
 }
 addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === 'z' && undo && layer() === document.body) { e.preventDefault(); takeBack(); } });
 // The new level is saved right away. The finished tree just stays on screen for a moment.
@@ -1388,16 +1296,16 @@ function levelUp() {
     if (t) S.title = t.title;
     if (b) S.biome = b;
     toast(`Your ${trees[tree].name.toLowerCase()} tree is fully grown: +${nOf('coin', rate)}`, true, {label:'See forest', run:() => { location.hash = 'forest'; }});
-    boom();
+    if (S.points < 100) celebrate(`Full ${trees[tree].name.toLowerCase()} tree!`, 4, tree); // once, even if several finish together
     if (party) clearTimeout(party.timer);
     party = {tree, level, timer:setTimeout(() => {
       party = null; render();
       if (!t) return;
-      $('mArt').innerHTML = trees[tree].svg;
+      $('mArt').innerHTML = pip('party', 4, tree);
       $('mT').textContent = `New title: ${t.title}`;
       $('mSub').textContent = `Unlocked at level ${t.level}.` + (b ? ` The ${biomes[b].name.toLowerCase()} biome is open too.` : '') + ' It is now on your profile.';
       // Waits its turn if a game, the shop or anything else is open
-      (function show() { if (document.querySelector('dialog[open]')) return setTimeout(show, 800); open('dMile'); boom(); })();
+      (function show() { if (endYay || document.querySelector('dialog[open]')) return setTimeout(show, 800); open('dMile'); boom(); })();
     }, 2600)};
   }
 }
@@ -1433,7 +1341,7 @@ function newDay() {
   if (calPick === shownDay) calPick = dayStr();
   mendStreak(); shownDay = dayStr(); challenge = pickChallenge(); quiz = dailyQuiz(); picks = quiz.map(() => null); weekPick = byWeek ? 7 : 6; late = false; render();
 }
-setInterval(newDay, 30000);
+setInterval(() => { newDay(); renderPip(); }, 30000); // Pip gets worried in the evening
 // A Home Screen app can stay open for days, so coming back on a new day reloads it, which also picks up new versions
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || shownDay === dayStr() || document.querySelector('dialog[open]')) return;
@@ -1454,12 +1362,6 @@ function render() {
   const points = party ? 100 : S.points, kind = party ? party.tree : S.activeTree;
   let i = 0; for (let k = stages.length - 1; k >= 0; k--) if (points >= stages[k].at) { i = k; break; }
   const st = stages[i], tr = trees[kind];
-  const svg = i === 4 ? tr.svg : st.svg;
-  if (shownStage !== i + kind) {
-    $('tree').innerHTML = svg;
-    if (shownStage !== -1 && !reduced) { $('tree').classList.remove('grow'); void $('tree').offsetWidth; $('tree').classList.add('grow'); }
-    shownStage = i + kind;
-  }
   $('stageName').textContent = i === 4 ? `Full ${tr.name.toLowerCase()} tree` : st.name;
   $('stageMeta').textContent = `Level ${party ? party.level : S.level} · ${party ? 'grew' : 'growing'} a${/^[aeiou]/i.test(tr.name) ? 'n' : ''} ${tr.name.toLowerCase()} tree`;
   [...$('xp').children].forEach((s, k) => { s.firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (points - k * 10) / 10))})`; });
@@ -1471,14 +1373,7 @@ function render() {
   $('stageHint').hidden = !isNew;
   if (isNew) { $('stageName').textContent = 'Grow a forest with real eco habits'; $('stageMeta').textContent = ''; }
   $('stageMeta').hidden = isNew; document.querySelector('.garden').classList.toggle('new-here', isNew); $('chBtn').classList.toggle('go', !isNew);
-  // coming back after a break
-  const away = S.lastAction && !party ? dayNum() - dayNum(dayOf(S.lastAction)) : 0, who = S.name === base.name ? '' : `, ${S.name}`;
-  const note = $('backNote'), was = !note.hidden;
-  if (was) note.style.minHeight = note.offsetHeight + 'px'; // so the habits don't jump under a finger
-  note.textContent = resting() ? `You missed yesterday, and that's okay. Log a habit today to keep your ${S.streak}-day streak.`
-    : away > 2 ? `Welcome back${who}. Your forest is just as you left it. One habit starts a new streak${S.stats.best > 1 ? `, and your best is ${S.stats.best} days` : ''}.`
-    : was ? `Good to have you back. Your streak is at ${nOf('day', streakNow())}.` : '';
-  note.hidden = !note.textContent;
+  renderPip();
   // challenge
   const done = S.challengeDate === dayStr();
   $('chIcon').innerHTML = ic(challenge.icon); $('chTitle').textContent = challenge.title; $('chDesc').textContent = challenge.desc;
@@ -1500,7 +1395,7 @@ function render() {
   const again = quizPool.filter(x => S.cards[x.id] && due(x)).length;
   $('pracBtn').textContent = again ? `Practice (${again} due)` : 'Practice';
   // the rest
-  $('fTree').innerHTML = svg; $('fPts').textContent = `${points} / 100 pts`; $('fBar').style.transform = `scaleX(${points / 100})`;
+  $('fPts').textContent = `${points} / 100 pts`; $('fBar').style.transform = `scaleX(${points / 100})`;
   renderHabits(); renderGoal(); renderEco(); renderProj(); renderWeek(); renderCal(); renderBadges();
   document.querySelectorAll('[data-game]').forEach(b => { const p = b.querySelector('.pay'); p.dataset.full ||= p.textContent; const on = paidLeft(b.dataset.game); p.textContent = on ? p.dataset.full : 'Practice only'; p.classList.toggle('plain', !on);
     const s = b.querySelector('small'); s.dataset.full ||= s.textContent; s.textContent = s.dataset.full + (topText(b.dataset.game) ? `. Best: ${topText(b.dataset.game)}` : ''); });
@@ -1509,6 +1404,48 @@ function render() {
   $('unsaved').hidden = canSave;
   if ($('dShop').open) renderShop();
 }
+
+// What Pip feels and says right now. A tap brings a short reaction (`act`), then this is worked out again from the day.
+// Missing a day makes Pip sad or sleepy, but the words never blame: the users are kids.
+let act = null, acts = 0, pipSig = '', pipStage = -1;
+function pipNow() {
+  if (party) return ['party', `I made it! I'm a full ${trees[party.tree].name.toLowerCase()} tree.`];
+  if (act) return [act.mood, act.say];
+  if (!S.lifetime) return ['hello', "Hi, I'm Pip! Log eco habits and I'll grow into a full tree. It takes 100 points."];
+  const t = dayStr(), n = streakNow(), who = S.name === base.name ? '' : `, ${S.name}`;
+  if (S.lastAction >= t) {
+    const k = sum(S.log[t]?.h || {}), next = stages.findIndex(x => x.at > S.points);
+    return [k > 2 ? 'proud' : 'happy', `${k > 2 ? `${k} habits today! ` : ''}${nOf('more point', stages[next].at - S.points)} and ${stages[next - 1].next}.`];
+  }
+  if (!S.lastAction) return ['hope', "Pick a habit you did today, and we'll start a streak."];
+  if (resting(t)) return ['worried', `You missed yesterday, and that's okay. Log a habit today to keep your ${n}-day streak.`];
+  if (n) return new Date().getHours() >= 18 && n > 1 ? ['worried', `Our ${n}-day streak ends at midnight. One small habit saves it!`] : ['hope', `Ready for day ${n + 1}? One habit is all it takes.`];
+  if (dayNum() - dayNum(dayOf(S.lastAction)) > 2) return ['asleep', `Welcome back${who}! I dozed off, but your forest is safe. One habit wakes me up.`];
+  return ['sad', `I missed you yesterday${who}. One habit and we start again.`];
+}
+function renderPip() {
+  const [mood, say] = pipNow(), kind = party ? party.tree : S.activeTree, points = party ? 100 : S.points, stage = stages.filter(x => points >= x.at).length - 1;
+  const sig = [mood, stage, kind, act ? act.id : ''].join();
+  if (sig !== pipSig) {
+    pipSig = sig;
+    $('tree').innerHTML = pip(mood, stage, kind);
+    $('fTree').innerHTML = pip(mood, 1).replace(PIP_BOX, FACE_BOX);
+    document.querySelector('.garden').dataset.mood = mood;
+    if (pipStage > -1 && stage !== pipStage && !reduced) { $('tree').classList.remove('grow'); void $('tree').offsetWidth; $('tree').classList.add('grow'); }
+    pipStage = stage;
+  }
+  $('pipSays').textContent = say;
+}
+function react(mood, say) {
+  if (act) clearTimeout(act.timer);
+  act = {mood, say, id:++acts, timer:setTimeout(() => { act = null; renderPip(); }, 3400)};
+  renderPip();
+}
+const thanks = {
+  water:['Ahh, water! My favorite kind of saving.', 'Every drop counts. I would know.'], power:['Lights out, leaves up!', 'Less power used. I like that.'],
+  reuse:['Used again instead of thrown away. Nice!', "That's one less thing to throw away."], waste:['Cleaner ground for my roots. Thank you!', 'Less trash around me. I can stretch!'],
+  grow:['Yum! Good for the soil and good for me.', "Something's growing here, and it's us."], move:['Fresh air! I can feel it already.', 'You get to move! I only have roots.']
+};
 
 // Sets each habit's color
 const kinds = {recycle:'waste', 'trash-2':'waste', newspaper:'waste', bike:'move', droplet:'water', 'shower-head':'water', 'shopping-bag':'reuse', 'glass-water':'reuse', package:'reuse', shirt:'reuse',
@@ -1639,10 +1576,11 @@ $('habits').addEventListener('click', e => {
 });
 function logHabit([n, p, id], day) {
   const done = S.log[day]?.h[id] || 0, late = day !== dayStr();
-  if (done >= DAILY_LIMIT) { toast(`${n} counts ${DAILY_LIMIT} times a day.${late ? '' : ' Come back tomorrow.'}`); return false; }
-  const before = JSON.stringify(S);
+  if (done >= DAILY_LIMIT) { react('wink', "That one's done for the day. Got another?"); toast(`${n} counts ${DAILY_LIMIT} times a day.${late ? '' : ' Come back tomorrow.'}`); return false; }
+  const before = JSON.stringify(S), mood = pipNow()[0], kind = kinds[id] || S.own.find(o => o.id === id).kind;
   today(day).h[id] = done + 1; S.stats.habits[id] = (S.stats.habits[id] || 0) + 1;
   checkGoal(); if (!late) { checkEco(id); visit(); } gain(p, late ? `${n} yesterday` : n, before, day);
+  react('cheer', late ? 'Yesterday counts too. Good thing you remembered!' : mood === 'asleep' ? "I'm awake! So good to have you back." : mood === 'sad' ? "There you are! Let's grow." : thanks[kind][done % 2]);
   if (!canPersist) { canPersist = true; navigator.storage?.persist?.().catch(() => {}); }
   return true;
 }
@@ -1734,7 +1672,7 @@ $('pjDone').onclick = () => {
   if (!n.trim()) return $('pjNote').focus();
   setProj({d:dayStr()});
   if (today().x.length < 4) today().x.push('home project');
-  reward(PROJ_PTS, PROJ_COINS, `${x.name} finished`); toast(`${x.name} finished: +${PROJ_COINS} coins`, true); boom(); openProj(projAt);
+  reward(PROJ_PTS, PROJ_COINS, `${x.name} finished`); toast(`${x.name} finished: +${PROJ_COINS} coins`, true); celebrate('Project finished!'); openProj(projAt);
 };
 
 /* ---------- habit finder ---------- */
@@ -1803,10 +1741,10 @@ addEventListener('hashchange', showPage);
 // Opens by itself on the first visit, until it's finished or skipped. "Replay tutorial" on the Progress page opens it again.
 const TOUR_KEY = 'ecosphere.tour';
 const tour = [
-  {at:'#tree,.soil', short:'.soil', title:'Welcome, this is your tree', text:"Every eco habit you log gives it points. At 100 points it's fully grown.", art:() => svg1},
-  {at:'#habits>:nth-child(-n+2)', title:'Log what you really did', text:'Tap a habit each time you do it, up to 3 times a day. Tapped the wrong one? Press Undo.', art:() => svg2},
-  {at:'#nav a[href="#forest"]', title:'Fill your forest', text:'Full trees are planted here and pay coins. Spend them in the shop on new trees and pets.', art:() => svg3},
-  {at:'#nav a[href="#games"],#nav a[href="#progress"]', title:'Play and see your progress', text:'Games give extra points. Progress shows your week and badges, and has a button to replay this tutorial.', art:() => trees.oak.svg}
+  {at:'#tree,.soil', short:'.soil', title:"Hi, I'm Pip!", text:'Every eco habit you log gives me points. At 100 points I\'m a full tree.', art:() => pip('hello', 1)},
+  {at:'#habits>:nth-child(-n+2)', title:'Log what you really did', text:'Tap a habit each time you do it, up to 3 times a day. Tapped the wrong one? Press Undo.', art:() => pip('cheer', 2)},
+  {at:'#nav a[href="#forest"]', title:'Fill your forest', text:'Full trees are planted here and pay coins. Spend them in the shop on new trees and pets.', art:() => pip('proud', 4)},
+  {at:'#nav a[href="#games"],#nav a[href="#progress"]', title:'Play and see your progress', text:'Games give extra points. Progress shows your week and badges, and has a button to replay this tutorial.', art:() => pip('wink', 3)}
 ];
 let tourStep = 0;
 // The smallest box around everything a step points at. Short screens have no room for the tree and the card, so there only the soil lights up.
@@ -2235,6 +2173,7 @@ function renderForest() {
   box.setAttribute('aria-label', `${b.name}${S.biome === 'meadow' ? ` in ${seasonNow()}` : ''} with ${nOf('tree', ts.length)} and ${nOf('pet', ps.length)}`);
   const empty = !ts.length && !ps.length;
   $('forestEmpty').hidden = !empty;
+  $('forestPip').hidden = !!(S.trees.length || S.pets.length); if (!$('forestPip').hidden) $('forestPip').innerHTML = pip('hope', 1);
   $('forestEmpty').firstElementChild.textContent = S.nativeOnly && (S.trees.length || S.pets.length)
     ? `Nothing native to the ${b.name.toLowerCase()} yet. Turn off "Native only" to see everything.`
     : 'Reach 100 points to plant your first tree';
@@ -2715,6 +2654,7 @@ $('bkYes').onclick = () => {
 };
 function swapIn(d, says) {
   if (party) { clearTimeout(party.timer); party = null; }
+  yays.length = 0; endYay?.();
   Object.assign(S, d, {age:S.age, share:S.share, listed:S.listed}); mendStreak(); // the age answer and joining the leaderboard are up to this browser, not the backup
   $('dProfile').close(); levelUp(); checkBadges(); save(); render(); toast(says, true);
 }
@@ -2742,9 +2682,9 @@ function renderQuiz() {
   $('quizLock').hidden = !locked;
   if (locked) {
     const won = S.quizScore === 5;
-    $('quizLock').className = 'banner ' + (won ? 'ok' : 'bad');
-    $('quizLock').innerHTML = won ? '<b>5 of 5 on your first try. Coin earned.</b>Come back tomorrow for another.'
-      : `<b>Today's try: ${S.quizScore} of 5</b>You need 5 of 5 for the coin. Correct answers are marked below. Try again tomorrow.`;
+    $('quizLock').className = 'banner pal ' + (won ? 'ok' : 'bad');
+    $('quizLock').innerHTML = `<span class="mini">${pip(won ? 'proud' : S.quizScore > 2 ? 'happy' : 'hope', 1)}</span><div>` + (won ? '<b>5 of 5 on your first try. Coin earned.</b>Come back tomorrow for another.'
+      : `<b>Today's try: ${S.quizScore} of 5</b>You need 5 of 5 for the coin. Correct answers are marked below. Try again tomorrow.`) + '</div>';
   }
   $('quizQs').innerHTML = quiz.map((x, qi) => `<div class="q"><p>${qi + 1}. ${x.q}</p>${x.o.map((o, oi) => {
     let c = '';
@@ -2766,7 +2706,7 @@ $('quizDone').onclick = () => {
   const score = quiz.filter((x, i) => picks[i] === x.a).length;
   S.quizDate = shownDay; S.quizScore = score; S.quizPicks = [...picks]; S.quizSet = quizPool.length;
   quiz.forEach((x, i) => grade(x, picks[i] === x.a));
-  if (score === 5) { S.coins++; S.stats.quiz++; toast('5 of 5. You earned a coin.', true); boom(); }
+  if (score === 5) { S.coins++; S.stats.quiz++; toast('5 of 5. You earned a coin.', true); celebrate('5 out of 5!'); }
   else toast(`${score} of 5. You need all 5 for the coin. Try again tomorrow.`);
   checkBadges(); save(); render(); renderQuiz();
   $('quizLock').scrollIntoView({block:'start', behavior:glide});

@@ -496,7 +496,7 @@ const T = {
     const at = (st) => pg(st, { time: new Date('2026-07-20T12:00:00-04:00'), ctx: { timezoneId: 'America/New_York' } });
     const base = { lifetime: 900, points: 10, level: 9, name: 'Maya', stats: { best: 45 } };
     let p = await at({ ...base, streak: 45, lastAction: '2026-07-18' });
-    ok(/keep your 45-day streak/.test(await p.tx('#backNote')), 'one missed day: the streak can be kept');
+    ok(/keep your 45-day streak/.test(await p.tx('#pipSays')), 'one missed day: the streak can be kept');
     const top = () => p.locator('#habits').evaluate((x) => x.getBoundingClientRect().top + scrollY);
     const y = await top();
     await p.click('[data-h="0"]');
@@ -513,7 +513,7 @@ const T = {
       ok((await p.tx('#streak')) === '0-day streak', why + ' ends the streak');
     }
     p = await at({ ...base, streak: 6, lastAction: '2026-07-06', log: { '2026-07-06': log, '2026-07-01': log } });
-    ok(/Welcome back, Maya.*best is 45 days/.test(await p.tx('#backNote')), 'welcome back after two weeks');
+    ok(/Welcome back, Maya.*wakes me up/.test(await p.tx('#pipSays')), 'welcome back after two weeks');
     await p.click('#spanBtn');
     ok((await p.locator('#week button').count()) === 8 && /60 points from the last 8 weeks, 6 habits/.test(await p.tx('#weekSum')), 'last 8 weeks');
     await p.click('#week [data-d="5"]');
@@ -525,6 +525,65 @@ const T = {
     ok((await p.locator('#week button').count()) === 7, 'and back to 7 days');
     p = await at(base);
     ok(await p.isHidden('#spanBtn'), 'no weeks button without older days');
+  },
+  async pip() {
+    const zone = { timezoneId: 'America/New_York' };
+    const at = async (st, hour = 12, ctx = {}) => {
+      const p = await pg(st, { time: new Date(`2026-07-20T${hour}:00:00-04:00`), ctx: { ...zone, ...ctx } });
+      p.mood = () => p.locator('#tree .pip').getAttribute('data-mood');
+      return p;
+    };
+    const base = { lifetime: 900, points: 60, level: 9, badges: ['first', 'week'], stats: { best: 9 }, trees: ['oak'], streak: 9 };
+    for (const [why, st, hour, mood, says] of [
+      ['a first visit', null, 12, 'hello', /I'm Pip/],
+      ['a new day', { ...base, lastAction: '2026-07-19' }, 12, 'hope', /Ready for day 10/],
+      ['a streak at risk in the evening', { ...base, lastAction: '2026-07-19' }, 19, 'worried', /9-day streak ends at midnight/],
+      ['a forgiven day', { ...base, lastAction: '2026-07-18' }, 12, 'worried', /that's okay/],
+      ['a missed day', { ...base, streak: 3, lastAction: '2026-07-18' }, 12, 'sad', /missed you/],
+      ['a long break', { ...base, lastAction: '2026-07-01' }, 12, 'asleep', /Welcome back/],
+      ['a day with a habit', { ...base, lastAction: '2026-07-20', log: { '2026-07-20': { pts: 10, h: { bike: 1 }, g: {}, x: [] } } }, 19, 'happy', /15 more points/],
+      ['a busy day', { ...base, lastAction: '2026-07-20', log: { '2026-07-20': { pts: 30, h: { bike: 2, recycle: 1 }, g: {}, x: [] } } }, 12, 'proud', /3 habits today/],
+      ['a save without a last day', { lifetime: 50, points: 50 }, 12, 'hope', /start a streak/],
+    ]) {
+      const p = await at(st, hour);
+      ok((await p.mood()) === mood && says.test(await p.tx('#pipSays')), `Pip is ${mood} on ${why}: ` + (await p.tx('#pipSays')));
+      if (mood !== 'asleep') continue;
+      await p.click('[data-h="0"]');
+      ok((await p.mood()) === 'cheer' && /awake/.test(await p.tx('#pipSays')), 'a habit wakes Pip up');
+      await p.clock.runFor(4000);
+      ok((await p.mood()) === 'happy', 'and Pip stays happy after the cheer');
+      await p.click('[data-h="0"]');
+      await p.getByRole('button', { name: 'Undo' }).click();
+      ok((await p.mood()) === 'oops', 'undo surprises Pip');
+      await p.click('[data-h="0"]');
+      await p.click('[data-h="0"]');
+      await p.locator('[data-h="0"]').click({ force: true });
+      ok((await p.mood()) === 'wink', 'a fourth tap gets a wink');
+    }
+    // The evening comes while the page is open
+    let p = await at({ ...base, lastAction: '2026-07-19' }, 17);
+    await p.clock.fastForward('01:01:00');
+    ok((await p.mood()) === 'worried', 'Pip starts to worry at 6 PM');
+    // Celebrations
+    p = await at({ ...base, points: 95, streak: 6, lastAction: '2026-07-19' });
+    await p.click('[data-h="0"]');
+    ok((await p.tx('.yay b')) === 'Full oak tree!' && (await p.mood()) === 'party', 'a full tree gets a big celebration');
+    await p.clock.runFor(2700);
+    ok((await p.tx('.yay b')) === '7-day streak!', 'then the streak gets its own');
+    const life = (await p.S()).lifetime;
+    await p.mouse.click(590, 410);
+    ok((await p.locator('.yay').count()) === 0 && (await p.S()).lifetime === life, 'a tap ends it without logging anything');
+    p = await at({ ...base, points: 95, lastAction: '2026-07-20' });
+    await p.click('[data-h="0"]');
+    await p.getByRole('button', { name: 'Undo' }).click();
+    ok((await p.locator('.yay').count()) === 0, 'undo ends the celebration');
+    // Long names stay on the screen, also without motion
+    for (const width of [320, 390, 768, 1180]) {
+      p = await at({ ...base, points: 95, activeTree: 'sakura', lastAction: '2026-07-20' }, 12, { viewport: { width, height: 740 }, reducedMotion: 'reduce' });
+      await p.click('[data-h="0"]');
+      const r = await p.locator('.yay b').boundingBox();
+      ok(r.x >= 0 && r.x + r.width <= width, `${width}: the longest celebration fits`);
+    }
   },
   async quiz() {
     const p = await pg();
