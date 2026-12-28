@@ -1,7 +1,7 @@
 // Lets EcoSphere open without internet.
 // The page and its scripts always come from the network first, so a new deploy shows up right away. The saved copy steps in when there is no answer.
 // Change CACHE if a file in photo-check/, icons/ or fonts/ ever changes.
-const CACHE = 'ecosphere-3';
+const CACHE = 'ecosphere-4';
 const SHELL = ['./', 'check.js', 'app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'fonts/figtree.woff2', 'fonts/gabarito.woff2'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
