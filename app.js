@@ -1313,9 +1313,9 @@ function reward(pts, coins, label) {
   if (coins) S.coins += coins;
   if (pts > 0) gain(pts, label); else { checkBadges(); save(); render(); }
 }
-// Personal bests: most plugs in Vampire power, fastest time (kept in tenths of a second) in the others
+// Personal bests: most plugs in Vampire power, most right in Footprint face-off, farthest landing on good soil in Seed glide, fastest time (kept in tenths of a second) in the others
 let gameStart = 0;
-const highest = {vampire:' unplugged', face:' of 8'}; // these games keep the highest score, the others the fastest time
+const highest = {vampire:' unplugged', face:' of 8', glide:' m'}; // these games keep the highest score, the others the fastest time
 const topText = g => { const v = S.stats.tops[g]; return !v ? '' : highest[g] ? v + highest[g] : `${(v / 10).toFixed(1)} s`; };
 function record(g, value) {
   const old = S.stats.tops[g], better = value > 0 && (!old || (highest[g] ? value > old : value < old));
@@ -2922,6 +2922,8 @@ $('prClaim').onclick = () => {
 
 /* ---------- arcade ---------- */
 const gameFacts = {
+  glide:`Most dandelion seeds probably land within 2 meters of their flower, but on a warm, dry, windy day some may fly more than a kilometer ${cite('https://www.aip.org/inside-science/how-dandelion-seeds-stay-afloat-for-so-long', 'American Institute of Physics')}.`,
+  bee:`Plants are pollinated best when a pollinator sticks to one kind of flower. Pollen from a different kind doesn't work ${cite('https://blogs.ifas.ufl.edu/entnemdept/2018/04/03/bug-word-day-flower-constancy/', 'University of Florida')}.`,
   face:`Food numbers are world averages ${cite('https://ourworldindata.org/grapher/ghg-per-kg-poore', 'Poore and Nemecek, 2018')}. Travel numbers are UK averages, where cars are smaller than in the U.S. ${cite('https://ourworldindata.org/grapher/carbon-footprint-travel-mode', 'Our World in Data')}.`,
   recycle:`Towns have different recycling rules, so check yours ${cite('https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables', 'EPA')}.`,
   vampire:`Things on standby use about 5–10% of a home's electricity ${cite('https://standby.lbl.gov/node/7', 'Lawrence Berkeley National Laboratory')}.`,
@@ -2930,15 +2932,16 @@ const gameFacts = {
 };
 let tab = 'recycle';
 function showGame(t) {
-  tab = t; stopVamp(); clearTimeout(rrNext); stopSun();
+  tab = t; stopVamp(); clearTimeout(rrNext); stopSun(); stopGlide(); stopBee();
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t);
   $('gameFact').innerHTML = gameFacts[t];
-  ({recycle:startRR, vampire:resetVamp, pipe:startPipe, solar:startSolar, face:startFace})[t]();
+  ({recycle:startRR, vampire:resetVamp, pipe:startPipe, solar:startSolar, face:startFace, glide:resetGlide, bee:startBee})[t]();
+  document.querySelector(`[data-tab=${t}]`).scrollIntoView({block:'nearest', inline:'center'}); // on phones the row of tabs scrolls
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showGame(b.dataset.tab));
 document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => { open('dGames'); showGame(b.dataset.game); });
-$('dGames').addEventListener('close', () => { if ($('dGames').open) return; stopVamp(); clearTimeout(rrNext); stopSun(); });
+$('dGames').addEventListener('close', () => { if ($('dGames').open) return; stopVamp(); clearTimeout(rrNext); stopSun(); stopGlide(); stopBee(); });
 
 // When a round starts or ends, its buttons swap. Keyboard users keep their place.
 const swapFocus = (gone, next) => { const had = $(gone).contains(document.activeElement); return () => { if (had) next().focus({preventScroll:true}); }; };
@@ -3216,6 +3219,256 @@ $('ffNext').onclick = () => {
   $('ffAgain').focus({preventScroll:true});
 };
 $('ffAgain').onclick = startFace;
+
+// Pip's Seed Glide: a tap lifts Pip, and wherever Pip comes down ends the flight. The scene is 400 x 240 units, and 14 units are 1 m.
+const AIR = {pip:90, ground:206, foot:12, metre:14, coinAt:100};
+const lands = {
+  shade:['#4a8f3a', 'Pip landed right under the big tree, where there isn\'t much light left. Fly farther next time.'],
+  road:['#7b8580', 'Pip landed on a road, where roots can\'t get in.'],
+  pond:['#3b9bd9', 'Pip landed in a pond. This seed needs soil.'],
+  rock:['#a39a8b', 'Pip landed on bare rock, where there\'s no soil for roots.'],
+  soil:['#5e3b20', 'Pip landed on good soil and is growing.']
+};
+let sg = {on:false, frame:0};
+const stopGlide = () => { sg.on = false; cancelAnimationFrame(sg.frame); };
+const metres = () => Math.floor(sg.x / AIR.metre);
+const smogArt = '<g fill="#6d6a75"><circle cx="-16" cy="4" r="12"/><circle cx="16" cy="4" r="12"/><circle cx="0" cy="-3" r="15"/><rect x="-26" y="4" width="52" height="12" rx="6"/></g><g fill="#918d99"><circle cx="-14" cy="0" r="7"/><circle cx="1" cy="-7" r="9"/><circle cx="16" cy="1" r="6"/></g>';
+function landArt(kind, w) {
+  const every = (gap, from, draw) => Array.from({length:Math.max(0, Math.ceil((w - from) / gap))}, (_, i) => draw(from + i * gap)).join('');
+  return `<rect width="${w + 1}" height="34" fill="${lands[kind][0]}"/>` + {
+    shade:() => '<path d="M46,0C50,-40 48,-70 44,-100H66C62,-70 62,-40 68,0Z" fill="#6d4526"/><g fill="#2f7d36"><circle cx="10" cy="-122" r="34"/><circle cx="98" cy="-124" r="32"/><circle cx="54" cy="-150" r="42"/></g><g fill="#5cab45"><circle cx="22" cy="-134" r="22"/><circle cx="62" cy="-160" r="26"/><circle cx="92" cy="-134" r="18"/></g>',
+    road:() => every(44, 14, x => `<rect x="${x}" y="14" width="22" height="5" rx="2" fill="#fff4d6"/>`),
+    pond:() => every(52, 12, x => `<path d="M${x},12h18M${x + 20},24h12" stroke="#a9dcf3" stroke-width="3" stroke-linecap="round"/>`),
+    rock:() => every(46, 6, x => `<path d="M${x},1l8,-11 14,-3 12,8 3,6z" fill="#857c6d"/><path d="M${x + 8},-10l14,-3 -6,8z" fill="#bdb5a7"/>`),
+    soil:() => `<rect width="${w}" height="6" fill="#7a4e2b"/>` + every(24, 12, x => `<path d="M${x},2v-9M${x},-5q-8,0 -9,-7q9,0 9,7q0,-8 9,-9q0,9 -9,9" fill="#7cc06a" stroke="#4a8f3a" stroke-width="2" stroke-linejoin="round"/>`)
+  }[kind]();
+}
+const put = (box, html, x, y) => { $(box).insertAdjacentHTML('beforeend', `<g transform="translate(${x} ${y})">${html}</g>`); return $(box).lastElementChild; };
+// One stretch of ground after another: something hard to grow on, then a patch of good soil that gets shorter as the flight goes on
+function nextLand() {
+  const last = sg.land[sg.land.length - 1], from = last ? last.to : -40, k = sg.land.filter(l => l.kind === 'soil').length;
+  const kind = !last ? 'shade' : last.kind !== 'soil' ? 'soil' : shuffle(['road', 'pond', 'rock'].filter(x => x !== sg.bare))[0];
+  if (kind !== 'soil') sg.bare = kind;
+  const w = kind === 'shade' ? 300 : kind === 'soil' ? Math.max(100, 160 - k * 10) : 260 + Math.floor(Math.random() * 120);
+  const el = put('sgLand', landArt(kind, w), from, AIR.ground);
+  el.dataset.land = kind; sg.land.push({kind, from, to:from + w, el});
+}
+// Smog comes one cloud at a time, later sometimes two with a gap. It stays high over good soil, so there's always a way down.
+function nextSmog() {
+  const x = sg.smogAt, soil = sg.land.some(l => l.kind === 'soil' && x > l.from - 70 && x < l.to + 40), high = 45 + Math.random() * 15;
+  const ys = !soil && x > 60 * AIR.metre && Math.random() < .35 ? [high, high + 110] : [45 + Math.random() * (soil ? 45 : 115)];
+  for (const y of ys) { const el = put('sgSmog', smogArt, x, y); el.dataset.smog = Math.round(y); sg.smog.push({x, y, el}); }
+  sg.smogAt += Math.max(150, 210 - x / 60) + Math.random() * 40;
+}
+function pipFace(mood, stage = 0) {
+  if (sg.face === mood + stage) return;
+  sg.face = mood + stage;
+  $('sgPip').innerHTML = pip(mood, stage).replace('<svg', '<svg x="-22" y="-36" width="44" height="51"');
+}
+function drawGlide() {
+  $('sgWorld').setAttribute('transform', `translate(${-sg.x.toFixed(1)} 0)`);
+  $('sgHills').setAttribute('transform', `translate(${-(sg.x * .2 % 400).toFixed(1)} 0)`);
+  $('sgFly').setAttribute('transform', `translate(${AIR.pip} ${sg.y.toFixed(1)}) rotate(${sg.on ? Math.max(-14, Math.min(14, sg.v / 9)).toFixed(1) : 0})`);
+  $('sgFly').style.opacity = sg.safe > 0 ? .55 : 1;
+  [...$('sgFluff').children].forEach((f, i) => { f.style.display = i < sg.fluff && !sg.landed ? '' : 'none'; });
+  $('sgDist').textContent = `${metres()} m`; $('sgLeft').textContent = sg.fluff;
+}
+function resetGlide() {
+  stopGlide();
+  sg = {on:false, frame:0, x:0, y:100, v:0, fluff:3, safe:0, smog:[], land:[], smogAt:520, bare:'', face:'', last:0, landed:false, told:false, endAt:0};
+  $('sgLand').innerHTML = $('sgSmog').innerHTML = '';
+  while (sg.land.length < 3) nextLand();
+  nextSmog(); pipFace('hello'); drawGlide();
+  $('sgGo').textContent = 'Take off';
+  $('sgMsg').textContent = 'Tap to float up. Dodge the smog, then land on brown soil with green sprouts.';
+}
+function flap() {
+  if (!sg.on || !sg.fluff) return;
+  sg.v = -115; pipFace('happy');
+}
+function takeOff() {
+  if (sg.on || performance.now() - sg.endAt < 700) return; // a late tap from the last flight doesn't start a new one
+  resetGlide(); sg.on = true; sg.last = performance.now(); $('sgGo').textContent = 'Float up'; flap();
+  sg.frame = requestAnimationFrame(fly);
+}
+function fly(now) {
+  if (!sg.on) return;
+  const dt = Math.min(.04, Math.max(0, now - sg.last) / 1000); sg.last = now;
+  sg.x += Math.min(150, 70 + sg.x / 60) * dt;
+  sg.v = Math.min(sg.fluff ? 90 : 170, sg.v + 260 * dt);
+  sg.y = Math.max(44, sg.y + sg.v * dt);
+  sg.safe = Math.max(0, sg.safe - dt);
+  const at = sg.x + AIR.pip;
+  while (sg.land[sg.land.length - 1].to < sg.x + 700) nextLand(); // the ground is always laid before the smog above it
+  while (sg.smogAt < sg.x + 460) nextSmog();
+  if (sg.smog[0].x < sg.x - 60) sg.smog.shift().el.remove();
+  if (sg.land[0].to < sg.x - 60) sg.land.shift().el.remove();
+  const hit = sg.fluff && !sg.safe && sg.smog.find(s => ((s.x - at) / 34) ** 2 + ((s.y - sg.y) / 25) ** 2 < 1);
+  if (hit) {
+    sg.fluff--; sg.safe = 1.4; pipFace('oops'); play('wrong');
+    $('sgMsg').textContent = sg.fluff ? `Smog! ${nOf('puff', sg.fluff)} of fluff left.` : 'No fluff left, so Pip is coming down.';
+  }
+  if (!sg.told && metres() >= AIR.coinAt) { sg.told = true; $('sgMsg').textContent = '100 m! Good soil pays a coin now. Land, or fly on for a new best.'; }
+  if (sg.y < AIR.ground - AIR.foot) { drawGlide(); sg.frame = requestAnimationFrame(fly); return; }
+  sg.y = AIR.ground - AIR.foot;
+  land(sg.land.find(l => at < l.to).kind);
+}
+function land(kind) {
+  const soil = kind === 'soil', m = metres(), pts = Math.min(10, Math.floor(m / 10)) + (soil ? 10 : 0);
+  stopGlide(); sg.landed = true; sg.safe = 0; sg.endAt = performance.now();
+  pipFace(soil ? 'party' : 'worried', soil ? 2 : 0); drawGlide(); if (soil) play('right');
+  $('sgGo').textContent = 'Fly again';
+  $('sgMsg').textContent = `${m} m. ${lands[kind][1]} ` + (soil ? record('glide', m) : '') + gameOver('glide', pts, soil && m >= AIR.coinAt ? 1 : 0, "Pip's Seed Glide");
+}
+// Taps count when the finger goes down. The button's click only starts a flight, or lifts Pip for a screen reader.
+$('sgPlay').addEventListener('pointerdown', e => { if (e.target.closest('#sgSky,#sgGo')) flap(); });
+$('sgGo').onclick = e => { if (!sg.on) takeOff(); else if (!e.detail) flap(); };
+$('sgSky').onclick = () => { if (!sg.landed) takeOff(); };
+for (const type of ['keydown', 'keyup']) $('sgGo').addEventListener(type, e => {
+  if (![' ', 'Enter', 'ArrowUp'].includes(e.key) || !sg.on && !sg.keys) return;
+  e.preventDefault(); sg.keys = type === 'keydown';
+  if (sg.keys && !e.repeat) flap();
+});
+
+// Pollinator path: draw the bee's route on a 5 x 5 patch, through every flower of one kind. A square costs 1 energy, a different flower 2.
+const blooms = {
+  sunflower:`<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#ffc93c" stroke="#d99a00">${[0, 45, 90, 135].map(a => `<ellipse cx="20" cy="20" rx="17" ry="5" transform="rotate(${a} 20 20)"/>`).join('')}</g><circle cx="20" cy="20" r="8" fill="#5e3413"/></svg>`,
+  clover:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20,24V36" stroke="#1f6b2f" stroke-width="3"/><g fill="#1f6b2f"><circle cx="12" cy="31" r="6"/><circle cx="28" cy="31" r="6"/><circle cx="20" cy="35" r="5"/></g><circle cx="20" cy="15" r="12" fill="#e0608a"/><path d="M12,14l3,5M17,7l1,6M23,7l-1,6M28,14l-3,5M20,17v6" stroke="#ffd3e0" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  lavender:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20,39V18M20,36q-8,-1 -9,-9M20,36q8,-1 9,-9" stroke="#1f6b2f" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#5b3aa8"><circle cx="20" cy="4" r="3.500"/><circle cx="15" cy="10" r="4.500"/><circle cx="25" cy="10" r="4.500"/><circle cx="14" cy="17" r="4.500"/><circle cx="26" cy="17" r="4.500"/><circle cx="15" cy="24" r="4"/><circle cx="25" cy="24" r="4"/></g><g fill="#c9b6f2"><circle cx="20" cy="9" r="3"/><circle cx="20" cy="16" r="3"/><circle cx="20" cy="23" r="3"/></g></svg>'
+};
+const hiveArt = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8,36Q4,30 8,26Q5,20 11,16Q11,8 20,5Q29,8 29,16Q35,20 32,26Q36,30 32,36Z" fill="#eba51c"/><path d="M8,26H32M11,16H29" stroke="#a86a0c" stroke-width="2.500"/><path d="M15,36v-5a5,5 0 0 1 10,0v5z" fill="#4a2a18"/></svg>';
+const beeArt = '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#fff" stroke="#8fa3ac" stroke-width="1.500"><ellipse cx="15" cy="11" rx="6" ry="9" transform="rotate(-20 15 11)"/><ellipse cx="25" cy="11" rx="6" ry="9" transform="rotate(20 25 11)"/></g><ellipse cx="20" cy="24" rx="14" ry="10" fill="#ffc93c" stroke="#3d2a00" stroke-width="2"/><path d="M15,15.500v17M22,14.500v19" stroke="#3d2a00" stroke-width="4"/><circle cx="29" cy="22" r="2" fill="#3d2a00"/></svg>';
+const patches = [{n:3, other:4, least:6, spare:2}, {n:4, other:5, least:8, spare:1}, {n:5, other:6, least:10, spare:0}];
+const near = c => [c > 4 ? c - 5 : -1, c < 20 ? c + 5 : -1, c % 5 ? c - 1 : -1, c % 5 < 4 ? c + 1 : -1].filter(x => x >= 0);
+const apart = (a, b) => Math.abs(a % 5 - b % 5) + Math.abs(Math.floor(a / 5) - Math.floor(b / 5));
+// The cheapest route from the hive through every wanted flower without crossing itself: tries a limit, then a higher one
+function bestRoute(cells, want, hive) {
+  const cost = c => cells[c] && cells[c] !== want ? 2 : 1, all = cells.flatMap((x, c) => x === want ? [c] : []);
+  const walk = (path, left, energy) => {
+    if (!left.length) return path;
+    const c = path[path.length - 1];
+    if (energy < Math.max(left.length, ...left.map(x => apart(c, x)))) return null;
+    for (const x of near(c)) {
+      if (path.includes(x) || cost(x) > energy) continue;
+      const found = walk([...path, x], left.filter(y => y !== x), energy - cost(x)); if (found) return found;
+    }
+    return null;
+  };
+  for (let energy = all.length; energy < 17; energy++) { const path = walk([hive], all, energy); if (path) return {path, energy}; }
+  return null;
+}
+let bee = {kinds:[], k:0, cells:[], want:'', hive:0, path:[], full:0, best:[], solved:0, moved:false, state:'draw', drag:null, timer:null}; // state: draw, fly, done
+const stopBee = () => { clearTimeout(bee.timer); bee.drag = null; };
+const beeCost = c => bee.cells[c] && bee.cells[c] !== bee.want ? 2 : 1;
+const energyLeft = () => bee.full - sum(bee.path.slice(1).map(beeCost));
+const toVisit = () => bee.cells.filter((x, c) => x === bee.want && !bee.path.includes(c)).length;
+function startBee() {
+  stopBee();
+  const refocus = swapFocus('poEnd', () => $('poGrid').children[bee.hive]);
+  bee = {...bee, kinds:shuffle(Object.keys(blooms)), k:-1, solved:0, moved:false};
+  $('poEnd').hidden = true; $('poGrid').hidden = $('poRow').hidden = $('poHow').hidden = $('poBar').hidden = false;
+  nextPatch(); refocus();
+}
+function nextPatch() {
+  const {n, other, least, spare} = patches[++bee.k], want = bee.kinds[bee.k], rest = bee.kinds.filter(x => x !== want);
+  let cells, hive, best;
+  do {
+    const at = shuffle([...Array(25).keys()]);
+    hive = at.findIndex(c => c % 5 === 0 || c > 19); hive = at.splice(hive, 1)[0]; // on the left or bottom edge
+    cells = Array(25).fill('');
+    at.slice(0, n + other).forEach((c, i) => { cells[c] = i < n ? want : rest[i % 2]; });
+    best = bestRoute(cells, want, hive);
+  } while (!best || best.energy < least);
+  bee = {...bee, cells, want, hive, path:[hive], best:best.path, full:best.energy + spare, state:'draw', drag:null};
+  $('poGrid').querySelectorAll('button').forEach((b, c) => { b.innerHTML = c === hive ? hiveArt : blooms[cells[c]] || ''; });
+  $('poNext').textContent = 'Show a route'; $('poNext').classList.remove('go');
+  $('poMsg').textContent = `This bee carries ${want} pollen. Draw a route from the hive to all ${n} ${want}s.`;
+  drawBee();
+}
+function drawBee(at = bee.path.length - 1) {
+  const head = bee.path[at], left = energyLeft(), xy = c => `${c % 5 + .5},${Math.floor(c / 5) + .5}`;
+  $('poNum').textContent = `Patch ${bee.k + 1} of 3`; $('poLeft').textContent = `Energy ${left} of ${bee.full}`;
+  $('poBar').innerHTML = Array.from({length:bee.full}, (_, i) => `<i${i < left ? ' class="on"' : ''}></i>`).join('');
+  $('poLine').setAttribute('points', bee.path.map(xy).join(' '));
+  $('poBee').style.transform = `translate(${head % 5 * 100}%,${Math.floor(head / 5) * 100}%)`;
+  $('poGrid').querySelectorAll('button').forEach((b, c) => {
+    const i = bee.path.indexOf(c), on = i >= 0;
+    b.className = 'plot' + (c === bee.hive ? ' hive' : '') + (on && bee.cells[c] === bee.want && (bee.state === 'draw' || i <= at) ? ' got' : '');
+    b.tabIndex = c === bee.path[bee.path.length - 1] ? 0 : -1;
+    b.setAttribute('aria-label', `${c === bee.hive ? 'Hive' : bee.cells[c] || 'Grass'}, row ${Math.floor(c / 5) + 1} column ${c % 5 + 1}${on ? ', on the route' : ''}${c === head ? `, bee is here, ${left} energy left` : ''}`);
+  });
+}
+// Moves the end of the route to a square next to it. A square that's already on the route takes the bee back there. False when it can't go on.
+function stepTo(c) {
+  const i = bee.path.indexOf(c), left = toVisit();
+  if (bee.state !== 'draw') return false;
+  if (i >= 0) { bee.path.length = i + 1; drawBee(); $('poMsg').textContent = `${nOf(bee.want, toVisit())} to go.`; return true; }
+  if (!near(bee.path[bee.path.length - 1]).includes(c)) return false;
+  if (beeCost(c) > energyLeft()) { $('poMsg').textContent = 'Not enough energy for that. Go back a few squares and try another way.'; return false; }
+  if (!bee.moved) { bee.moved = true; gameStart = performance.now(); }
+  bee.path.push(c); drawBee();
+  if (!toVisit()) { bee.solved++; flyRoute(true); }
+  else if (bee.cells[c] === bee.want) $('poMsg').textContent = `${nOf(bee.want, left - 1)} to go.`;
+  return true;
+}
+// Across first, then down, so a quick swipe or a tap farther away still gives a route of whole squares
+function reach(c) {
+  const i = bee.path.indexOf(c);
+  if (i >= 0) return stepTo(c);
+  for (let k = 0; k < 8; k++) {
+    const h = bee.path[bee.path.length - 1]; if (h === c) return;
+    const side = c % 5 - h % 5;
+    if (!stepTo(side ? h + Math.sign(side) : h + 5 * Math.sign(c - h))) return;
+  }
+}
+// The bee flies the finished route, and the flowers it reaches light up
+function flyRoute(own) {
+  bee.state = 'fly'; bee.drag = null;
+  const had = $('poGrid').contains(document.activeElement), last = bee.path.length - 1;
+  let at = reduced ? last : 0;
+  (function hop() {
+    drawBee(at);
+    if (at++ < last) { bee.timer = setTimeout(hop, 130); return; }
+    bee.state = 'done'; drawBee(); if (own) play('right');
+    $('poMsg').textContent = own ? `All ${patches[bee.k].n} ${bee.want}s got pollen, so they can make seeds.` : 'This is a route that works. A patch only pays when you find the route yourself.';
+    $('poNext').textContent = bee.k < 2 ? 'Next patch' : 'Finish'; $('poNext').classList.add('go');
+    if (had) $('poNext').focus({preventScroll:true});
+  })();
+}
+$('poNext').onclick = () => {
+  if (bee.state === 'fly') return;
+  if (bee.state === 'draw') { bee.path = [...bee.best]; return flyRoute(false); }
+  if (bee.k < 2) { nextPatch(); return $('poGrid').children[bee.hive].focus({preventScroll:true}); }
+  const all = bee.solved === 3;
+  $('poGrid').hidden = $('poRow').hidden = $('poHow').hidden = $('poBar').hidden = true; $('poEnd').hidden = false;
+  $('poEndT').textContent = all ? 'Busy bee' : 'Round done';
+  $('poEndD').textContent = `You found ${bee.solved} of 3 routes. ` + (all ? record('bee', took()) : 'Find all 3 to set a time. ') + gameOver('bee', bee.solved * 6, all ? 1 : 0, 'Pollinator Path');
+  $('poAgain').focus({preventScroll:true});
+};
+$('poAgain').onclick = startBee;
+$('poGrid').insertAdjacentHTML('afterbegin', Array.from({length:25}, (_, c) => `<button type="button" class="plot" data-plot="${c}"></button>`).join(''));
+$('poBee').innerHTML = beeArt;
+const plotAt = (x, y) => { const r = $('poGrid').getBoundingClientRect(), at = (v, from, size) => Math.max(0, Math.min(4, Math.floor((v - from) / size * 5))); return at(y, r.top, r.height) * 5 + at(x, r.left, r.width); };
+$('poGrid').addEventListener('pointerdown', e => {
+  if (bee.state !== 'draw' || !e.isPrimary) return;
+  $('poGrid').setPointerCapture(e.pointerId);
+  bee.drag = [e.clientX, e.clientY]; reach(plotAt(e.clientX, e.clientY));
+});
+$('poGrid').addEventListener('pointermove', e => {
+  if (!bee.drag || !e.isPrimary) return;
+  const [x, y] = bee.drag, n = Math.ceil(Math.hypot(e.clientX - x, e.clientY - y) / 8);
+  bee.drag = [e.clientX, e.clientY];
+  for (let i = 1; i <= n && bee.drag; i++) { const c = plotAt(x + (e.clientX - x) * i / n, y + (e.clientY - y) * i / n); if (c !== bee.path[bee.path.length - 1]) reach(c); }
+});
+for (const type of ['pointerup', 'pointercancel']) $('poGrid').addEventListener(type, () => { bee.drag = null; });
+$('poGrid').addEventListener('click', e => { const b = e.target.closest('[data-plot]'); if (b && !e.detail && bee.state === 'draw') reach(+b.dataset.plot); });
+$('poGrid').addEventListener('keydown', e => {
+  const by = {ArrowUp:-5, ArrowDown:5, ArrowLeft:-1, ArrowRight:1}[e.key], h = bee.path[bee.path.length - 1];
+  if (!by || e.metaKey || e.ctrlKey || e.altKey) return;
+  e.preventDefault();
+  if (near(h).includes(h + by)) stepTo(h + by);
+  if (bee.state === 'draw') $('poGrid').children[bee.path[bee.path.length - 1]].focus({preventScroll:true});
+});
 
 addEventListener('storage', e => { if (e.key === KEY && behind()) location.reload(); });
 for (const back of ['visibilitychange', 'pageshow']) addEventListener(back, () => { if (!document.hidden && behind()) location.reload(); });

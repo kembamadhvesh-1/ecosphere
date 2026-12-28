@@ -19,7 +19,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - 12 rotating daily photo challenges, checked on the device by an image model (the photo is never uploaded)
 - 35 eco facts with sources and a daily quiz: 5 of 45 questions, no repeats within 9 days
 - Quiz practice with spaced repetition: missed questions come back sooner, and one counts as learned once it's been right on two different days
-- 5 mini-games: Recycle rush (32 items, 4 bins), Vampire power, Leaky pipes, Solar align, Footprint face-off. The first 3 rounds of each pay every day.
+- 7 mini-games: Pip's Seed Glide (dodge smog, land on good soil), Pollinator Path (draw a bee's route), Recycle rush (32 items, 4 bins), Vampire power, Leaky pipes, Solar align, Footprint face-off. The first 3 rounds of each pay every day.
 - 16 eco days (World Water Day, Earth Day, Arbor Day and more) on the calendar, with 3 extra coins for a matching habit
 - 6 home projects, such as a leak hunt and an energy check: 5 steps each, a note on what you found, 30 points and 10 coins
 - Habit finder: 7 questions that pick 3 habits with the most room to change
@@ -54,7 +54,7 @@ These are the things only a real iPad can show:
 1. Open the site in Safari, log a habit, then use **Share > Add to Home Screen**. The Home Screen app starts with its own empty forest, so move progress over with a backup.
 2. Open **Add photo proof**. It should offer the camera and the photo library.
 3. Turn on Airplane Mode and open the app again. It should still load.
-4. Play Solar align and Vampire power with your fingers, and turn the iPad during a round.
+4. Play Pip's Seed Glide, Pollinator Path, Solar align and Vampire power with your fingers, and turn the iPad during a round.
 5. Open **Shower timer**, set 3 minutes and let it run out. You should hear both chimes, and the screen should stay on.
 6. On the Forest page, **Save picture** should open the share sheet. On Progress, **Daily reminder > Apple or Outlook** should offer to add an event.
 7. Try dark mode, and **Print report** on the Progress page.

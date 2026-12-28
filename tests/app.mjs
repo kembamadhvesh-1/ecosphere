@@ -1362,6 +1362,166 @@ const T = {
     const s = await p.S();
     ok(s.stats.tops.face === 7 && s.stats.games.face === 1 && s.points === 14, 'saved');
   },
+  async glide() {
+    const p = await pg();
+    await p.click('[data-game="glide"]');
+    const top = () => p.evaluate(() => document.querySelector('#sgSky').getBoundingClientRect().top);
+    await p.waitForTimeout(400); // the window has slid in
+    const at = await top();
+    // Without a tap Pip comes down under the tree. That's too short a flight to use up a paid round.
+    await p.click('#sgGo');
+    await p.locator('#sgGo', { hasText: 'Fly again' }).waitFor();
+    ok(/under the big tree.*No points this time/.test(await p.tx('#sgMsg')), 'no taps: ' + (await p.tx('#sgMsg')));
+    await p.waitForTimeout(750);
+    // Taps the sky like a player: around the smog, and down on good soil once it's far enough
+    const flyTo = (goal, smash) =>
+      p.evaluate(
+        ([goal, smash]) =>
+          new Promise((done) => {
+            const g = (e) => e.getAttribute('transform').match(/-?[\d.]+/g).map(Number),
+              $ = (s) => document.querySelector(s);
+            let tapped = 0,
+              least = 3;
+            const t = setInterval(() => {
+              if ($('#sgGo').textContent === 'Fly again') {
+                clearInterval(t);
+                return done([$('#sgMsg').textContent, least]);
+              }
+              least = Math.min(least, +$('#sgLeft').textContent);
+              const x = -g($('#sgWorld'))[0],
+                y = g($('#sgFly'))[1];
+              const smog = [...document.querySelectorAll('[data-smog]')].map(g).filter((s) => s[0] > x + 50 && s[0] < x + 230).sort((a, b) => a[0] - b[0]);
+              const soil = [...document.querySelectorAll('[data-land=soil]')].map((e) => [g(e)[0], +e.firstElementChild.getAttribute('width')]).find((s) => s[0] + s[1] > x + 90);
+              let want = 110;
+              if (smog.length) {
+                const same = smog.filter((s) => s[0] === smog[0][0]),
+                  s = smog[0][1];
+                want = smash ? s : same.length > 1 ? (s + same[1][1]) / 2 : s > 105 ? s - 52 : s + 52;
+              }
+              const ahead = ((194 - y) / 80) * (70 + x / 60);
+              if (!smash && x / 14 >= goal && soil && soil[0] - x - 90 < ahead - 15 && soil[0] + soil[1] - x - 90 > ahead + 15) want = 400;
+              if (y > want + 6 && performance.now() - tapped > 220) {
+                tapped = performance.now();
+                $('#sgSky').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+              }
+            }, 16);
+          }),
+        [goal, smash],
+      );
+    await p.click('#sgGo');
+    ok((await top()) === at, 'the scene stays put when a flight starts');
+    let [end, least] = await flyTo(100, false);
+    const far = parseInt(end);
+    ok(far >= 100 && end.includes(`good soil and is growing. New best: ${far} m. +20 pts and 1 coin. 2 paid rounds left`), `${end} (fluff ${least})`);
+    await p.click('#sgGo', { delay: 0 });
+    ok((await p.tx('#sgGo')) === 'Fly again', "a late tap doesn't start a new flight");
+    await p.waitForTimeout(750);
+    await p.click('#sgGo');
+    [end, least] = await flyTo(0, true);
+    ok(least === 0 && !/coin/.test(end.replace('paid', '')) === !/good soil/.test(end), `flying into smog: ${end}`);
+    await p.waitForTimeout(750);
+    await p.click('#sgGo');
+    await p.click('[data-tab="recycle"]');
+    const s = await p.S();
+    await p.waitForTimeout(2500);
+    ok((await p.S()).lifetime === s.lifetime, 'leaving a flight ends it');
+    ok(s.stats.tops.glide >= far && s.stats.games.glide >= 1, 'saved');
+    await p.keyboard.press('Escape');
+    ok(/Best: \d+ m/.test(await p.tx('[data-game="glide"]')), 'best on the card');
+  },
+  async bee() {
+    const p = await pg();
+    await p.click('[data-game="bee"]');
+    const label = (c) => p.locator(`[data-plot="${c}"]`).getAttribute('aria-label');
+    // Works out a route on its own from what the squares say, by trying every way that fits the energy
+    const route = () =>
+      p.evaluate(() => {
+        const say = [...document.querySelectorAll('[data-plot]')].map((b) => b.ariaLabel.split(',')[0]),
+          want = document.querySelector('#poMsg').textContent.match(/carries (\w+)/)[1],
+          full = +document.querySelector('#poLeft').textContent.split(' ').pop();
+        const cost = (c) => (['Grass', 'Hive', want].includes(say[c]) ? 1 : 2);
+        let least = 99,
+          best = null;
+        const walk = (path, left, used) => {
+          const c = path[path.length - 1];
+          if (!left && used < least) [least, best] = [used, [...path]];
+          if (!left || used + left >= Math.min(least, full + 1)) return;
+          for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+            const x = (c % 5) + dx,
+              y = Math.floor(c / 5) + dy,
+              n = y * 5 + x;
+            if (x < 0 || x > 4 || y < 0 || y > 4 || path.includes(n)) continue;
+            walk([...path, n], left - (say[n] === want), used + cost(n));
+          }
+        };
+        walk([say.indexOf('Hive')], say.filter((s) => s === want).length, 0);
+        return { path: best, least, full, want, count: say.filter((s) => s === want).length };
+      });
+    const mid = async (c) => {
+      const r = await p.locator('#poGrid').boundingBox();
+      return [r.x + (((c % 5) + 0.5) * r.width) / 5, r.y + ((Math.floor(c / 5) + 0.5) * r.height) / 5];
+    };
+    const drag = async (path) => {
+      await p.mouse.move(...(await mid(path[0])));
+      await p.mouse.down();
+      for (const c of path.slice(1)) await p.mouse.move(...(await mid(c)), { steps: 2 });
+      await p.mouse.up();
+    };
+    const done = (word) => p.locator('#poNext', { hasText: word }).waitFor();
+    await p.waitForTimeout(400); // the window has slid in
+    const box = JSON.stringify(await p.locator('#poGrid').boundingBox());
+    for (let k = 0; k < 3; k++) {
+      const r = await route();
+      ok(r.path && r.count === 3 + k && r.full - r.least === 2 - k, `patch ${k + 1}: ${r.count} ${r.want}s, shortest ${r.least}, energy ${r.full}`);
+      if (k === 0) {
+        await drag(r.path.slice(0, 3));
+        ok(/^Energy [\d]+ of/.test(await p.tx('#poLeft')) && !(await p.tx('#poLeft')).startsWith(`Energy ${r.full} `), 'drawing uses energy: ' + (await p.tx('#poLeft')));
+        await p.locator(`[data-plot="${r.path[0]}"]`).click();
+        ok((await p.tx('#poLeft')) === `Energy ${r.full} of ${r.full}`, 'the hive starts over');
+      }
+      if (k === 1) {
+        // Back and forth along the bottom until the energy is gone
+        await p.locator(`[data-plot="${r.path[0]}"]`).focus();
+        const h = r.path[0];
+        for (let i = 0; i < 30 && !/Not enough/.test(await p.tx('#poMsg')); i++) {
+          const n = await p.evaluate(() => {
+            const all = [...document.querySelectorAll('[data-plot]')], c = all.findIndex((b) => b.tabIndex === 0), want = document.querySelector('.got')?.ariaLabel;
+            const free = [['ArrowUp', -5], ['ArrowRight', 1], ['ArrowDown', 5], ['ArrowLeft', -1]].find(([, d]) => all[c + d] && !(d === 1 && c % 5 === 4) && !(d === -1 && c % 5 === 0) && !/on the route/.test(all[c + d].ariaLabel));
+            return free?.[0];
+          });
+          if (!n) break;
+          await p.keyboard.press(n);
+        }
+        ok(JSON.stringify(await p.locator('#poGrid').boundingBox()) === box, "the patch doesn't move when the message changes: " + (await p.tx('#poMsg')));
+        if ((await p.tx('#poNext')) === 'Show a route') {
+          await p.locator(`[data-plot="${h}"]`).click();
+          await drag(r.path);
+        }
+      } else await drag(r.path);
+      await done(k < 2 ? 'Next patch' : 'Finish');
+      ok(/can make seeds/.test(await p.tx('#poMsg')), await p.tx('#poMsg'));
+      await p.click('#poNext');
+    }
+    ok(/You found 3 of 3 routes\. New best: [\d.]+ s\. \+18 pts and 1 coin/.test(await p.tx('#poEnd')), await p.tx('#poEnd'));
+    // Shown routes don't pay, and arrow keys can do everything
+    await p.keyboard.press('Enter');
+    ok(/Hive.*bee is here/.test(await p.evaluate(() => document.activeElement.ariaLabel)), 'a new round puts the keyboard on the hive');
+    await p.click('#poNext');
+    await done('Next patch');
+    ok(/only pays when you find/.test(await p.tx('#poMsg')), 'a shown route says so');
+    await p.click('#poNext');
+    const r = await route();
+    for (let i = 1; i < r.path.length; i++) await p.keyboard.press({ '-5': 'ArrowUp', 5: 'ArrowDown', '-1': 'ArrowLeft', 1: 'ArrowRight' }[r.path[i] - r.path[i - 1]]);
+    await done('Next patch');
+    ok((await p.evaluate(() => document.activeElement.id)) === 'poNext', 'then on to the button');
+    await p.keyboard.press('Enter');
+    await p.click('#poNext');
+    await done('Finish');
+    await p.click('#poNext');
+    ok(/You found 1 of 3 routes\. Find all 3 to set a time\. \+6 pts\. 1 paid round left/.test(await p.tx('#poEnd')), await p.tx('#poEnd'));
+    const s = await p.S();
+    ok(s.lifetime === 24 && s.coins === 1 && s.stats.tops.bee > 0 && s.log[day()].g.bee === 2, 'saved');
+  },
   async recycle() {
     const items = eval(fs.readFileSync(code, 'utf8').match(/const sortItems = (\[[\s\S]*?\n\]);/)[1]);
     ok(items.every((x) => x[3]) && items.filter((x) => x[4]).length >= 4, 'every item says why');
@@ -2296,6 +2456,8 @@ const T = {
           '#quizBtn',
           '#pracBtn',
           '#chBtn',
+          '[data-game=glide]',
+          '[data-game=bee]',
           '[data-game=recycle]',
           '[data-game=vampire]',
           '[data-game=pipe]',
