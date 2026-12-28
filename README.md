@@ -9,7 +9,7 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - 15 habits to log (each counts up to 3 times a day, with undo), a 5-stage growing tree, levels, coins and daily streaks (from 7 days on, one missed day a week is forgiven). A line above the habits says what's next, such as the streak bonus or an eco day tomorrow
 - Up to 4 habits of your own (5 points each), favorites that come first (later on, the app offers to pick the ones you log most), and **Log yesterday** for a day you forgot, which also repairs the streak
 - A weekly goal: one habit on 2 to 7 days, for 5 coins
-- A points chart for the last 7 days or 8 weeks, 24 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
+- A points chart for the last 7 days or 8 weeks, 26 badges, a personal pledge, and an estimate of the water, CO₂ and plastic your habits saved
 - A short summary of what the log shows, such as what went up and which weekday is busiest
 - A calendar of the past 400 days with a note for each day, which also goes on the weekly report
 - A daily reminder through Google, Apple or Outlook Calendar
@@ -25,8 +25,9 @@ A habit tracker for students. Logging eco-friendly actions grows a tree, earns c
 - A shower timer that chimes with a minute left and can log the habit when you beat your goal
 - Sounds, off until they're turned on in the profile
 - Shop with 12 trees, 8 pets and 8 extras for looks (pond, bench, wind turbine and more), 4 biomes and profile titles
-- 6 wild animals that move in as the forest gets bigger and more mixed
-- A field guide to all 26 trees, pets and wild animals: each one found opens a real fact with its source
+- A food web: 16 animals across the 4 biomes that come for what was planted (oaks for a blue jay, spruces for a crossbill). One visits on each day with a habit, and after 3 to 5 visits it stays. Hunters come last, once their prey lives there
+- 6 more wild animals that move in as the forest gets bigger and more mixed
+- A field guide to all 42 trees, pets and wild animals: each one found opens a real fact with its source
 - Personal bests in every game, and a sourced fact for each
 - A weekly report to print or save as a PDF, and a page for teachers (**About and for teachers** in the footer)
 - A class code with a week's totals, which a student can send to a teacher, and a class board (under **About and for teachers**) that adds the codes up. No accounts, and the board stays in the teacher's browser. Codes catch typos but not made-up numbers.

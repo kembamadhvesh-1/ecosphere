@@ -1198,10 +1198,10 @@ const T = {
       guide = eval('(' + src.match(/const guide = (\{[\s\S]*?\n\});/)[1] + ')');
     const p = await pg({ lifetime: 400, level: 4, coins: 60, trees: ['oak', 'birch'], pets: ['bee'], badges: ['first'] });
     await p.go('forest');
-    ok((await p.tx('#guideBtn')) === 'Field guide 4/26', 'two trees, a bee and the butterfly: ' + (await p.tx('#guideBtn')));
+    ok((await p.tx('#guideBtn')) === 'Field guide 4/42', 'two trees, a bee and the butterfly: ' + (await p.tx('#guideBtn')));
     await p.click('#guideBtn');
     const ids = await p.locator('#gdList [data-sp]').evaluateAll((l) => l.map((b) => b.dataset.sp));
-    ok(ids.length === 26 && ids.every((id) => guide[id]) && Object.keys(guide).length === 26, 'every species has an entry');
+    ok(ids.length === 42 && ids.every((id) => guide[id]) && Object.keys(guide).length === 42, 'every species has an entry');
     ok(Object.values(guide).every(([f, u, n]) => f.endsWith('.') && u.startsWith('https://') && n), 'every entry has a source');
     for (const id of ids) {
       await p.click(`#gdList [data-sp="${id}"]`);
@@ -1210,11 +1210,10 @@ const T = {
       if (found !== t.includes(guide[id][0].slice(0, -1)) || found === /Not in your forest yet/.test(t)) ok(false, id + ': ' + t);
       await p.click('#gdBack');
     }
-    ok((await p.evaluate(() => document.activeElement.dataset.sp)) === ids[25], 'going back keeps your place');
+    ok((await p.evaluate(() => document.activeElement.dataset.sp)) === ids[41], 'going back keeps your place');
     await p.keyboard.press('Escape');
-    await p.click('#wildRow [data-sp=owl]');
-    ok(/Owl\s+Not in your forest yet\. Moves in at 20 trees\. You have 2\./.test(await p.tx('#gdOne')), 'an animal still to come says how to get it');
-    await p.keyboard.press('Escape');
+    await p.click('#webMap [data-web=owl]');
+    ok(/Owl\s+Moves in at 20 trees\. You have 2\./.test(await p.tx('#webOne')), 'an animal still to come says how to get it');
     await p.click('#forestPets [data-sp=bee]');
     ok(/4,000 native kinds/.test(await p.tx('#gdOne')), 'tapping a pet in the forest opens its page');
     await p.keyboard.press('Escape');
@@ -1222,7 +1221,7 @@ const T = {
     await p.click('[data-shop=trees]');
     await p.click('[data-buy=spruce]');
     await p.keyboard.press('Escape');
-    ok((await p.tx('#guideBtn')) === 'Field guide 5/26', 'planting a new kind adds it');
+    ok((await p.tx('#guideBtn')) === 'Field guide 5/42', 'planting a new kind adds it');
   },
   // Questions come back after 1, 3, 7... days, misses right away
   async practice() {
@@ -1536,7 +1535,7 @@ const T = {
       activeTree: 'azalea',
       badges: ['first'],
     });
-    ok((await p.tx('#wildLine')).startsWith('Wildlife here: butterfly. A robin moves in'), await p.tx('#wildLine'));
+    ok((await p.tx('#webSum')) === '1 of 10 animals live in the meadow', await p.tx('#webSum'));
     await p.locator('[data-h="0"]').click();
     ok(
       (await p.locator('.toast').allInnerTexts()).some((x) => x.includes('wild robin moved in')),
@@ -1545,6 +1544,127 @@ const T = {
     ok((await p.locator('#forestWild > div').count()) === 2, '2 animals shown');
     await p.keyboard.press('Control+z');
     ok((await p.S()).trees.length === 5 && (await p.locator('#forestWild > div').count()) === 1, 'Ctrl+Z undoes it, robin leaves');
+  },
+  async foodweb() {
+    const at = (d, y = 2026) => ({ time: new Date(y, 6, d, 16) }),
+      st = { lifetime: 900, level: 3, points: 10, coins: 0, trees: ['oak', 'oak', 'oak', 'birch', 'birch'], badges: ['first'], lastAction: '2026-07-09', streak: 2, log: { '2026-07-08': { pts: 10, h: { recycle: 1 } }, '2026-07-09': { pts: 10, h: { recycle: 1 } } } },
+      news = (p) => p.tx('#webNews'),
+      toasts = async (p) => (await p.waitForTimeout(650), (await p.locator('.toast').allInnerTexts()).join(' | '));
+    let p = await pg(st, at(10)),
+      s;
+    await p.go('forest');
+    ok((await news(p)) === 'Log a habit today and a luna moth comes to visit.', await news(p));
+    ok((await p.getAttribute('[data-web=moth]', 'aria-pressed')) === 'true' && /2 birches, for leaves for its caterpillars/.test(await p.tx('#webOne')), 'starts on the next visitor');
+    await p.go('today');
+    await p.click('[data-h="0"]');
+    s = await p.S();
+    ok(s.web.moth === 1 && s.guest.id === 'moth' && /A luna moth visited your forest/.test(await toasts(p)), 'the first habit of the day brings a visitor');
+    await p.keyboard.press('Control+z');
+    s = await p.S();
+    ok(!s.web.moth && s.guest === null, 'undo sends it away');
+    await p.click('[data-h="0"]');
+    await p.click('[data-h="1"]');
+    await p.click('[data-h="2"]');
+    s = await p.S();
+    ok(s.web.moth === 1 && Object.keys(s.web).length === 1, 'one visit a day');
+    await p.click('.toast button:has-text("See it")').catch(() => {});
+    await p.go('forest');
+    ok((await p.locator('#forestGuests .guest').getAttribute('title')) === 'Luna moth, visiting today' && (await news(p)) === 'A luna moth visited today. 2 more visits and it stays.', await news(p));
+    ok((await p.tx('#guideBtn')) === 'Field guide 4/42', 'a visit opens its field guide page');
+    for (const d of [11, 12]) {
+      await p.clock.setSystemTime(new Date(2026, 6, d, 16));
+      await p.reload();
+      if (d === 12) ok(await p.locator('#forestGuests > div').count() === 0, 'a visitor leaves overnight');
+      await p.go('today');
+      if (d === 11) {
+        await p.click('#lateBtn');
+        await p.click('[data-h="3"]');
+        await p.click('#lateBtn');
+        ok((await p.S()).web.moth === 1, "yesterday's log brings nobody");
+      }
+      await p.click('[data-h="0"]');
+    }
+    s = await p.S();
+    ok(s.web.moth === 3 && /The luna moth moved in: \+5 coins/.test(await toasts(p)) && s.badges.includes('host'), 'moves in on the third visit');
+    ok(s.coins === 5 + 5 * (s.badges.length - 1), 'coins ' + s.coins + ' ' + s.badges);
+    await p.go('forest');
+    ok((await p.tx('#webSum')) === '2 of 10 animals live in the meadow' && /It lives here now[\s\S]*Chesapeake Bay Program/.test(await p.tx('#webOne').then(async (x) => (/Luna moth/.test(x) ? x : (await p.click('[data-web=moth]'), p.tx('#webOne'))))), 'lives here, with its fact and source');
+    await p.clock.setSystemTime(new Date(2026, 6, 13, 16));
+    await p.reload();
+    ok((await p.locator('#forestGuests [data-sp=moth]').count()) === 1 && (await news(p)) === 'Log a habit today and a blue jay comes to visit.', 'stays, and the next one is on its way');
+
+    // Hunters wait for their prey, and biomes for their level
+    const hunt = { ...st, trees: Array(16).fill('oak').concat('spruce', 'spruce', 'spruce', 'spruce'), web: { jay: 3 } };
+    p = await pg(hunt, at(10));
+    await p.go('forest');
+    ok(/a red-tailed hawk comes/.test(await news(p)), 'the hawk comes once the rabbit lives here: ' + (await news(p)));
+    p = await pg({ ...hunt, trees: Array(9).fill('oak') }, at(10));
+    await p.go('forest');
+    await p.click('[data-web=hawk]');
+    ok(/Nobody new/.test(await news(p)) && /A rabbit, for food/.test(await p.tx('#webOne')) && /15 trees, for a tall one to nest in\. You have 9\./.test(await p.tx('#webOne')), 'not before');
+    ok((await p.locator('#webMap .tied').evaluateAll((l) => l.map((b) => b.dataset.web))).join() === 'rabbit,any' && (await p.locator('.web-lines path.off').count()) === 2, 'lines to what it needs, dashed until there is enough');
+    await p.click('[data-web=jay]');
+    ok((await p.locator('.web-lines path:not(.off)').count()) === 1, 'and solid once there is');
+    p = await pg({ ...hunt, level: 12, biome: 'taiga', web: { jay: 3, hawk: 5 } }, at(10));
+    await p.go('forest');
+    ok(/a red crossbill comes/.test(await news(p)), 'the taiga is open at level 12');
+    await p.click('[data-web=lynx]');
+    ok(/A snowshoe hare, for food/.test(await p.tx('#webOne')) && !/lynx comes/.test(await news(p)), 'the lynx waits for the hare');
+    await p.click('[data-web=hare]');
+    ok(/Canada lynx: hunts it/.test(await p.tx('#webOne')), 'and the hare says who hunts it');
+    // One about to stay goes first
+    p = await pg({ ...hunt, level: 12, biome: 'taiga', web: { jay: 3, hawk: 5, crossbill: 1, hare: 2 }, streak: 2 }, at(10));
+    await p.click('[data-h="0"]');
+    ok((await p.S()).web.hare === 3, 'the one closest to staying comes first');
+    ok(/^Your streak is at day 3\. Day 7/.test(await p.tx('#hSub')), 'nothing more tomorrow');
+    p = await pg({ ...hunt, level: 12, biome: 'taiga', web: { jay: 3, hawk: 5, crossbill: 1 }, streak: 2 }, at(10));
+    await p.click('[data-h="0"]');
+    ok((await p.tx('#hSub')) === 'Your streak is at day 3. Tomorrow a red crossbill can move in.', await p.tx('#hSub'));
+
+    // Growing toward one
+    p = await pg({ ...st, activeTree: 'oak', trees: ['oak', 'birch'] }, at(10));
+    await p.go('forest');
+    await p.click('[data-web=moth]');
+    await p.click('[data-webgrow=birch]');
+    ok((await p.S()).activeTree === 'birch' && !(await p.locator('[data-webgrow]').count()), 'one tap grows what it needs');
+    await p.click('[data-web=bluebird]');
+    await p.click('[data-webshop]');
+    ok((await p.isVisible('#dShop')) && /Helps bring: eastern bluebird/.test(await p.tx('#shopGrid')), 'the shop says what a birdhouse is for');
+
+    // A tree, a badge and a visitor at once: Undo stays on screen
+    p = await pg({ ...st, points: 95, lifetime: 995, level: 10, trees: Array(9).fill('birch') }, at(10));
+    await p.click('[data-h="0"]');
+    const crowd = await toasts(p);
+    ok(/Undo/.test(crowd) && /fully grown/.test(crowd) && !/visited/.test(crowd), 'the visitor waits while a lot happens at once: ' + crowd);
+    await p.waitForTimeout(3600);
+    ok(/visited your forest/.test(await toasts(p)), 'and is announced after that');
+
+    // Odd saves
+    p = await pg({ ...st, web: { moth: 99, jay: -1, nope: 3, hawk: 'x', hare: null }, guest: { d: 'soon', id: 'jay' } }, at(10));
+    s = await p.S();
+    ok(JSON.stringify(s.web) === '{"moth":3}' && s.guest === null, 'odd values are dropped');
+    for (const web of [[], 'x', 5, null]) {
+      p = await pg({ ...st, web, guest: web }, at(10));
+      await p.click('[data-h="0"]');
+      ok((await p.S()).web.moth === 1, 'works with ' + JSON.stringify(web));
+    }
+    // Every animal, in every biome and size, stays inside the picture and shows up
+    const all = { moth: 3, jay: 3, bluebird: 4, hawk: 5, crossbill: 3, hare: 3, moose: 4, lynx: 5, ant: 3, toucan: 3, sloth: 4, harpy: 5, crab: 3, reeffish: 3, spoonbill: 4, osprey: 5 },
+      kinds = ['oak', 'birch', 'jungle', 'spruce', 'mangrove', 'acacia', 'sakura', 'ancient_oak'];
+    for (const n of [0, 1, 6, 60])
+      for (const w of [320, 820, 1366]) {
+        p = await pg({ ...st, level: 40, web: all, extras: { birdhouse: n % 2 === 0, pond: true }, trees: Array.from({ length: n }, (_, i) => kinds[i % 8]), pets: ['bee', 'fox'] }, { ...at(10), ctx: { viewport: { width: w, height: 800 } } });
+        await p.go('forest');
+        for (const b of ['meadow', 'taiga', 'jungle', 'coast']) {
+          await p.click(`[data-biome=${b}]`);
+          const r = await p.evaluate(() => {
+            const box = document.querySelector('#scene').getBoundingClientRect();
+            return [...document.querySelectorAll('#forestGuests > div')].map((e) => e.getBoundingClientRect()).filter((q) => q.width > 15 && q.left >= box.left - 1 && q.right <= box.right + 1 && q.top >= box.top - 1 && q.bottom <= box.bottom + 6).length;
+          });
+          if (r !== 4) ok(false, `${b}, ${n} trees at ${w}: ${r} of 4 in the picture`);
+        }
+      }
+    ok((await p.S()).badges.includes('web'), 'all 4 hunters earn a badge');
   },
   async overlap() {
     const kinds = ['oak', 'birch', 'sakura', 'spruce', 'azalea', 'dark_oak', 'pale_oak'],
@@ -1785,7 +1905,7 @@ const T = {
     await q.go('forest');
     ok(await q.isHidden('#picBtn'), 'no picture of an empty forest');
     await p.click('#allBadgesBtn');
-    ok((await p.locator('.badges li').count()) === 24 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 24');
+    ok((await p.locator('.badges li').count()) === 26 && (await p.getAttribute('#allBadgesBtn', 'aria-expanded')) === 'true', 'Show all lists 26');
   },
   async blocked() {
     const c = await b.newContext({ serviceWorkers: 'block' });
@@ -2150,7 +2270,7 @@ const T = {
         await p.click('[data-shop=extras]');
         await run('extras in the shop');
         await p.keyboard.press('Escape');
-        await p.click('#wildRow [data-sp=deer]');
+        await p.click('#guideBtn');
         await run('field guide page');
         await p.keyboard.press('Escape');
         await p.click('#editBtn');
